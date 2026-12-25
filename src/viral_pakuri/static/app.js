@@ -501,13 +501,22 @@ function renderResearch() {
   renderTable();
 }
 
-function renderThumb(item) {
+function resolveThumbUrl(item) {
+  if (item.platform === 'youtube' && item.id && item.id.startsWith('yt:')) {
+    return `https://i.ytimg.com/vi/${item.id.slice(3)}/mqdefault.jpg`;
+  }
+  return item.thumbnail_url && /^https?:\/\//i.test(item.thumbnail_url) ? item.thumbnail_url : '';
+}
+
+function renderThumb(item, idx = 0) {
   const mono = item.platform === 'youtube' ? 'YT' : item.platform === 'reddit' ? 'RD' : 'X';
   const dur = fmtDur(item.duration_s);
   const durHtml = dur ? `<span class="thumb-dur">${dur}</span>` : '';
-  if (item.thumbnail_url && /^https?:\/\//i.test(item.thumbnail_url)) {
+  const src = resolveThumbUrl(item);
+  if (src) {
+    const loadAttr = idx < 15 ? 'eager' : 'lazy';
     return `<a class="thumb-link" href="${safeUrl(item.url)}" target="_blank" rel="noopener">
-      <img loading="lazy" referrerpolicy="no-referrer" src="${esc(item.thumbnail_url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb-ph',textContent:'${mono}'}))">
+      <img loading="${loadAttr}" decoding="sync" referrerpolicy="no-referrer" src="${esc(src)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb-ph',textContent:'${mono}'}))">
       ${durHtml}
     </a>`;
   }
@@ -525,10 +534,10 @@ function renderTable() {
     .sort((a, b) => (b.metrics?.viral_score ?? 0) - (a.metrics?.viral_score ?? 0));
   $('#table').innerHTML = rows.length ? `<table>
     <thead><tr><th>${esc(t('th_title'))}</th><th class="num">${esc(t('th_views'))}</th><th class="num">${esc(t('th_outlier'))}</th><th class="num">${esc(t('th_modz'))}</th><th class="num">${esc(t('th_fit'))}</th><th></th></tr></thead>
-    <tbody>${rows.map(i => {
+    <tbody>${rows.map((i, idx) => {
       const m = i.metrics || {}, fit = i.intent_fit_score;
       return `<tr data-item-id="${esc(i.id)}">
-        <td><div class="title-cell">${renderThumb(i)}<div class="title-meta"><a href="${safeUrl(i.url)}" target="_blank" rel="noopener">${esc(i.title || i.url)}</a><span class="kicker">${esc(i.platform)} · ${esc(i.author || '—')}${i.is_short ? ' · short' : ''}</span></div></div></td>
+        <td><div class="title-cell">${renderThumb(i, idx)}<div class="title-meta"><a href="${safeUrl(i.url)}" target="_blank" rel="noopener">${esc(i.title || i.url)}</a><span class="kicker">${esc(i.platform)} · ${esc(i.author || '—')}${i.is_short ? ' · short' : ''}</span></div></div></td>
         <td class="num mono">${compact(i.views)}</td>
         <td class="num mono" title="${esc(m.baseline_source)}"><b>${has(m.outlier_ratio) ? fx(m.outlier_ratio) + '×' : '—'}</b></td>
         <td class="num mono dim">${fx(m.modified_z_score)}</td>

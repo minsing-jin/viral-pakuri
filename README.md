@@ -1,6 +1,6 @@
 # viral-pakuri
 
-**User-tailored deep research, statistical outlier detection, and shot-by-shot visual/hook reverse-engineering ("pakuri") for YouTube, Reddit, and X — built as a local-first CLI, MCP Server, and Web Dissection Studio.**
+**User-tailored deep research, statistical outlier detection, and shot-by-shot visual/hook reverse-engineering ("pakuri") for YouTube, Reddit, and X — built as a local-first CLI, MCP Server / Agent Plugin, and Web Dissection Studio.**
 
 Most viral tools are split cleanly in half:
 - **Social research & outlier tools** stop at titles, thumbnails, and transcripts (zero framing, person placement, lighting, or color-grade extraction).
@@ -32,7 +32,7 @@ flowchart LR
   Stage1 --> Stage2["Stage 2 Targeted VLM\n(0–3s Hook Sheet + Timeline Sheet)"]
   Stage2 --> VideoMD["Official VIDEO.md (videomd: 1)\n+ timeline.json + edit.json + FCPXML"]
   VideoMD --> Synth["Hook Lab & Pakuri Synthesizer\nformula.md · promo-blueprint.md"]
-  Synth --> Interfaces["CLI · MCP Server (stdio/HTTP) · Web Studio"]
+  Synth --> Interfaces["CLI · MCP / Agent Plugin · Web Studio"]
 ```
 
 ---
@@ -109,30 +109,38 @@ uv run viral-pakuri pakuri \
 uv run viral-pakuri serve --host 0.0.0.0 --port 8765
 ```
 Open `http://localhost:8765` (or your Tailscale IP on port `8765`):
-- **Tab 1 — Deep Research & Outliers**: Submit a promotion brief, inspect multi-round queries and pain points, filter statistical outliers vs. top performers, and click **Dissect →** on any video.
-- **Tab 2 — Video Dissection Studio**: Inspect 0–3s hook contact sheets, brightness curves, clickable color palette tokens, interactive **Rule-of-Thirds / Face & Person Placement / Caption Safe Zone** overlays on every shot keyframe, and browse official `VIDEO.md` layers + download `timeline.json` / `edit.json` / `FCPXML`.
-- **Tab 3 — Hook Lab & Pakuri Blueprint**: Mix research runs + dissected videos to generate shootable 0–3s hook variants, a shot-by-shot storyboard, and exportable `formula.md` / `promo-blueprint.md`.
+- **KO / EN instant language toggle** in the topbar.
+- **Research**: Minimal intent composer, interactive **Outlier Radar scatter plot** (`Views (log)` vs `Channel Lift (×)`), video thumbnails with durations, and collapsible query/pain breakdown.
+- **Dissect**: Inline telemetry ribbon, proportional color palette bar, interactive **Shot Rhythm + Brightness + Motion Energy** chart, keyframe framing inspector (`Thirds` / `Subject` / `Safe zone`), horizontal filmstrip, and focused `Hook 0–3s` / `Grammar & Pakuri` / `VIDEO.md` sub-tabs.
+- **Blueprint**: Compact 0–3s Hook Deck with collapsible shooting specs, proportional **Storyboard Timeline Bar**, and exportable `formula.md` / `promo-blueprint.md`.
 
-### 3. MCP Server (Claude Code, Codex, Cursor, omp)
+### 3. MCP Server & Agent Plugin (Claude Code, Codex, Cursor, omp)
 
-Run over `stdio` (default) or `streamable-http`:
+Run the MCP server directly over `stdio` (default) or `streamable-http`:
 ```bash
 uv run viral-pakuri mcp --transport stdio
 # or
 uv run viral-pakuri mcp --transport streamable-http --host 127.0.0.1 --port 8766
 ```
 
-Example MCP config (`.mcp.json` / Claude Code / Codex):
-```json
-{
-  "mcpServers": {
-    "viral-pakuri": {
-      "command": "uv",
-      "args": ["run", "--directory", "/path/to/viral-pakuri", "viral-pakuri-mcp"]
+This repo ships native plugin & MCP manifests (`.mcp.json`, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`):
+
+- **Claude Code Plugin**:
+  ```bash
+  claude plugin marketplace add https://github.com/minsing-jin/viral-pakuri.git
+  claude plugin install viral-pakuri
+  ```
+- **Direct MCP registration** (Claude Code / Codex / Cursor / omp):
+  ```json
+  {
+    "mcpServers": {
+      "viral-pakuri": {
+        "command": "uv",
+        "args": ["run", "--directory", "/path/to/viral-pakuri", "viral-pakuri-mcp"]
+      }
     }
   }
-}
-```
+  ```
 
 Exposed MCP tools:
 - `deep_research` — Multi-round YouTube/Reddit/X discovery + statistical outlier & top-performer ranking
@@ -141,20 +149,6 @@ Exposed MCP tools:
 - `generate_hooks` — 0–3s shootable promotional hook variants with framing, camera, color, and audio cues
 - `build_pakuri_blueprint` — Complete `formula.md` + `promo-blueprint.md` + shot-by-shot storyboard
 - `list_workspace_artifacts` — Inspect saved research runs, dissections, and blueprints
-
----
-
-
-### 4. Agent Plugin Install (Claude Code & Codex)
-
-This repo ships native MCP plugin manifests (, , , ) — no standalone skill boilerplate required:
-
-- **Claude Code**:
-  Adding marketplace…
-Installing plugin "viral-pakuri"...
-- **Codex / Cursor / omp** (direct MCP):
-  Added stdio MCP server viral-pakuri with command: uv run --directory /path/to/viral-pakuri viral-pakuri-mcp to local config
-File modified: /home/gajet/.claude.json [project: /home/gajet/viral-pakuri]
 
 ---
 
