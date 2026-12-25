@@ -1,5 +1,5 @@
-"""MCP server exposing viral-pakuri's deep research, outlier detection, video dissection,
-VIDEO.md layered reading, and Hook Lab / Pakuri Blueprint tools to any MCP-compatible agent.
+"""MCP server exposing viral-pakuri's deep research, live Trend Radar, outlier detection,
+isolated sandbox video dissection, VIDEO.md layered reading, and Hook/Pakuri Blueprint tools.
 """
 
 from __future__ import annotations
@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 try:
     from mcp.server.mcpserver import MCPServer as _MCPServer
-except ImportError:  # mcp < 2.0 fallback
+except ImportError:
     from mcp.server.fastmcp import FastMCP as _MCPServer  # type: ignore[no-redef]
 
 from viral_pakuri.dissector import VideoDissector
@@ -16,12 +16,14 @@ from viral_pakuri.models import ResearchBrief
 from viral_pakuri.research import DeepResearchEngine
 from viral_pakuri.storage import WorkspaceStore
 from viral_pakuri.synthesizer import PakuriSynthesizer
+from viral_pakuri.trends import TrendRadarEngine
 
 mcp = _MCPServer(
     "viral-pakuri",
     instructions=(
-        "Deep viral content research, statistical outlier detection, shot-by-shot visual/framing/color "
-        "video dissection (official VIDEO.md + editast + timeline.json), and promotional Hook/Pakuri blueprint synthesis."
+        "Deep viral content research (YouTube, Reddit, X, TikTok), live Trend Radar, statistical outlier detection, "
+        "sandboxed shot-by-shot visual/framing/color video dissection (official VIDEO.md + editast + timeline.json), "
+        "and promotional Hook/Pakuri blueprint synthesis."
     ),
 )
 
@@ -33,7 +35,7 @@ async def deep_research(
     target_audience: str = "tech builders, creators, and indie founders",
     promo_goal: str = "viral awareness and product signups",
     tone_and_aesthetic: str = "sharp, authentic, high-retention visual storytelling",
-    platforms: list[Literal["youtube", "reddit", "x"]] | None = None,
+    platforms: list[Literal["youtube", "reddit", "x", "tiktok"]] | None = None,
     keywords: list[str] | None = None,
     reference_urls: list[str] | None = None,
     content_format: Literal["shorts", "longform", "video", "post", "thread", "all"] = "all",
@@ -41,7 +43,7 @@ async def deep_research(
     deep_rounds: int = 2,
     max_results_per_platform: int = 20,
 ) -> dict[str, Any]:
-    """Run a user-tailored multi-round deep research sweep across YouTube, Reddit, and X,
+    """Run a user-tailored multi-round deep research sweep across YouTube, Reddit, X, and TikTok,
     returning BOTH statistical low-follower outliers and proven top performers."""
     brief = ResearchBrief(
         product_name=product_name,
@@ -49,7 +51,7 @@ async def deep_research(
         target_audience=target_audience,
         promo_goal=promo_goal,
         tone_and_aesthetic=tone_and_aesthetic,
-        platforms=platforms or ["youtube", "reddit", "x"],
+        platforms=platforms or ["youtube", "reddit", "x", "tiktok"],
         keywords=keywords or [],
         reference_urls=reference_urls or [],
         content_format=content_format,
@@ -104,20 +106,47 @@ async def deep_research(
 
 
 @mcp.tool()
+async def trend_radar(
+    region: str = "US",
+    niche: str = "",
+    product_name: str | None = None,
+    product_summary: str | None = None,
+) -> dict[str, Any]:
+    """Scan live viral trends right now across YouTube Shorts (7d), TikTok Trending, Google Trends RSS,
+    and Hacker News — optionally mapping each live trend to a promotional angle for your product."""
+    engine = TrendRadarEngine()
+    res = await engine.run(
+        region=region,
+        niche=niche,
+        product_name=product_name,
+        product_summary=product_summary,
+    )
+    return res.model_dump()
+
+
+@mcp.tool()
 async def dissect_video(
     source: str,
     title: str | None = None,
     skip_vlm: bool = False,
+    sandbox_mode: Literal["auto", "docker", "local"] = "auto",
 ) -> dict[str, Any]:
-    """Dissect any video URL (YouTube, X, Reddit, TikTok) or local video file into shot-by-shot
-    framing/person-placement, camera motion, color palette, pacing, hook 0-3s breakdown, editast AST,
-    and an officially validated `VIDEO.md` (`videomd: 1`) package."""
+    """Dissect any video URL (YouTube, Shorts, TikTok, Reels, X, Reddit) or local video file into
+    shot-by-shot framing/person-placement, camera motion, color palette, pacing, hook 0-3s breakdown,
+    editast AST, and an officially validated `VIDEO.md` (`videomd: 1`) package. Uses an isolated Docker
+    sandbox automatically when available."""
     dissector = VideoDissector()
-    res = await dissector.dissect(source=source, title_override=title, skip_vlm=skip_vlm)
+    res = await dissector.dissect(
+        source=source,
+        title_override=title,
+        skip_vlm=skip_vlm,
+        sandbox_mode=sandbox_mode,
+    )
     return {
         "slug": res.slug,
         "title": res.title,
         "platform": res.platform,
+        "sandbox_used": res.sandbox_used,
         "duration_s": res.duration_s,
         "aspect": res.aspect,
         "shot_count": res.shot_count,
@@ -137,6 +166,41 @@ async def dissect_video(
         "videomd_errors": res.videomd_errors,
         "package_dir": res.package_dir,
     }
+
+
+@mcp.tool()
+async def batch_dissect(
+    sources: list[str],
+    skip_vlm: bool = False,
+    sandbox_mode: Literal["auto", "docker", "local"] = "auto",
+) -> dict[str, Any]:
+    """Ingest and dissect multiple video URLs/files (up to 10) inside the isolated sandbox, returning
+    succeeded dissection slugs and any per-URL errors."""
+    dissector = VideoDissector()
+    succeeded: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    for src in sources[:10]:
+        src_clean = src.strip()
+        if not src_clean:
+            continue
+        try:
+            res = await dissector.dissect(
+                source=src_clean, skip_vlm=skip_vlm, sandbox_mode=sandbox_mode
+            )
+            succeeded.append(
+                {
+                    "slug": res.slug,
+                    "title": res.title,
+                    "duration_s": res.duration_s,
+                    "shot_count": res.shot_count,
+                    "cuts_per_minute": res.cuts_per_minute,
+                    "sandbox_used": res.sandbox_used,
+                    "videomd_valid": res.videomd_valid,
+                }
+            )
+        except Exception as exc:
+            failed.append({"source": src_clean, "error": str(exc)})
+    return {"succeeded": succeeded, "failed": failed}
 
 
 @mcp.tool()
@@ -183,8 +247,7 @@ async def generate_hooks(
     dissection_slugs: list[str] | None = None,
     count: int = 6,
 ) -> dict[str, Any]:
-    """Generate shootable 0-3s promotional hook variants (spoken line, on-screen text, person placement,
-    camera motion, color/lighting, audio cue) grounded in research outliers and video dissections."""
+    """Generate shootable 0-3s promotional hook variants grounded in research outliers and video dissections."""
     store = WorkspaceStore()
     run = store.load_research(research_run_id) if research_run_id else None
     dissections = [store.load_dissection(s) for s in (dissection_slugs or [])]
@@ -210,8 +273,7 @@ async def build_pakuri_blueprint(
     research_run_id: str | None = None,
     dissection_slugs: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Synthesize a complete end-to-end promotional Pakuri Blueprint (`formula.md` + `promo-blueprint.md` + JSON)
-    with cross-video constants/variables, 6 hook variants, shot-by-shot storyboard, and platform cut adaptations."""
+    """Synthesize a complete end-to-end promotional Pakuri Blueprint (`formula.md` + `promo-blueprint.md` + JSON)."""
     store = WorkspaceStore()
     run = store.load_research(research_run_id) if research_run_id else None
     dissections = [store.load_dissection(s) for s in (dissection_slugs or [])]
@@ -229,11 +291,12 @@ async def build_pakuri_blueprint(
 
 @mcp.tool()
 def list_workspace_artifacts() -> dict[str, Any]:
-    """List saved research runs, video dissections, and pakuri blueprints in the local workspace."""
+    """List saved research runs, trend radars, video dissections, and pakuri blueprints."""
     store = WorkspaceStore()
     return {
         "workspace": str(store.root),
         "research_runs": store.list_research(),
+        "trends": store.list_trends(),
         "dissections": store.list_dissections(),
         "blueprints": store.list_blueprints(),
     }

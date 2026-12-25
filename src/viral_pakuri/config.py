@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     )
     apify_token: str | None = Field(default=None, alias="APIFY_TOKEN")
 
+    # Isolated container sandbox for untrusted video URL ingestion & CV
+    sandbox_mode: str = Field(default="auto", alias="PAKURI_SANDBOX")  # auto | docker | local
+    sandbox_image: str = Field(
+        default="viral-pakuri-sandbox:latest", alias="PAKURI_SANDBOX_IMAGE"
+    )
+
     # External binaries & workspace
     rea_video_bin: str | None = Field(default=None, alias="REA_VIDEO_BIN")
     workspace_dir: Path = Field(default=Path("./runs"), alias="PAKURI_WORKSPACE")

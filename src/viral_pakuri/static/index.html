@@ -22,53 +22,90 @@
 </header>
 
 <main>
-  <!-- Research -->
+  <!-- Research & Trend Radar -->
   <section id="view-research">
     <div class="head">
-      <h1 data-i18n="h_research">Research</h1>
-      <select id="run-select" class="quiet" aria-label="Saved research run"></select>
-    </div>
-    <form id="research-form">
-      <div class="composer">
-        <label><span data-i18n="f_product">Product</span><input name="product_name" required autocomplete="off" data-i18n-ph="ph_name" placeholder="Name"></label>
-        <label class="grow"><span data-i18n="f_promoting">What are you promoting?</span><input name="product_summary" required autocomplete="off" data-i18n-ph="ph_promoting" placeholder="One line on what it does and why it matters"></label>
-        <button class="primary" data-i18n="btn_research">Run research</button>
+      <div class="mode-switch">
+        <button data-rmode="deep" aria-pressed="true" data-i18n="h_research">Research</button>
+        <button data-rmode="trends" aria-pressed="false" data-i18n="h_trends">Trend Radar</button>
       </div>
-      <details class="options">
-        <summary data-i18n="lbl_options">Options</summary>
-        <div class="grid">
-          <label><span data-i18n="f_audience">Target audience</span><input name="target_audience" data-i18n-ph="ph_audience" placeholder="tech builders, indie founders"></label>
-          <label><span data-i18n="f_goal">Promo goal</span><input name="promo_goal" data-i18n-ph="ph_goal" placeholder="awareness and signups"></label>
-          <label><span data-i18n="f_tone">Tone</span><input name="tone" data-i18n-ph="ph_tone" placeholder="sharp, authentic"></label>
-          <label data-opt="keywords"><span data-i18n="f_keywords">Keywords</span><input name="keywords" data-i18n-ph="ph_keywords" placeholder="comma separated"></label>
-          <label data-opt="refs" class="span2"><span data-i18n="f_refs">Reference URLs</span><input name="refs" data-i18n-ph="ph_refs" placeholder="comma or space separated"></label>
-          <fieldset data-opt="platforms">
-            <legend data-i18n="f_platforms">Platforms</legend>
-            <label><input type="checkbox" name="platforms" value="youtube" checked>YouTube</label>
-            <label><input type="checkbox" name="platforms" value="reddit" checked>Reddit</label>
-            <label><input type="checkbox" name="platforms" value="x" checked>X</label>
-          </fieldset>
-          <label data-opt="format"><span data-i18n="f_format">Format</span><select name="format"></select></label>
-          <label data-opt="window"><span data-i18n="f_window">Window</span><select name="window"></select></label>
-          <label data-opt="rounds"><span data-i18n="f_rounds">Rounds</span><input name="rounds" type="number" min="1" max="3" placeholder="2"></label>
+      <select id="run-select" class="quiet" aria-label="Saved research run"></select>
+      <select id="trend-select" class="quiet" aria-label="Saved trend radar" hidden></select>
+    </div>
+
+    <!-- Mode A: Deep Research -->
+    <div id="pane-deep">
+      <form id="research-form">
+        <div class="composer">
+          <label><span data-i18n="f_product">Product</span><input name="product_name" required autocomplete="off" data-i18n-ph="ph_name" placeholder="Name"></label>
+          <label class="grow"><span data-i18n="f_promoting">What are you promoting?</span><input name="product_summary" required autocomplete="off" data-i18n-ph="ph_promoting" placeholder="One line on what it does and why it matters"></label>
+          <button class="primary" data-i18n="btn_research">Run research</button>
         </div>
-      </details>
-    </form>
-    <p class="msg" id="research-msg" role="status"></p>
-    <div id="research-out"></div>
+        <details class="options">
+          <summary data-i18n="lbl_options">Options</summary>
+          <div class="grid">
+            <label><span data-i18n="f_audience">Target audience</span><input name="target_audience" data-i18n-ph="ph_audience" placeholder="tech builders, indie founders"></label>
+            <label><span data-i18n="f_goal">Promo goal</span><input name="promo_goal" data-i18n-ph="ph_goal" placeholder="awareness and signups"></label>
+            <label><span data-i18n="f_tone">Tone</span><input name="tone" data-i18n-ph="ph_tone" placeholder="sharp, authentic"></label>
+            <label data-opt="keywords"><span data-i18n="f_keywords">Keywords</span><input name="keywords" data-i18n-ph="ph_keywords" placeholder="comma separated"></label>
+            <label data-opt="refs" class="span2"><span data-i18n="f_refs">Reference URLs</span><input name="refs" data-i18n-ph="ph_refs" placeholder="comma or space separated"></label>
+            <fieldset data-opt="platforms">
+              <legend data-i18n="f_platforms">Platforms</legend>
+              <label><input type="checkbox" name="platforms" value="youtube" checked>YouTube</label>
+              <label><input type="checkbox" name="platforms" value="reddit" checked>Reddit</label>
+              <label><input type="checkbox" name="platforms" value="x" checked>X</label>
+              <label><input type="checkbox" name="platforms" value="tiktok" checked>TikTok</label>
+            </fieldset>
+            <label data-opt="format"><span data-i18n="f_format">Format</span><select name="format"></select></label>
+            <label data-opt="window"><span data-i18n="f_window">Window</span><select name="window"></select></label>
+            <label data-opt="rounds"><span data-i18n="f_rounds">Rounds</span><input name="rounds" type="number" min="1" max="3" placeholder="2"></label>
+          </div>
+        </details>
+      </form>
+      <p class="msg" id="research-msg" role="status"></p>
+      <div id="research-out"></div>
+    </div>
+
+    <!-- Mode B: Live Trend Radar -->
+    <div id="pane-trends" hidden>
+      <form id="trend-form">
+        <div class="composer">
+          <label style="width:110px"><span data-i18n="f_region">Region</span>
+            <select name="region">
+              <option value="US">US</option>
+              <option value="KR">KR</option>
+              <option value="JP">JP</option>
+              <option value="GB">GB</option>
+            </select>
+          </label>
+          <label class="grow"><span data-i18n="f_niche">Niche / Topic (optional)</span><input name="niche" autocomplete="off" data-i18n-ph="ph_niche" placeholder="Leave blank for broad viral trends, or e.g. AI, SaaS, fitness"></label>
+          <button class="primary" data-i18n="btn_trends">Scan trends</button>
+        </div>
+      </form>
+      <p class="msg" id="trend-msg" role="status"></p>
+      <div id="trend-out"></div>
+    </div>
   </section>
 
-  <!-- Dissect -->
+  <!-- Dissect (Single URL + Batch URLs + Upload inside Isolated Docker Sandbox) -->
   <section id="view-dissect" hidden>
     <form id="dissect-form" class="urlbar">
-      <input name="source" required autocomplete="off" aria-label="Video URL" data-i18n-ph="ph_url" placeholder="Paste YouTube / X / Reddit / TikTok URL...">
+      <input name="source" required autocomplete="off" aria-label="Video URL" data-i18n-ph="ph_url" placeholder="Paste YouTube / Shorts / TikTok / Reels / X / Reddit URL...">
       <button class="primary" data-i18n="btn_dissect">Dissect</button>
     </form>
     <div class="subbar">
       <label class="link"><span data-i18n="lbl_upload">Upload video</span><input id="upload" type="file" accept="video/*" class="sr"></label>
       <label class="check" title="Skip the vision model"><input id="skip-vlm" type="checkbox"><span data-i18n="lbl_cv_only">CV only</span></label>
+      <span id="sandbox-pill" class="mono mute"></span>
       <select id="dis-select" class="quiet" aria-label="Saved dissection"></select>
     </div>
+    <details class="options">
+      <summary data-i18n="lbl_batch">Batch URLs (direct ingest)</summary>
+      <form id="batch-form" class="batch-box">
+        <textarea name="sources" rows="3" data-i18n-ph="ph_batch" placeholder="Paste multiple video URLs (one per line) to dissect inside the isolated container..."></textarea>
+        <button class="link" type="submit" data-i18n="btn_batch">Dissect all URLs →</button>
+      </form>
+    </details>
     <p class="msg" id="dissect-msg" role="status"></p>
     <div id="dissect-out"></div>
   </section>

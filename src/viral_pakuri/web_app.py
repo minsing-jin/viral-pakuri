@@ -1,4 +1,4 @@
-"""FastAPI backend for the Viral Pakuri Web Dissection Studio & Hook Builder."""
+"""FastAPI backend for the Viral Pakuri Web Dissection Studio, Trend Radar & Hook Builder."""
 
 from __future__ import annotations
 
@@ -17,15 +17,17 @@ from viral_pakuri.config import get_settings
 from viral_pakuri.dissector import VideoDissector
 from viral_pakuri.models import ResearchBrief
 from viral_pakuri.research import DeepResearchEngine
+from viral_pakuri.sandbox import SandboxRunner
 from viral_pakuri.storage import WorkspaceStore, slugify
 from viral_pakuri.synthesizer import PakuriSynthesizer
+from viral_pakuri.trends import TrendRadarEngine
 
 STATIC_DIR = Path(__file__).parent / "static"
 
 app = FastAPI(
     title="viral-pakuri Web Studio",
     version=__version__,
-    description="Deep viral research, statistical outlier radar, shot-by-shot video dissection, and Hook/Pakuri Blueprint builder.",
+    description="Deep viral research, live Trend Radar, outlier detection, sandboxed video dissection, and Hook/Pakuri Blueprint builder.",
 )
 
 app.add_middleware(
@@ -40,6 +42,20 @@ class DissectUrlRequest(BaseModel):
     source: str
     title: str | None = None
     skip_vlm: bool = False
+    sandbox_mode: Literal["auto", "docker", "local"] | None = None
+
+
+class BatchDissectRequest(BaseModel):
+    sources: list[str]
+    skip_vlm: bool = False
+    sandbox_mode: Literal["auto", "docker", "local"] | None = None
+
+
+class TrendRadarRequest(BaseModel):
+    region: str = "US"
+    niche: str = ""
+    product_name: str | None = None
+    product_summary: str | None = None
 
 
 class HookLabRequest(BaseModel):
@@ -67,6 +83,8 @@ class BlueprintRequest(BaseModel):
 def health() -> dict[str, Any]:
     s = get_settings()
     store = WorkspaceStore(s.resolve_workspace())
+    sb = SandboxRunner(s)
+    docker_ready = sb.docker_available()
     return {
         "status": "ok",
         "version": __version__,
@@ -75,14 +93,18 @@ def health() -> dict[str, Any]:
         "llm_model": s.llm_model,
         "vlm_model": s.vlm_model,
         "rea_video_installed": bool(s.find_rea_video()),
+        "sandbox_mode": s.sandbox_mode,
+        "sandbox_docker_ready": docker_ready,
+        "sandbox_active": "docker" if (s.sandbox_mode != "local" and docker_ready) else "local",
         "adapters": {
             "youtube": "data_api_v3+innertube" if s.youtube_api_key else "keyless_innertube",
-            "reddit": "oauth" if s.reddit_client_id else "keyless_public_json",
+            "reddit": "oauth" if s.reddit_client_id else "keyless_ddgs+oembed",
             "x": (
                 "twitterapi.io"
                 if s.twitterapi_io_key
-                else ("official_v2" if s.x_bearer_token else "keyless_web_fxtwitter")
+                else ("official_v2" if s.x_bearer_token else "keyless_ddgs+fxtwitter")
             ),
+            "tiktok": "keyless_tikwm+oembed",
         },
     }
 
@@ -92,6 +114,7 @@ def list_workspace() -> dict[str, Any]:
     store = WorkspaceStore()
     return {
         "research": store.list_research(),
+        "trends": store.list_trends(),
         "dissections": store.list_dissections(),
         "blueprints": store.list_blueprints(),
     }
@@ -114,7 +137,29 @@ def get_research(run_id: str) -> dict[str, Any]:
         raise HTTPException(status_code=404, detail=f"Research run '{run_id}' not found")
 
 
-# --- Video Dissection ---
+# --- Live Trend Radar ---
+@app.post("/api/trends")
+async def run_trends(req: TrendRadarRequest) -> dict[str, Any]:
+    engine = TrendRadarEngine()
+    res = await engine.run(
+        region=req.region,
+        niche=req.niche,
+        product_name=req.product_name,
+        product_summary=req.product_summary,
+    )
+    return res.model_dump()
+
+
+@app.get("/api/trends/{radar_id}")
+def get_trends(radar_id: str) -> dict[str, Any]:
+    store = WorkspaceStore()
+    try:
+        return store.load_trend_radar(radar_id).model_dump()
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Trend radar '{radar_id}' not found")
+
+
+# --- Video Dissection (Single + Batch + Upload) ---
 @app.post("/api/dissect")
 async def dissect_url(req: DissectUrlRequest) -> dict[str, Any]:
     dissector = VideoDissector()
@@ -123,10 +168,32 @@ async def dissect_url(req: DissectUrlRequest) -> dict[str, Any]:
             source=req.source,
             title_override=req.title,
             skip_vlm=req.skip_vlm,
+            sandbox_mode=req.sandbox_mode,
         )
         return res.model_dump()
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/dissect/batch")
+async def dissect_batch(req: BatchDissectRequest) -> dict[str, Any]:
+    dissector = VideoDissector()
+    succeeded: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    for raw in req.sources[:10]:
+        src = raw.strip()
+        if not src:
+            continue
+        try:
+            res = await dissector.dissect(
+                source=src,
+                skip_vlm=req.skip_vlm,
+                sandbox_mode=req.sandbox_mode,
+            )
+            succeeded.append(res.model_dump())
+        except Exception as exc:
+            failed.append({"source": src, "error": str(exc)})
+    return {"succeeded": succeeded, "failed": failed}
 
 
 @app.post("/api/dissect/upload")
@@ -134,6 +201,7 @@ async def dissect_upload(
     file: UploadFile = File(...),
     title: str | None = Form(default=None),
     skip_vlm: bool = Form(default=False),
+    sandbox_mode: str | None = Form(default=None),
 ) -> dict[str, Any]:
     store = WorkspaceStore()
     filename = file.filename or "upload.mp4"
@@ -150,6 +218,7 @@ async def dissect_upload(
             source=str(dest),
             title_override=title or Path(filename).stem,
             skip_vlm=skip_vlm,
+            sandbox_mode=sandbox_mode,
         )
         return res.model_dump()
     except Exception as exc:

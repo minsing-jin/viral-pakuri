@@ -3,7 +3,7 @@
 Supports three clean, legal, zero-burner-account tiers:
 1. BYO `TWITTERAPI_IO_KEY` (fast, cheap native advanced search with follower counts & video URLs)
 2. BYO `X_BEARER_TOKEN` (official X API v2 recent search)
-3. Direct Keyless Discovery (web search for public x.com/twitter.com status URLs + FxTwitter/Syndication JSON hydration)
+3. Direct Keyless Discovery (DDGS multi-engine search for `site:x.com status` + FxTwitter/Syndication JSON hydration)
 """
 
 from __future__ import annotations
@@ -12,9 +12,10 @@ import asyncio
 import math
 import re
 from datetime import datetime, timezone
-from urllib.parse import unquote
+from typing import Any
 
 import httpx
+from ddgs import DDGS
 
 from viral_pakuri.adapters.base import BaseAdapter
 from viral_pakuri.config import Settings, get_settings
@@ -25,6 +26,13 @@ BROWSER_UA = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36"
 )
+
+
+def _ddgs_x_sync(query_str: str, max_results: int) -> list[dict[str, Any]]:
+    try:
+        return list(DDGS().text(query_str, max_results=max_results))
+    except Exception:
+        return []
 
 
 def _syndication_token(tweet_id: str) -> str:
@@ -72,7 +80,7 @@ class XAdapter(BaseAdapter):
             return await self._search_twitterapi_io(query, limit)
         if self.settings.x_bearer_token:
             return await self._search_official_v2(query, limit)
-        return await self._search_keyless_web(query, limit)
+        return await self._search_keyless_ddgs(query, limit)
 
     async def _search_twitterapi_io(
         self, query: PlannedQuery, limit: int
@@ -214,39 +222,22 @@ class XAdapter(BaseAdapter):
                 )
             return items, notes
 
-    async def _discover_status_urls(
-        self, client: httpx.AsyncClient, query_str: str, limit: int
-    ) -> list[tuple[str, str]]:
-        """Discover public X status (handle, tweet_id) pairs via keyless web search."""
-        headers = {"User-Agent": BROWSER_UA, "Accept-Language": "en-US,en;q=0.9"}
+    async def _discover_status_urls(self, query_str: str, limit: int) -> list[tuple[str, str]]:
+        short_q = " ".join(query_str.split()[:5])
+        raw_hits = await asyncio.to_thread(_ddgs_x_sync, f"site:x.com status {short_q}", limit + 6)
         found: list[tuple[str, str]] = []
         seen: set[str] = set()
-
-        yahoo_queries = [
-            f'"x.com" "status" {query_str}',
-            f"twitter.com status {query_str}",
-        ]
-        for yq in yahoo_queries:
-            if len(found) >= limit:
-                break
-            try:
-                async with self._sem:
-                    resp = await client.get(
-                        "https://search.yahoo.com/search",
-                        params={"p": yq},
-                        headers=headers,
-                    )
-                if resp.status_code == 200:
-                    txt = unquote(resp.text)
-                    for handle, tid in STATUS_URL_RE.findall(txt):
-                        if tid not in seen and handle.lower() not in ("i", "intent", "search", "share"):
-                            seen.add(tid)
-                            found.append((handle, tid))
-                            if len(found) >= limit:
-                                break
-            except Exception:
-                pass
-
+        for hit in raw_hits:
+            href = str(hit.get("href") or "")
+            m = STATUS_URL_RE.search(href)
+            if not m:
+                continue
+            handle, tid = m.group(1), m.group(2)
+            if tid not in seen and handle.lower() not in ("i", "intent", "search", "share"):
+                seen.add(tid)
+                found.append((handle, tid))
+                if len(found) >= limit:
+                    break
         return found
 
     async def _hydrate_tweet_public(
@@ -256,7 +247,6 @@ class XAdapter(BaseAdapter):
         tweet_id: str,
         query: PlannedQuery,
     ) -> ContentItem | None:
-        """Hydrate a public X post via FxTwitter public JSON API (fallback: X syndication CDN)."""
         async with self._sem:
             try:
                 resp = await client.get(
@@ -352,17 +342,17 @@ class XAdapter(BaseAdapter):
                 return None
         return None
 
-    async def _search_keyless_web(
+    async def _search_keyless_ddgs(
         self, query: PlannedQuery, limit: int
     ) -> tuple[list[ContentItem], list[str]]:
         notes = [
-            "X adapter running in keyless public discovery mode (web index + FxTwitter/Syndication). "
-            "Set TWITTERAPI_IO_KEY or X_BEARER_TOKEN for higher-volume native X search."
+            "X adapter running in keyless DDGS + FxTwitter hydration mode. "
+            "(Set TWITTERAPI_IO_KEY or X_BEARER_TOKEN for native high-volume X search.)"
         ]
+        pairs = await self._discover_status_urls(query.query, limit=min(limit, 10))
+        if not pairs:
+            return [], notes
         async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:
-            pairs = await self._discover_status_urls(client, query.query, limit=min(limit, 10))
-            if not pairs:
-                return [], notes
             tasks = [self._hydrate_tweet_public(client, h, tid, query) for h, tid in pairs]
             results = await asyncio.gather(*tasks, return_exceptions=True)
             items = [r for r in results if isinstance(r, ContentItem)]

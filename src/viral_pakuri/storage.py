@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from viral_pakuri.config import get_settings
-from viral_pakuri.models import PakuriBlueprint, ResearchRun, VideoDissection
+from viral_pakuri.models import PakuriBlueprint, ResearchRun, TrendRadarRun, VideoDissection
 
 
 def slugify(value: str, max_len: int = 48) -> str:
@@ -32,7 +32,8 @@ class WorkspaceStore:
         self.research_dir = self.root / "research"
         self.dissections_dir = self.root / "dissections"
         self.blueprints_dir = self.root / "blueprints"
-        for d in (self.research_dir, self.dissections_dir, self.blueprints_dir):
+        self.trends_dir = self.root / "trends"
+        for d in (self.research_dir, self.dissections_dir, self.blueprints_dir, self.trends_dir):
             d.mkdir(parents=True, exist_ok=True)
 
     # --- Research ---
@@ -145,6 +146,38 @@ class WorkspaceStore:
                         "hook_count": len(data.get("hook_variants", [])),
                         "beat_count": len(data.get("storyboard", [])),
                         "source_dissections": data.get("source_dissections", []),
+                    }
+                )
+            except Exception:
+                continue
+        return out
+
+
+    # --- Trends ---
+    def save_trend_radar(self, run: TrendRadarRun) -> Path:
+        d = self.trends_dir / run.radar_id
+        d.mkdir(parents=True, exist_ok=True)
+        path = d / "trends.json"
+        path.write_text(run.model_dump_json(indent=2), encoding="utf-8")
+        return path
+
+    def load_trend_radar(self, radar_id: str) -> TrendRadarRun:
+        path = self.trends_dir / radar_id / "trends.json"
+        return TrendRadarRun.model_validate_json(path.read_text(encoding="utf-8"))
+
+    def list_trends(self) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for p in sorted(self.trends_dir.glob("*/trends.json"), reverse=True):
+            try:
+                data = json.loads(p.read_text(encoding="utf-8"))
+                out.append(
+                    {
+                        "radar_id": data["radar_id"],
+                        "created_at": data.get("created_at"),
+                        "region": data.get("region", "US"),
+                        "niche": data.get("niche", ""),
+                        "signal_count": len(data.get("signals", [])),
+                        "source_counts": data.get("source_counts", {}),
                     }
                 )
             except Exception:

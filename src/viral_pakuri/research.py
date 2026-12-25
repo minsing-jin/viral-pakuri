@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from viral_pakuri.adapters import ChannelBaseline, RedditAdapter, XAdapter, YouTubeAdapter
+from viral_pakuri.adapters import ChannelBaseline, RedditAdapter, TikTokAdapter, XAdapter, YouTubeAdapter
 from viral_pakuri.config import Settings, get_settings
 from viral_pakuri.llm import LLMClient
 from viral_pakuri.models import (
@@ -49,6 +49,7 @@ class DeepResearchEngine:
             "youtube": YouTubeAdapter(self.settings),
             "reddit": RedditAdapter(self.settings),
             "x": XAdapter(self.settings),
+            "tiktok": TikTokAdapter(self.settings),
         }
 
     async def plan_research(self, brief: ResearchBrief) -> ResearchPlan:
@@ -72,7 +73,7 @@ class DeepResearchEngine:
             "- audience_pains (list of 4-6 concise pain points)\n"
             "- visual_angles (list of 4-6 concrete visual/hook formats to hunt)\n"
             "- target_subreddits (list of 3-5 real subreddit names without r/)\n"
-            "- queries: list of objects {platform: youtube|reddit|x, query, angle: direct_niche|adjacent_viral|pain_point|aesthetic_format, rationale, subreddit (nullable), content_format: shorts|longform|video|post|all}\n"
+            "- queries: list of objects {platform: youtube|reddit|x|tiktok, query, angle: direct_niche|adjacent_viral|pain_point|aesthetic_format, rationale, subreddit (nullable), content_format: shorts|longform|video|post|all}\n"
             "Generate 3-4 distinct, non-redundant queries per requested platform. Keep search queries natural and high-recall (2-6 words each, no complex boolean spam)."
         )
         user = brief.model_dump_json(indent=2)
@@ -111,6 +112,17 @@ class DeepResearchEngine:
 
         if not queries:
             return self._plan_heuristic(brief)
+
+        if "tiktok" in brief.platforms:
+            queries.append(
+                PlannedQuery(
+                    platform="tiktok",
+                    query=f"{short_core} demo",
+                    angle="aesthetic_format",
+                    rationale="Find short-form viral pacing and visual hooks on TikTok",
+                    content_format="shorts",
+                )
+            )
 
         return ResearchPlan(
             intent_thesis=str(data.get("intent_thesis", brief.product_summary)),
@@ -253,6 +265,8 @@ class DeepResearchEngine:
                 tasks.append(self.adapters["reddit"].resolve_url(url))
             elif "x.com" in low or "twitter.com" in low:
                 tasks.append(self.adapters["x"].resolve_url(url))
+            elif "tiktok.com" in low:
+                tasks.append(self.adapters["tiktok"].resolve_url(url))
         if not tasks:
             return []
         res = await asyncio.gather(*tasks, return_exceptions=True)

@@ -191,3 +191,11 @@ pre { background: var(--surface); border: 1px solid var(--line); padding: 16px; 
   .stage, .two, .deck, .grid, .board > div { grid-template-columns: minmax(0, 1fr); }
   .span2 { grid-column: auto; }
 }
+
+.mode-switch { display: flex; gap: 18px; align-items: baseline; }
+.mode-switch button { font-size: 20px; font-weight: 600; letter-spacing: -.025em; color: var(--muted); }
+.mode-switch button[aria-pressed=true] { color: var(--ink); }
+.batch-box { display: grid; gap: 8px; padding: 10px 0 4px; }
+.batch-box textarea { width: 100%; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 5px; color: var(--ink); font: 12px/1.5 var(--mono); resize: vertical; }
+.batch-box textarea:focus { border-color: var(--ink2); outline: none; }
+.batch-box button { justify-self: start; }

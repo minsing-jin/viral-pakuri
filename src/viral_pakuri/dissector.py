@@ -32,6 +32,7 @@ from viral_pakuri.models import (
     VideoDissection,
 )
 from viral_pakuri.storage import WorkspaceStore, slugify
+from viral_pakuri.sandbox import SandboxRunner
 from viral_pakuri.videomd_writer import write_videomd_package
 
 
@@ -359,6 +360,7 @@ class VideoDissector:
         self.store = store or WorkspaceStore(self.settings.resolve_workspace())
         self.llm = LLMClient(self.settings)
         self._framing = _PersonFramingDetector()
+        self.sandbox = SandboxRunner(self.settings)
 
     def _detect_platform(self, source: str) -> str:
         low = source.lower()
@@ -370,6 +372,8 @@ class VideoDissector:
             return "x"
         if "tiktok.com" in low:
             return "tiktok"
+        if "instagram.com" in low:
+            return "instagram"
         return "local"
 
     def _download_video(self, url: str, target_dir: Path) -> tuple[Path, str, str]:
@@ -921,44 +925,74 @@ class VideoDissector:
         source: str,
         title_override: str | None = None,
         skip_vlm: bool = False,
+        sandbox_mode: str | None = None,
     ) -> VideoDissection:
-        """Dissect a local video file or remote URL (YouTube, X, Reddit, TikTok) into VIDEO.md + JSON."""
+        """Dissect a local video file or remote URL (YouTube, X, Reddit, TikTok, Reels) into VIDEO.md + JSON.
+
+        Stage 1 (download + CV/editast) runs inside an isolated Docker sandbox container when available
+        (controlled by `PAKURI_SANDBOX=auto|docker|local`), keeping untrusted URLs/media isolated from host keys.
+        """
         is_url = source.startswith("http://") or source.startswith("https://")
         platform = self._detect_platform(source)
 
         temp_slug = slugify(title_override or Path(source).stem or source.split("/")[-1], max_len=40)
         package_dir = self.store.dissection_dir(temp_slug)
+        resolved_mode = self.sandbox.resolve_mode(sandbox_mode)
 
-        video_id: str | None = None
-        if is_url:
-            video_path, dl_title, video_id = await asyncio.to_thread(
-                self._download_video, source, package_dir
+        if resolved_mode == "docker":
+            handoff = await asyncio.to_thread(
+                self.sandbox.run_stage1_in_docker,
+                source,
+                package_dir,
+                temp_slug,
+                title_override,
+                platform,
             )
-            title = title_override or dl_title
-            # If title gives a cleaner slug and dir is empty otherwise, keep temp_slug stable
-            source_url: str | None = source
+            dissection = VideoDissection.model_validate(handoff["dissection"])
+            dissection.package_dir = str(package_dir)
+            dissection.sandbox_used = "docker"
+            timeline_json = handoff["timeline_json"]
+            hook_sheet = (
+                package_dir / handoff["hook_sheet_rel"]
+                if handoff.get("hook_sheet_rel")
+                else None
+            )
+            timeline_sheet = (
+                package_dir / handoff["timeline_sheet_rel"]
+                if handoff.get("timeline_sheet_rel")
+                else None
+            )
         else:
-            video_path = Path(source).expanduser().resolve()
-            if not video_path.exists():
-                raise FileNotFoundError(f"Video file not found: {video_path}")
-            title = title_override or video_path.stem
-            source_url = None
+            video_id: str | None = None
+            if is_url:
+                video_path, dl_title, video_id = await asyncio.to_thread(
+                    self._download_video, source, package_dir
+                )
+                title = title_override or dl_title
+                source_url: str | None = source
+            else:
+                video_path = Path(source).expanduser().resolve()
+                if not video_path.exists():
+                    raise FileNotFoundError(f"Video file not found: {video_path}")
+                title = title_override or video_path.stem
+                source_url = None
 
-        transcript, segments = await asyncio.to_thread(
-            self._fetch_transcript, source_url, video_id
-        )
+            transcript, segments = await asyncio.to_thread(
+                self._fetch_transcript, source_url, video_id
+            )
 
-        dissection, timeline_json, hook_sheet, timeline_sheet = await asyncio.to_thread(
-            self._measure_video_sync,
-            video_path,
-            package_dir,
-            temp_slug,
-            title,
-            source_url,
-            platform,
-            transcript,
-            segments,
-        )
+            dissection, timeline_json, hook_sheet, timeline_sheet = await asyncio.to_thread(
+                self._measure_video_sync,
+                video_path,
+                package_dir,
+                temp_slug,
+                title,
+                source_url,
+                platform,
+                transcript,
+                segments,
+            )
+            dissection.sandbox_used = "local"
 
         if not skip_vlm:
             await self._enrich_with_vlm(dissection, hook_sheet, timeline_sheet)

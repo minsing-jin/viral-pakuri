@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, Literal
 from pydantic import BaseModel, Field
 
-Platform = Literal["youtube", "reddit", "x"]
+Platform = Literal["youtube", "reddit", "x", "tiktok"]
 ContentFormat = Literal["shorts", "longform", "video", "post", "thread", "all"]
 Bucket = Literal["outlier", "top_performer", "both", "baseline"]
 
@@ -27,7 +27,7 @@ class ResearchBrief(BaseModel):
     )
     keywords: list[str] = Field(default_factory=list, description="Optional seed keywords")
     reference_urls: list[str] = Field(default_factory=list, description="Optional seed URLs")
-    platforms: list[Platform] = Field(default_factory=lambda: ["youtube", "reddit", "x"])
+    platforms: list[Platform] = Field(default_factory=lambda: ["youtube", "reddit", "x", "tiktok"])
     content_format: ContentFormat = Field(default="all")
     language: str = Field(default="en", description="Primary search language (en, ko, ja, etc.)")
     region: str = Field(default="US", description="Country/region code (US, KR, JP, etc.)")
@@ -60,17 +60,17 @@ class OutlierMetrics(BaseModel):
     baseline_likes: float | None = None
     baseline_comments: float | None = None
     baseline_sample_size: int = 0
-    baseline_source: str = "cohort"  # channel_median | subreddit_median | cohort_median
+    baseline_source: str = "cohort"
 
-    outlier_ratio: float = 1.0  # views (or score) / baseline median
+    outlier_ratio: float = 1.0
     likes_ratio: float | None = None
     comments_ratio: float | None = None
-    follower_leverage: float | None = None  # views / followers_or_subs
+    follower_leverage: float | None = None
     views_per_day: float = 0.0
     engagement_rate: float = 0.0
-    viral_score: float = 50.0  # clamp(0, 100, 50 + 25 * log2(ratio))
-    modified_z_score: float = 0.0  # 0.6745 * (x - median) / MAD
-    is_statistical_outlier: bool = False  # Viriax dual gate or strong channel breakout
+    viral_score: float = 50.0
+    modified_z_score: float = 0.0
+    is_statistical_outlier: bool = False
     is_top_performer: bool = False
     replicability_score: float = 100.0
     replicability_flags: list[str] = Field(default_factory=list)
@@ -78,7 +78,7 @@ class OutlierMetrics(BaseModel):
 
 
 class ContentItem(BaseModel):
-    """Unified cross-platform content item discovered on YouTube, Reddit, or X."""
+    """Unified cross-platform content item discovered on YouTube, Reddit, X, or TikTok."""
 
     id: str
     platform: Platform
@@ -125,6 +125,37 @@ class ResearchRun(BaseModel):
     synthesis_summary: str = ""
 
 
+# --- Real-Time Trend Radar Models ---
+
+
+class TrendSignal(BaseModel):
+    id: str
+    source: Literal["google_trends", "youtube_shorts", "tiktok_trending", "hackernews"]
+    title: str
+    url: str
+    region: str = "US"
+    traffic_label: str = ""
+    views: int = 0
+    likes: int = 0
+    comments: int = 0
+    duration_s: float | None = None
+    has_video: bool = False
+    thumbnail_url: str | None = None
+    author: str = ""
+    promo_angle: str = ""
+
+
+class TrendRadarRun(BaseModel):
+    radar_id: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    region: str = "US"
+    niche: str = ""
+    product_name: str | None = None
+    signals: list[TrendSignal] = Field(default_factory=list)
+    source_counts: dict[str, int] = Field(default_factory=dict)
+    notes: list[str] = Field(default_factory=list)
+
+
 # --- Video Dissection Models ---
 
 
@@ -135,18 +166,18 @@ class ColorSwatch(BaseModel):
 
 
 class PersonBox(BaseModel):
-    bbox: list[float]  # normalized [x, y, w, h]
+    bbox: list[float]
     kind: Literal["face", "person"]
     center_x: float
     center_y: float
     area_ratio: float
-    zone: str  # left-third | center | right-third | upper | lower
+    zone: str
 
 
 class FramingMetrics(BaseModel):
     person_count: int = 0
     face_count: int = 0
-    shot_scale: str = "B-roll / Graphic"  # ECU, CU, MCU, MS, WS, B-roll / Graphic
+    shot_scale: str = "B-roll / Graphic"
     primary_zone: str = "none"
     rule_of_thirds_score: float = 0.0
     headroom_pct: float | None = None
@@ -159,7 +190,7 @@ class FramingMetrics(BaseModel):
 
 
 class CameraMotionMetrics(BaseModel):
-    move: str = "static"  # static | pan-left | pan-right | tilt-up | tilt-down | zoom-in | zoom-out | handheld | whip
+    move: str = "static"
     pan_x: float = 0.0
     pan_y: float = 0.0
     zoom_rate: float = 0.0
@@ -173,8 +204,8 @@ class ShotLookMetrics(BaseModel):
     contrast: float = 0.0
     saturation: float = 0.0
     color_temp_k: int = 5600
-    color_temp_label: str = "neutral"  # warm | neutral | cool
-    lighting_style: str = "balanced"  # high-key | low-key | high-contrast | moody | flat | balanced
+    color_temp_label: str = "neutral"
+    lighting_style: str = "balanced"
     palette: list[ColorSwatch] = Field(default_factory=list)
 
 
@@ -193,11 +224,10 @@ class ShotAnalysis(BaseModel):
     look: ShotLookMetrics = Field(default_factory=ShotLookMetrics)
     on_screen_text: list[str] = Field(default_factory=list)
     transcript_segment: str = ""
-    # Stage 2 VLM creative semantics
     seen_summary: str = ""
-    narrative_role: str = ""  # hook | setup | proof | escalation | turn | payoff | cta
+    narrative_role: str = ""
     visual_hook_device: str = ""
-    made_method: str = "live_action"  # videomd taxonomy
+    made_method: str = "live_action"
     made_confidence: float = 0.7
 
 
@@ -227,7 +257,6 @@ class VideoDissection(BaseModel):
     aspect: str
     has_audio: bool = True
 
-    # Aggregate pacing & visual telemetry
     shot_count: int = 0
     cuts_per_minute: float = 0.0
     avg_shot_length_s: float = 0.0
@@ -246,14 +275,12 @@ class VideoDissection(BaseModel):
     transcript: str = ""
     transcript_segments: list[dict[str, Any]] = Field(default_factory=list)
 
-    # Creative VLM synthesis
     one_line_format: str = ""
     narrative_arc: list[dict[str, str]] = Field(default_factory=list)
     visual_grammar_notes: list[str] = Field(default_factory=list)
     pakuri_constants: list[str] = Field(default_factory=list)
     pakuri_variables: list[str] = Field(default_factory=list)
 
-    # Artifact paths relative to dissection directory
     package_dir: str = ""
     videomd_valid: bool = False
     videomd_errors: list[str] = Field(default_factory=list)
@@ -261,6 +288,7 @@ class VideoDissection(BaseModel):
     editast_json_path: str | None = None
     fcpxml_path: str | None = None
     rea_video_used: bool = False
+    sandbox_used: str = "local"
 
 
 # --- Hook Lab & Pakuri Promo Blueprint Models ---

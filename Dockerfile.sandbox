@@ -1,0 +1,30 @@
+# Isolated, unprivileged video download & CV dissection sandbox worker.
+# Runs yt-dlp + ffmpeg + editast + scenedetect + OpenCV with zero host secrets or host FS access.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    ca-certificates \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY pyproject.toml README.md /app/
+COPY src /app/src
+
+RUN pip install --no-cache-dir . \
+    && (pip uninstall -y opencv-python || true) \
+    && pip install --no-cache-dir --force-reinstall --no-deps "opencv-python-headless>=4.9,<5"
+
+RUN useradd -m -u 10001 sandbox && mkdir -p /work/out /tmp && chown -R sandbox:sandbox /work /tmp
+USER sandbox
+WORKDIR /work
+
+ENTRYPOINT ["python", "-m", "viral_pakuri.sandbox_worker"]

@@ -22,7 +22,7 @@ function fmtDur(sec) {
 const I18N = {
   en: {
     nav_research: 'Research', nav_dissect: 'Dissect', nav_blueprint: 'Blueprint',
-    h_research: 'Research', h_blueprint: 'Blueprint',
+    h_research: 'Research', h_trends: 'Trend Radar', h_blueprint: 'Blueprint',
     f_product: 'Product', f_promoting: 'What are you promoting?', f_summary: 'Summary',
     f_audience: 'Target audience', f_goal: 'Promo goal', f_tone: 'Tone',
     f_keywords: 'Keywords', f_refs: 'Reference URLs', f_platforms: 'Platforms',
@@ -70,10 +70,11 @@ const I18N = {
     busy_research: 'Researching', busy_dissect: 'Dissecting', busy_upload: f => `Uploading and dissecting ${f}`,
     busy_hooks: 'Writing hooks', busy_bp: 'Building blueprint', dis_running: 'A dissection is already running',
     no_llm: 'no LLM', offline: 'offline', no_shots: 'No shots', no_kf: 'No keyframe',
+    f_region: 'Region', f_niche: 'Niche / Topic (optional)', ph_niche: 'Leave blank for broad viral trends, or e.g. AI, SaaS', btn_trends: 'Scan trends', saved_trends: 'Saved trends', empty_trends: 'Scan live viral Shorts, TikTok, Google Trends, and Hacker News.', lbl_batch: 'Batch URLs (direct ingest)', ph_batch: 'Paste multiple video URLs (one per line) to dissect inside the isolated container...', btn_batch: 'Dissect all URLs →', busy_trends: 'Scanning live trends', busy_batch: n => `Dissecting ${n} URLs`, all_sources: 'All sources', th_signal: 'Signal',
   },
   ko: {
     nav_research: '리서치', nav_dissect: '영상 해부', nav_blueprint: '블루프린트',
-    h_research: '딥리서치 & 이상치', h_blueprint: '훅 & 파쿠리 블루프린트',
+    h_research: '딥리서치 & 이상치', h_trends: '트렌드 레이더', h_blueprint: '훅 & 파쿠리 블루프린트',
     f_product: '제품명', f_promoting: '무엇을 홍보하나요?', f_summary: '한 줄 요약',
     f_audience: '타겟 오디언스', f_goal: '홍보 목표', f_tone: '톤 & 미감',
     f_keywords: '시드 키워드', f_refs: '참고 URL', f_platforms: '플랫폼',
@@ -121,6 +122,7 @@ const I18N = {
     busy_research: '딥리서치 진행 중', busy_dissect: '영상 해부 중', busy_upload: f => `${f} 업로드 및 해부 중`,
     busy_hooks: '훅 변형 생성 중', busy_bp: '블루프린트 합성 중', dis_running: '이미 영상 해부가 진행 중입니다',
     no_llm: 'LLM 미설정', offline: '오프라인', no_shots: '샷 없음', no_kf: '키프레임 없음',
+    f_region: '지역', f_niche: '분야 / 주제 (선택)', ph_niche: '비우면 전체 유행 수집, 또는 AI·SaaS·뷰티 등 입력', btn_trends: '실시간 트렌드 수집', saved_trends: '저장된 트렌드', empty_trends: '유튜브 쇼츠·틱톡·구글 트렌드·HN에서 지금 뜨는 유행을 수집합니다.', lbl_batch: '다중 URL 직접 주입 (배치 해부)', ph_batch: '영상 URL 여러 개를 줄바꿈으로 붙여넣으면 격리 컨테이너에서 순차 해부합니다...', btn_batch: '전체 URL 해부 →', busy_trends: '실시간 트렌드 수집 중', busy_batch: n => `URL ${n}개 격리 해부 중`, all_sources: '전체 소스', th_signal: '지표',
   },
 };
 
@@ -148,15 +150,16 @@ function setLang(next) {
   applyStaticI18n();
   syncSelects();
   renderResearch();
+  renderTrends();
   renderDissection();
   renderBlueprint();
 }
 
 const S = {
-  run: null, filter: 'all', platform: '',
+  run: null, rmode: 'deep', trend: null, tsource: '', filter: 'all', platform: '',
   dis: null, shot: 0, overlay: { thirds: false, subject: false, safe: false }, sub: 'hook', layer: 'VIDEO.md',
   bp: null, hooks: [], md: null, mdText: '', picked: new Set(),
-  ws: { research: [], dissections: [], blueprints: [] },
+  ws: { research: [], trends: [], dissections: [], blueprints: [] },
 };
 
 /* ---------- helpers ---------- */
@@ -229,8 +232,8 @@ function tab(name) {
 }
 
 /* ---------- workspace ---------- */
-const idOf = x => typeof x === 'string' ? x : x.run_id || x.blueprint_id || x.slug || x.id;
-const nameOf = x => typeof x === 'string' ? x : x.title || x.product_name || x.brief?.product_name || idOf(x);
+const idOf = x => typeof x === 'string' ? x : x.run_id || x.radar_id || x.blueprint_id || x.slug || x.id;
+const nameOf = x => typeof x === 'string' ? x : x.title || x.product_name || x.brief?.product_name || (x.region ? `${x.region}${x.niche ? ' · ' + x.niche : ''}` : idOf(x));
 const stamp = x => String(x?.created_at || x?.updated_at || x?.timestamp || '');
 const newest = list => [...arr(list)].sort((a, b) => stamp(b).localeCompare(stamp(a)));
 
@@ -250,6 +253,7 @@ async function refreshWorkspace() {
 
 function syncSelects() {
   fillSelect($('#run-select'), S.ws.research, t('saved_runs'), S.run?.run_id);
+  fillSelect($('#trend-select'), S.ws.trends, t('saved_trends'), S.trend?.radar_id);
   fillSelect($('#dis-select'), S.ws.dissections, t('saved_dis'), S.dis?.slug);
   fillSelect($('#bp-select'), S.ws.blueprints, t('saved_bp'), S.bp?.blueprint_id);
   const sel = $('#bp-form').elements.research_run_id;
@@ -547,6 +551,50 @@ function renderTable() {
     }).join('')}</tbody></table>` : `<p class="empty">${esc(t('empty_filter'))}</p>`;
 }
 
+
+function setRmode(mode) {
+  S.rmode = mode;
+  $$('[data-rmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rmode === mode));
+  $('#pane-deep').hidden = mode !== 'deep';
+  $('#pane-trends').hidden = mode !== 'trends';
+  $('#run-select').hidden = mode !== 'deep';
+  $('#trend-select').hidden = mode !== 'trends';
+}
+
+function setTrend(tr) {
+  S.trend = tr;
+  S.tsource = '';
+  syncSelects();
+  renderTrends();
+}
+
+function renderTrends() {
+  const tr = S.trend, out = $('#trend-out');
+  if (!out) return;
+  if (!tr) {
+    out.innerHTML = `<p class="empty">${esc(t('empty_trends'))}</p>`;
+    return;
+  }
+  const sources = [...new Set(arr(tr.signals).map(s => s.source))];
+  const rows = arr(tr.signals).filter(s => !S.tsource || s.source === S.tsource);
+  out.innerHTML = `
+    <div class="filters">
+      <button data-tsrc="" aria-pressed="${!S.tsource}">${esc(t('all_sources'))} (${arr(tr.signals).length})</button>
+      ${sources.map(src => `<button data-tsrc="${esc(src)}" aria-pressed="${S.tsource === src}">${esc(human(src))} (${tr.source_counts?.[src] ?? 0})</button>`).join('')}
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>${esc(t('th_title'))}</th><th class="num">${esc(t('th_signal'))}</th><th></th></tr></thead>
+      <tbody>${rows.map((s, idx) => {
+        const fakeItem = { platform: s.source.includes('youtube') ? 'youtube' : (s.source.includes('tiktok') ? 'tiktok' : 'x'), id: s.id.replace(/^yts:/, ''), url: s.url, thumbnail_url: s.thumbnail_url, duration_s: s.duration_s };
+        return `<tr>
+          <td><div class="title-cell">${renderThumb(fakeItem, idx)}<div class="title-meta"><a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a><span class="kicker">${esc(human(s.source))} · ${esc(s.author || s.region)}${s.promo_angle ? ` — ${esc(s.promo_angle)}` : ''}</span></div></div></td>
+          <td class="num mono dim">${esc(s.traffic_label || compact(s.views))}</td>
+          <td class="num">${s.has_video && /^https?:/i.test(s.url) ? `<button class="link" data-dissect="${esc(s.url)}">${esc(t('act_dissect'))}</button>` : ''}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+}
+
 /* ---------- dissect view ---------- */
 function artifact(path) {
   if (!path) return '';
@@ -586,10 +634,11 @@ function renderDissection() {
     `${d.bpm ? Math.round(d.bpm) : '—'} BPM`,
     `${esc(human(d.dominant_lighting))} · ${esc(human(d.dominant_color_temp))}`,
     `VIDEO.md ${d.videomd_valid ? '✓' : '✕'}`,
+    d.sandbox_used ? `sandbox:${d.sandbox_used}` : '',
   ];
   out.innerHTML = `
     <h2 style="margin:0">${esc(d.title)} <span class="kicker">${esc(d.platform)}</span></h2>
-    <div class="ribbon">${stats.map(s => `<span>${s}</span>`).join('')}</div>
+    <div class="ribbon">${stats.filter(Boolean).map(s => `<span>${s}</span>`).join('')}</div>
     <div class="palette">${arr(d.dominant_palette).filter(c => hex(c.hex)).map(c => `<button data-copy="${c.hex}" title="${c.hex}" aria-label="${c.hex}" style="background:${c.hex};flex-grow:${+c.share || 0}"></button>`).join('')}</div>
     <div id="rhythm-wrap">${renderRhythmChart(d)}</div>
     <div class="stage">
@@ -799,7 +848,7 @@ function renderBlueprint() {
       v.caption_safe_zone && esc(t('captions', human(loose(v.caption_safe_zone)))),
       arr(v.palette).length && dots(v.palette),
     ].filter(Boolean);
-    html += `<div class="ribbon">${stats.map(s => `<span>${s}</span>`).join('')}</div>
+    html += `<div class="ribbon">${stats.filter(Boolean).map(s => `<span>${s}</span>`).join('')}</div>
       ${arr(bp.formula_constants).length ? `<details class="fold"><summary>${esc(t('formula_constants'))}</summary>${listHtml(bp.formula_constants)}</details>` : ''}`;
   }
   html += `<div class="sect"><h2>${esc(t('h_hooks'))}</h2><button class="link" data-act="copy-hooks">${esc(t('copy_md'))}</button></div>
@@ -896,6 +945,8 @@ document.addEventListener('click', e => {
   }
   const d = b.dataset;
   if (d.tab) tab(d.tab);
+  else if (d.rmode) setRmode(d.rmode);
+  else if (d.tsrc !== undefined) { S.tsource = d.tsrc; renderTrends(); }
   else if (d.filter) {
     S.filter = d.filter;
     $$('[data-filter]').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -945,6 +996,7 @@ async function load(view, url, apply) {
   } catch (e) { say(view, e.message, true); }
 }
 const loadRun = id => load('research', `/api/research/${enc(id)}`, setRun);
+const loadTrend = id => load('trend', `/api/trends/${enc(id)}`, setTrend);
 const loadDis = slug => load('dissect', `/api/dissections/${enc(slug)}`, setDissection);
 const loadBp = id => load('bp', `/api/blueprints/${enc(id)}`, setBlueprint);
 
@@ -952,6 +1004,7 @@ document.addEventListener('change', e => {
   const target = e.target;
   if (target.id === 'platform') { S.platform = target.value; renderTable(); }
   else if (target.id === 'run-select' && target.value) loadRun(target.value);
+  else if (target.id === 'trend-select' && target.value) loadTrend(target.value);
   else if (target.id === 'dis-select' && target.value) loadDis(target.value);
   else if (target.id === 'bp-select' && target.value) loadBp(target.value);
 });
@@ -962,6 +1015,31 @@ $('#research-form').addEventListener('submit', e => {
   busy('research', t('busy_research'), [$('.primary', form)], async () => {
     setRun(await api('/api/research', { json: buildBrief(form) }));
     await refreshWorkspace();
+  });
+});
+
+
+$('#trend-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const prod = $('#research-form').elements.product_name.value.trim() || null;
+  const summ = $('#research-form').elements.product_summary.value.trim() || null;
+  busy('trend', t('busy_trends'), [$('.primary', e.target)], async () => {
+    setTrend(await api('/api/trends', { json: { region: f.get('region'), niche: f.get('niche').trim(), product_name: prod, product_summary: summ } }));
+    await refreshWorkspace();
+  });
+});
+
+$('#batch-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const raw = new FormData(e.target).get('sources');
+  const urls = raw.split(/[\s,]+/).map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
+  if (!urls.length) return;
+  busy('dissect', t('busy_batch', urls.length), [$('button', e.target), $('#dissect-form button')], async () => {
+    const res = await api('/api/dissect/batch', { json: { sources: urls, skip_vlm: $('#skip-vlm').checked } });
+    if (arr(res.succeeded).length) setDissection(res.succeeded[res.succeeded.length - 1]);
+    await refreshWorkspace();
+    toast(`${arr(res.succeeded).length} OK / ${arr(res.failed).length} failed`);
   });
 });
 
@@ -1018,6 +1096,7 @@ $('#bp-form').addEventListener('submit', e => {
   const hash = location.hash.slice(1);
   if (['dissect', 'blueprint'].includes(hash)) tab(hash);
   renderResearch();
+  renderTrends();
   renderDissection();
   renderBlueprint();
 
@@ -1025,9 +1104,12 @@ $('#bp-form').addEventListener('submit', e => {
     const el = $('#status');
     el.classList.add('ok');
     $('span', el).textContent = h.llm_configured ? h.llm_model : t('no_llm');
+    const sp = $('#sandbox-pill');
+    if (sp) sp.textContent = h.sandbox_active === 'docker' ? 'sandbox: docker' : 'sandbox: local';
     el.title = [
       ...Object.entries(h.adapters || {}).map(([k, v]) => `${k}: ${v}`),
       `vlm: ${h.vlm_model}`,
+      `sandbox: ${h.sandbox_active} (docker ${h.sandbox_docker_ready ? 'ready' : 'not built'})`,
       `rea video: ${h.rea_video_installed ? 'installed' : 'missing'}`,
       `v${h.version} · ${h.workspace}`,
     ].join('\n');
@@ -1037,8 +1119,9 @@ $('#bp-form').addEventListener('submit', e => {
   try { await refreshWorkspace(); }
   catch (e) { return say('research', e.message, true); }
 
-  const { research, dissections, blueprints } = S.ws;
+  const { research, trends, dissections, blueprints } = S.ws;
   if (research[0]) await loadRun(idOf(research[0]));
+  if (trends && trends[0]) await loadTrend(idOf(trends[0]));
   if (dissections[0]) await loadDis(idOf(dissections[0]));
   if (blueprints[0]) await loadBp(idOf(blueprints[0]));
 })();

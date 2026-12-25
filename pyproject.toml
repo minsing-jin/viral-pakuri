@@ -43,6 +43,8 @@ dependencies = [
   "PyYAML>=6.0",
   "jsonschema>=4.23",
   "python-multipart>=0.0.20",
+  "curl-cffi>=0.17.1",
+  "ddgs>=9.16.1",
 ]
 
 [project.optional-dependencies]
