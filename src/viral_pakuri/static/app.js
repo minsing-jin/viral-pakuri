@@ -12,11 +12,151 @@ const safeUrl = u => /^https?:\/\//i.test(u || '') ? esc(u) : '#';
 const human = s => String(s ?? '').replace(/_/g, ' ');
 const enc = encodeURIComponent;
 
+function fmtDur(sec) {
+  if (!has(sec) || !Number.isFinite(+sec) || +sec <= 0) return '';
+  const s = Math.round(+sec);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/* ---------- i18n (EN / KO) ---------- */
+const I18N = {
+  en: {
+    nav_research: 'Research', nav_dissect: 'Dissect', nav_blueprint: 'Blueprint',
+    h_research: 'Research', h_blueprint: 'Blueprint',
+    f_product: 'Product', f_promoting: 'What are you promoting?', f_summary: 'Summary',
+    f_audience: 'Target audience', f_goal: 'Promo goal', f_tone: 'Tone',
+    f_keywords: 'Keywords', f_refs: 'Reference URLs', f_platforms: 'Platforms',
+    f_format: 'Format', f_window: 'Window', f_rounds: 'Rounds', f_run: 'Research run',
+    ph_name: 'Name', ph_promoting: 'One line on what it does and why it matters',
+    ph_audience: 'tech builders, indie founders', ph_goal: 'awareness and signups',
+    ph_tone: 'sharp, authentic', ph_keywords: 'comma separated', ph_refs: 'comma or space separated',
+    ph_url: 'Paste YouTube / X / Reddit / TikTok URL...', ph_summary: 'One line',
+    btn_research: 'Run research', btn_dissect: 'Dissect', btn_blueprint: 'Build blueprint', btn_hooks_only: 'Hooks only',
+    lbl_options: 'Options', lbl_upload: 'Upload video', lbl_cv_only: 'CV only',
+    saved_runs: 'Saved runs', saved_dis: 'Saved dissections', saved_bp: 'Saved blueprints', none: 'None', def: 'Default',
+    no_dis_chips: 'No dissections yet. Dissect a video to borrow its grammar.',
+    empty_research: 'Describe the product and run research to find what is already working.',
+    empty_filter: 'Nothing matches this filter.',
+    empty_dissect: 'Paste a URL or upload a video to break it down shot by shot.',
+    empty_bp: 'Name the product, pick your sources, and build a shootable plan.',
+    lbl_read: 'Read', lbl_pains: 'Pains', lbl_angles: 'Angles', lbl_note: 'note',
+    research_details: n => `Research breakdown & ${n} queries`,
+    chart_radar: 'Outlier Radar · Views (log) vs. Channel Lift (×)',
+    lg_outlier: 'Outlier', lg_top: 'Top', lg_base: 'Baseline',
+    chart_tip_default: 'Hover a dot to inspect · click to highlight row',
+    chart_rhythm: 'Shot Pacing, Palette & Brightness / Motion Curve',
+    lg_dur: 'Shot bar (dominant hex)', lg_luma: 'Brightness', lg_motion: 'Motion',
+    chart_rhythm_tip: 'Click any bar to jump to that shot',
+    flt_all: 'All', flt_outliers: 'Outliers', flt_top: 'Top', all_platforms: 'All platforms',
+    th_title: 'Content', th_views: 'Views', th_outlier: 'Outlier', th_modz: 'Mod-Z', th_fit: 'Fit',
+    act_dissect: 'Dissect →',
+    shots_unit: n => `${n} shots`,
+    ov_thirds: 'Thirds', ov_subject: 'Subject', ov_safe: 'Safe zone',
+    sub_hook: 'Hook 0–3s', sub_grammar: 'Grammar & Pakuri', sub_videomd: 'VIDEO.md',
+    k_timecode: 'Timecode', k_role: 'Role', k_seen: 'Seen', k_scale: 'Shot scale', k_person: 'Person',
+    k_thirds: 'Thirds', k_camera: 'Camera', k_light: 'Light', k_palette: 'Palette', k_line: 'Line',
+    people_faces: (p, f) => `${p} people · ${f} faces`,
+    k_archetype: 'Archetype', k_scroll: 'Scroll stop', k_vis03: 'Visual 0–3s', k_aud03: 'Audio 0–3s', k_delta: 'Delta', k_cuts: 'Cuts',
+    first_at: (c, t) => `${c} · first at ${t}s`,
+    hook_details: '0–3s breakdown details',
+    grammar_notes: n => `Visual grammar notes (${n})`,
+    h_constants: 'Constants', h_variables: 'Variables', use_in_bp: 'Use in Blueprint →',
+    none_recorded: 'None recorded.', loading: 'Loading…',
+    first_cut: t => `first cut ${t}s`, avg_shot: t => `avg shot ${t}s`, captions: z => `captions ${z}`,
+    formula_constants: 'Formula constants', h_hooks: 'Hooks · 0–3s', copy_md: 'Copy Markdown', copy: 'Copy', copied: 'Copied',
+    shooting_details: 'Shooting details', beat_details: 'Visual & edit details',
+    h_storyboard: 'Storyboard', h_platform_notes: 'Platform cut notes', h_markdown: 'Markdown',
+    sp_visual: 'Visual', sp_framing: 'Framing', sp_camera: 'Camera', sp_color: 'Color', sp_audio: 'Audio', sp_trigger: 'Trigger',
+    busy_research: 'Researching', busy_dissect: 'Dissecting', busy_upload: f => `Uploading and dissecting ${f}`,
+    busy_hooks: 'Writing hooks', busy_bp: 'Building blueprint', dis_running: 'A dissection is already running',
+    no_llm: 'no LLM', offline: 'offline', no_shots: 'No shots', no_kf: 'No keyframe',
+  },
+  ko: {
+    nav_research: '리서치', nav_dissect: '영상 해부', nav_blueprint: '블루프린트',
+    h_research: '딥리서치 & 이상치', h_blueprint: '훅 & 파쿠리 블루프린트',
+    f_product: '제품명', f_promoting: '무엇을 홍보하나요?', f_summary: '한 줄 요약',
+    f_audience: '타겟 오디언스', f_goal: '홍보 목표', f_tone: '톤 & 미감',
+    f_keywords: '시드 키워드', f_refs: '참고 URL', f_platforms: '플랫폼',
+    f_format: '포맷', f_window: '기간', f_rounds: '탐색 라운드', f_run: '리서치 실행',
+    ph_name: '제품/프로젝트명', ph_promoting: '핵심 기능과 사람들이 멈춰 볼 이유를 한 줄로',
+    ph_audience: '인디 해커, 개발자, 크리에이터', ph_goal: '바이럴 인지도 및 가입 전환',
+    ph_tone: '날카롭고 진정성 있는 빠른 컷', ph_keywords: '쉼표로 구분', ph_refs: '쉼표 또는 공백으로 구분',
+    ph_url: 'YouTube / X / Reddit / TikTok 영상 URL 붙여넣기...', ph_summary: '한 줄 요약',
+    btn_research: '딥리서치 실행', btn_dissect: '해부하기', btn_blueprint: '블루프린트 생성', btn_hooks_only: '훅만 생성',
+    lbl_options: '상세 옵션', lbl_upload: '영상 파일 업로드', lbl_cv_only: 'CV 계측만 (VLM 생략)',
+    saved_runs: '저장된 리서치', saved_dis: '저장된 해부', saved_bp: '저장된 블루프린트', none: '없음', def: '기본값',
+    no_dis_chips: '해부된 영상이 없습니다. 먼저 영상을 해부하면 연출 문법을 가져옵니다.',
+    empty_research: '홍보할 제품을 적고 딥리서치를 실행하면 이상치와 상위권 레퍼런스를 찾습니다.',
+    empty_filter: '이 필터에 해당하는 항목이 없습니다.',
+    empty_dissect: 'URL을 붙여넣거나 영상 파일을 올려 샷별 구도·색감·훅을 해부하세요.',
+    empty_bp: '제품명과 소스를 고르고 촬영 가능한 훅·스토리보드를 생성하세요.',
+    lbl_read: '요약', lbl_pains: '페인포인트', lbl_angles: '연출 각도', lbl_note: '참고',
+    research_details: n => `리서치 분해 · 실행 쿼리 ${n}개 펼치기`,
+    chart_radar: '이상치 레이더 · 조회수(log) 대비 채널 중앙값 배수(×)',
+    lg_outlier: '이상치', lg_top: '상위권', lg_base: '일반',
+    chart_tip_default: '점에 마우스를 올려 확인 · 클릭하면 아래 행으로 이동',
+    chart_rhythm: '샷 리듬 · 대표 색감 · 밝기/모션 곡선',
+    lg_dur: '샷 막대(대표색)', lg_luma: '밝기 곡선', lg_motion: '모션 에너지',
+    chart_rhythm_tip: '막대를 클릭하면 해당 샷으로 이동합니다',
+    flt_all: '전체', flt_outliers: '이상치', flt_top: '상위권', all_platforms: '전체 플랫폼',
+    th_title: '콘텐츠', th_views: '조회수', th_outlier: '이상치 배수', th_modz: 'Mod-Z', th_fit: '적합도',
+    act_dissect: '해부 →',
+    shots_unit: n => `${n}샷`,
+    ov_thirds: '삼분할', ov_subject: '인물 박스', ov_safe: '자막 영역',
+    sub_hook: '0–3초 훅', sub_grammar: '연출 문법 & 파쿠리', sub_videomd: 'VIDEO.md',
+    k_timecode: '타임코드', k_role: '역할', k_seen: '화면 요약', k_scale: '샷 스케일', k_person: '인물 배치',
+    k_thirds: '삼분할 점수', k_camera: '카메라', k_light: '조명/색온도', k_palette: '색감', k_line: '대사',
+    people_faces: (p, f) => `인물 ${p} · 얼굴 ${f}`,
+    k_archetype: '훅 유형', k_scroll: '스크롤 정지', k_vis03: '0–3초 화면', k_aud03: '0–3초 대사', k_delta: '시청각 델타', k_cuts: '컷 수',
+    first_at: (c, t) => `${c}회 · 첫 컷 ${t}s`,
+    hook_details: '0–3초 세부 텍스트 펼치기',
+    grammar_notes: n => `시각 문법 메모 (${n}건)`,
+    h_constants: '복사할 상수 (Constants)', h_variables: '바꿀 변수 (Variables)', use_in_bp: '블루프린트에 적용 →',
+    none_recorded: '기록된 항목 없음.', loading: '불러오는 중…',
+    first_cut: t => `첫 컷 ${t}s`, avg_shot: t => `평균 샷 ${t}s`, captions: z => `자막 ${z}`,
+    formula_constants: '공통 공식 상수 펼치기', h_hooks: '0–3초 촬영용 훅', copy_md: '마크다운 복사', copy: '복사', copied: '복사됨',
+    shooting_details: '촬영·구도·색감 디테일', beat_details: '화면·편집 디테일',
+    h_storyboard: '샷별 스토리보드', h_platform_notes: '플랫폼별 컷 가이드 펼치기', h_markdown: '마크다운 내보내기',
+    sp_visual: '화면 연출', sp_framing: '인물·구도', sp_camera: '카메라', sp_color: '색감·조명', sp_audio: '오디오', sp_trigger: '심리 트리거',
+    busy_research: '딥리서치 진행 중', busy_dissect: '영상 해부 중', busy_upload: f => `${f} 업로드 및 해부 중`,
+    busy_hooks: '훅 변형 생성 중', busy_bp: '블루프린트 합성 중', dis_running: '이미 영상 해부가 진행 중입니다',
+    no_llm: 'LLM 미설정', offline: '오프라인', no_shots: '샷 없음', no_kf: '키프레임 없음',
+  },
+};
+
+const savedLang = localStorage.getItem('vp_lang');
+let LANG = savedLang === 'ko' || savedLang === 'en'
+  ? savedLang
+  : (navigator.language && navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en');
+
+const t = (key, ...args) => {
+  const val = (I18N[LANG] && I18N[LANG][key]) ?? I18N.en[key] ?? key;
+  return typeof val === 'function' ? val(...args) : val;
+};
+
+function applyStaticI18n() {
+  document.documentElement.lang = LANG;
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  const btn = $('#lang-toggle');
+  if (btn) btn.innerHTML = LANG === 'ko' ? '<b>KO</b> / EN' : 'KO / <b>EN</b>';
+}
+
+function setLang(next) {
+  LANG = next;
+  localStorage.setItem('vp_lang', LANG);
+  applyStaticI18n();
+  syncSelects();
+  renderResearch();
+  renderDissection();
+  renderBlueprint();
+}
+
 const S = {
   run: null, filter: 'all', platform: '',
   dis: null, shot: 0, overlay: { thirds: false, subject: false, safe: false }, sub: 'hook', layer: 'VIDEO.md',
   bp: null, hooks: [], md: null, mdText: '', picked: new Set(),
-  ws: { research: [], dissections: [], blueprints: [] }, briefFields: null,
+  ws: { research: [], dissections: [], blueprints: [] },
 };
 
 /* ---------- helpers ---------- */
@@ -30,7 +170,7 @@ async function api(path, opts = {}) {
     try {
       const d = (await r.json()).detail;
       detail = Array.isArray(d) ? d.map(e => `${arr(e.loc).slice(1).join('.')}: ${e.msg}`).join('; ') : d || detail;
-    } catch { /* non-JSON error */ }
+    } catch {}
     throw new Error(detail);
   }
   return r.headers.get('content-type')?.includes('json') ? r.json() : r.text();
@@ -61,17 +201,16 @@ async function busy(view, label, controls, task) {
 
 let toastTimer;
 function toast(text) {
-  const t = $('#toast');
-  t.textContent = text;
-  t.classList.add('on');
+  const el = $('#toast');
+  el.textContent = text;
+  el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('on'), 1400);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1400);
 }
 
 async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-  } catch {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
     const a = document.createElement('textarea');
     a.value = text;
     document.body.append(a);
@@ -79,7 +218,7 @@ async function copy(text) {
     document.execCommand('copy');
     a.remove();
   }
-  toast('Copied');
+  toast(t('copied'));
 }
 
 function tab(name) {
@@ -96,7 +235,7 @@ const stamp = x => String(x?.created_at || x?.updated_at || x?.timestamp || '');
 const newest = list => [...arr(list)].sort((a, b) => stamp(b).localeCompare(stamp(a)));
 
 function fillSelect(el, list, placeholder, value) {
-  el.innerHTML = `<option value="">${placeholder}</option>` + list.map(x => {
+  el.innerHTML = `<option value="">${esc(placeholder)}</option>` + list.map(x => {
     const id = idOf(x), name = nameOf(x);
     return `<option value="${esc(id)}">${esc(name === id ? id : `${name} · ${String(id).slice(-6)}`)}</option>`;
   }).join('');
@@ -110,32 +249,35 @@ async function refreshWorkspace() {
 }
 
 function syncSelects() {
-  fillSelect($('#run-select'), S.ws.research, 'Saved runs', S.run?.run_id);
-  fillSelect($('#dis-select'), S.ws.dissections, 'Saved dissections', S.dis?.slug);
-  fillSelect($('#bp-select'), S.ws.blueprints, 'Saved blueprints', S.bp?.blueprint_id);
+  fillSelect($('#run-select'), S.ws.research, t('saved_runs'), S.run?.run_id);
+  fillSelect($('#dis-select'), S.ws.dissections, t('saved_dis'), S.dis?.slug);
+  fillSelect($('#bp-select'), S.ws.blueprints, t('saved_bp'), S.bp?.blueprint_id);
   const sel = $('#bp-form').elements.research_run_id;
-  fillSelect(sel, S.ws.research, 'None', sel.value || S.run?.run_id);
+  fillSelect(sel, S.ws.research, t('none'), sel.value || S.run?.run_id);
   renderChips();
 }
 
 function renderChips() {
   $('#chips').innerHTML = S.ws.dissections.length
-    ? S.ws.dissections.map(d => `<button type="button" data-chip="${esc(idOf(d))}" aria-pressed="${S.picked.has(idOf(d))}" title="${esc(nameOf(d))}">${esc(nameOf(d))}</button>`).join('')
-    : '<span class="mute">No dissections yet. Dissect a video to borrow its grammar.</span>';
+    ? S.ws.dissections.map(d => {
+        const slug = idOf(d);
+        const kf = `/api/dissections/${enc(slug)}/artifact/frames/shot_01.jpg`;
+        return `<button type="button" data-chip="${esc(slug)}" aria-pressed="${S.picked.has(slug)}" title="${esc(nameOf(d))}"><img src="${kf}" alt="" loading="lazy" onerror="this.remove()"><span>${esc(nameOf(d))}</span></button>`;
+      }).join('')
+    : `<span class="mute">${esc(t('no_dis_chips'))}</span>`;
 }
 
-/* ---------- research brief: map options onto the server schema ---------- */
+/* ---------- research brief schema ---------- */
 const OPT = {
   tone: ['tone_and_aesthetic', 'tone'],
   keywords: ['keywords', 'seed_keywords', 'custom_keywords'],
   refs: ['reference_urls', 'reference_links', 'references', 'seed_urls'],
   platforms: ['platforms', 'target_platforms'],
   format: ['content_format', 'video_format', 'format_preference', 'format_filter', 'format'],
-  window: ['time_window', 'window', 'timeframe', 'time_range', 'lookback_days', 'window_days', 'days_back'],
-  rounds: ['snowball_rounds', 'rounds', 'max_rounds', 'research_rounds', 'depth'],
+  window: ['upload_window', 'time_window', 'window', 'timeframe', 'time_range'],
+  rounds: ['deep_rounds', 'snowball_rounds', 'rounds', 'max_rounds'],
 };
 let spec = {};
-
 const fieldName = key => spec.props ? OPT[key].find(n => n in spec.props) : OPT[key][0];
 
 function resolveSchema(s) {
@@ -150,11 +292,11 @@ async function loadSchema() {
     const all = (await api('/openapi.json')).components.schemas;
     spec = { all, props: (all.ResearchBrief || all['ResearchBrief-Input']).properties };
   } catch { spec = {}; }
-  const fallback = { format: ['short', 'long', 'any'], window: ['week', 'month', 'year', 'all'] };
+  const fallback = { format: ['all', 'shorts', 'longform', 'video', 'post'], window: ['week', 'month', 'year', 'all'] };
   for (const key of ['format', 'window']) {
     const s = resolveSchema(spec.props?.[fieldName(key)]);
-    const values = s.enum || (s.type === 'integer' ? [7, 30, 90, 365] : fallback[key]);
-    $(`[name=${key}]`).innerHTML = '<option value="">Default</option>' + values.map(v => `<option value="${esc(v)}">${esc(human(v))}${s.type === 'integer' ? ' days' : ''}</option>`).join('');
+    const values = s.enum || fallback[key];
+    $(`[name=${key}]`).innerHTML = `<option value="">${esc(t('def'))}</option>` + values.map(v => `<option value="${esc(v)}">${esc(human(v))}</option>`).join('');
   }
   if (spec.props) {
     for (const key of Object.keys(OPT)) {
@@ -190,6 +332,124 @@ function buildBrief(form) {
   return body;
 }
 
+/* ---------- charts ---------- */
+function renderOutlierScatter(items) {
+  const pts = arr(items).filter(i => (i.views || 0) > 0 && (i.metrics?.outlier_ratio || 0) > 0);
+  if (pts.length < 2) return '';
+
+  const W = 900, H = 172, PL = 46, PR = 18, PT = 14, PB = 26;
+  const xs = pts.map(i => Math.log10(Math.max(10, i.views)));
+  const ys = pts.map(i => Math.log10(Math.max(0.25, i.metrics.outlier_ratio)));
+  const minX = Math.floor(Math.min(...xs)), maxX = Math.ceil(Math.max(...xs) + 0.1);
+  const minY = Math.min(-0.3, Math.floor(Math.min(...ys) * 2) / 2);
+  const maxY = Math.max(1.2, Math.ceil(Math.max(...ys) * 2) / 2);
+
+  const sx = v => PL + ((v - minX) / Math.max(0.5, maxX - minX)) * (W - PL - PR);
+  const sy = v => PT + (1 - (v - minY) / Math.max(0.5, maxY - minY)) * (H - PT - PB);
+
+  // Horizontal reference lines for 1x, 3x, 10x, 30x
+  const yTicks = [1, 3, 10, 30, 100].filter(v => Math.log10(v) >= minY && Math.log10(v) <= maxY);
+  const yGrid = yTicks.map(v => {
+    const y = sy(Math.log10(v)).toFixed(1);
+    return `<line class="grid-line" x1="${PL}" y1="${y}" x2="${W - PR}" y2="${y}" ${v === 3 ? 'stroke-dasharray="3 3"' : ''}/>
+      <text class="axis-txt" x="${PL - 6}" y="${+y + 3}" text-anchor="end">${v}×</text>`;
+  }).join('');
+
+  const xTicks = [];
+  for (let p = minX; p <= maxX; p++) xTicks.push(p);
+  const xGrid = xTicks.map(p => {
+    const x = sx(p).toFixed(1);
+    return `<line class="grid-line" x1="${x}" y1="${PT}" x2="${x}" y2="${H - PB}"/>
+      <text class="axis-txt" x="${x}" y="${H - 8}" text-anchor="middle">${compact(10 ** p)}</text>`;
+  }).join('');
+
+  const circles = pts.map(i => {
+    const m = i.metrics || {};
+    const x = sx(Math.log10(Math.max(10, i.views))).toFixed(1);
+    const y = sy(Math.log10(Math.max(0.25, m.outlier_ratio))).toFixed(1);
+    const fit = i.intent_fit_score ?? 50;
+    const r = (3.5 + (Math.min(100, Math.max(0, fit)) / 100) * 4.5).toFixed(1);
+    const fill = m.is_statistical_outlier ? '#e55336' : (m.is_top_performer ? '#eef0f4' : '#5c6370');
+    const op = m.is_statistical_outlier ? '0.88' : '0.55';
+    const tip = `${i.platform.toUpperCase()} · ${fx(m.outlier_ratio)}× · ${compact(i.views)} views · Fit ${Math.round(fit)} — ${i.title}`;
+    return `<circle class="dot-pt" data-jump="${esc(i.id)}" data-tip="${esc(tip)}" cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="${op}"><title>${esc(tip)}</title></circle>`;
+  }).join('');
+
+  return `<div class="chart-box">
+    <div class="chart-head">
+      <span>${esc(t('chart_radar'))}</span>
+      <div class="chart-legend">
+        <span><i style="background:#e55336"></i>${esc(t('lg_outlier'))}</span>
+        <span><i style="background:#eef0f4"></i>${esc(t('lg_top'))}</span>
+        <span><i style="background:#5c6370"></i>${esc(t('lg_base'))}</span>
+      </div>
+    </div>
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}">${yGrid}${xGrid}${circles}</svg>
+    <div class="chart-tip" id="radar-tip">${esc(t('chart_tip_default'))}</div>
+  </div>`;
+}
+
+function renderRhythmChart(d) {
+  const shots = arr(d.shots);
+  if (!shots.length) return '';
+  const W = 900, H = 94, PT = 8, PB = 18;
+  const totalDur = Math.max(0.5, d.duration_s || shots[shots.length - 1].end_s || 1);
+  const maxShotDur = Math.max(...shots.map(s => s.duration_s || 0.1), 1);
+  const innerH = H - PT - PB;
+
+  const bars = shots.map((s, idx) => {
+    const x = ((s.start_s / totalDur) * W).toFixed(2);
+    const bw = Math.max(2, ((s.duration_s / totalDur) * W) - 1.5).toFixed(2);
+    const bh = Math.max(6, ((s.duration_s / maxShotDur) * (innerH * 0.72))).toFixed(1);
+    const y = (PT + innerH - bh).toFixed(1);
+    const c = hex(s.look?.palette?.[0]?.hex) || '#3d4452';
+    const active = idx === S.shot;
+    const tip = `#${s.shot_number} (${fx(s.start_s)}–${fx(s.end_s)}s, ${fx(s.duration_s)}s) · ${human(s.camera?.move)} · ${human(s.framing?.shot_scale)}`;
+    return `<rect class="shot-bar" data-shot-bar="${idx}" data-rtip="${esc(tip)}" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="1.5" fill="${c}" opacity="${active ? '1' : '0.62'}" ${active ? 'stroke="#e55336" stroke-width="1.5"' : ''}><title>${esc(tip)}</title></rect>`;
+  }).join('');
+
+  // Brightness curve polyline (Rec.709 mean luma)
+  const curve = arr(d.brightness_curve?.mean);
+  let lumaLine = '';
+  if (curve.length > 1) {
+    const maxL = Math.max(...curve, 255);
+    const pts = curve.map((v, i) => `${((i / (curve.length - 1)) * W).toFixed(1)},${(PT + (1 - v / maxL) * innerH).toFixed(1)}`).join(' ');
+    lumaLine = `<polyline points="${pts}" fill="none" stroke="rgba(238,240,244,0.75)" stroke-width="1.3" pointer-events="none"/>`;
+  }
+
+  // Motion energy polyline across shot midpoints
+  let motionLine = '';
+  if (shots.length > 1) {
+    const maxM = Math.max(...shots.map(s => s.camera?.motion_energy || 0), 1);
+    const mpts = shots.map(s => {
+      const mx = (((s.start_s + s.end_s) / 2) / totalDur) * W;
+      const my = PT + (1 - (s.camera?.motion_energy || 0) / maxM) * innerH;
+      return `${mx.toFixed(1)},${my.toFixed(1)}`;
+    }).join(' ');
+    motionLine = `<polyline points="${mpts}" fill="none" stroke="#e55336" stroke-width="1.4" stroke-dasharray="3 2" pointer-events="none"/>`;
+  }
+
+  // Time axis labels
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(p => {
+    const tx = (p * W).toFixed(1);
+    const anchor = p === 0 ? 'start' : p === 1 ? 'end' : 'middle';
+    return `<text class="axis-txt" x="${tx}" y="${H - 3}" text-anchor="${anchor}">${fx(p * totalDur)}s</text>`;
+  }).join('');
+
+  return `<div class="chart-box">
+    <div class="chart-head">
+      <span>${esc(t('chart_rhythm'))}</span>
+      <div class="chart-legend">
+        <span><i style="background:#8b92a2"></i>${esc(t('lg_dur'))}</span>
+        <span><i style="background:#eef0f4"></i>${esc(t('lg_luma'))}</span>
+        <span><i style="background:#e55336"></i>${esc(t('lg_motion'))}</span>
+      </div>
+    </div>
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}">${bars}${lumaLine}${motionLine}${ticks}</svg>
+    <div class="chart-tip" id="rhythm-tip">${esc(t('chart_rhythm_tip'))}</div>
+  </div>`;
+}
+
 /* ---------- research view ---------- */
 function prefill(form, data) {
   for (const [k, v] of Object.entries(data)) {
@@ -212,32 +472,46 @@ function setRun(run) {
 function renderResearch() {
   const r = S.run, out = $('#research-out');
   if (!r) {
-    out.innerHTML = '<p class="empty">Describe the product and run research to find what is already working.</p>';
+    out.innerHTML = `<p class="empty">${esc(t('empty_research'))}</p>`;
     return;
   }
   const p = r.plan || {};
   const queries = [...arr(p.queries), ...arr(r.snowball_queries)];
-  const line = (label, list) => arr(list).length ? `<div class="row"><b>${label}</b><span>${list.map(esc).join(' <span class="mute">/</span> ')}</span></div>` : '';
+  const line = (label, list) => arr(list).length ? `<div class="row"><b>${esc(label)}</b><span>${list.map(esc).join(' <span class="mute">/</span> ')}</span></div>` : '';
   const platforms = [...new Set(arr(r.items).map(i => i.platform))];
   out.innerHTML = `
     <div class="thesis">
       <p>${esc(p.intent_thesis || r.synthesis_summary)}</p>
-      ${p.intent_thesis && r.synthesis_summary ? `<div class="row"><b>Read</b><span>${esc(r.synthesis_summary)}</span></div>` : ''}
-      ${line('Pains', p.audience_pains)}${line('Angles', p.visual_angles)}
-      <details>
-        <summary>${queries.length} queries executed</summary>
+      <details class="fold">
+        <summary>${esc(t('research_details', queries.length))}</summary>
+        ${p.intent_thesis && r.synthesis_summary ? `<div class="row"><b>${esc(t('lbl_read'))}</b><span>${esc(r.synthesis_summary)}</span></div>` : ''}
+        ${line(t('lbl_pains'), p.audience_pains)}${line(t('lbl_angles'), p.visual_angles)}
         ${queries.map(q => typeof q === 'string'
           ? `<div class="row"><b></b><span class="mono">${esc(q)}</span></div>`
           : `<div class="row"><b>${esc(q.platform)}</b><span><span class="mono">${esc(q.query)}</span> <span class="mute">${q.subreddit ? `r/${esc(q.subreddit)} · ` : ''}${esc(q.angle)}</span></span></div>`).join('')}
-        ${arr(r.adapter_notes).map(n => `<div class="row"><b>note</b><span>${esc(n)}</span></div>`).join('')}
+        ${arr(r.adapter_notes).map(n => `<div class="row"><b>${esc(t('lbl_note'))}</b><span>${esc(n)}</span></div>`).join('')}
       </details>
     </div>
+    ${renderOutlierScatter(r.items)}
     <div class="filters">
-      ${[['all', 'All'], ['outliers', 'Outliers'], ['top', 'Top']].map(([k, l]) => `<button data-filter="${k}" aria-pressed="${S.filter === k}">${l}</button>`).join('')}
-      <select id="platform" class="quiet" aria-label="Platform"><option value="">All platforms</option>${platforms.map(x => `<option ${x === S.platform ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+      ${[['all', t('flt_all')], ['outliers', t('flt_outliers')], ['top', t('flt_top')]].map(([k, l]) => `<button data-filter="${k}" aria-pressed="${S.filter === k}">${esc(l)}</button>`).join('')}
+      <select id="platform" class="quiet" aria-label="Platform"><option value="">${esc(t('all_platforms'))}</option>${platforms.map(x => `<option ${x === S.platform ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
     </div>
     <div class="scroll" id="table"></div>`;
   renderTable();
+}
+
+function renderThumb(item) {
+  const mono = item.platform === 'youtube' ? 'YT' : item.platform === 'reddit' ? 'RD' : 'X';
+  const dur = fmtDur(item.duration_s);
+  const durHtml = dur ? `<span class="thumb-dur">${dur}</span>` : '';
+  if (item.thumbnail_url && /^https?:\/\//i.test(item.thumbnail_url)) {
+    return `<a class="thumb-link" href="${safeUrl(item.url)}" target="_blank" rel="noopener">
+      <img loading="lazy" referrerpolicy="no-referrer" src="${esc(item.thumbnail_url)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb-ph',textContent:'${mono}'}))">
+      ${durHtml}
+    </a>`;
+  }
+  return `<a class="thumb-link" href="${safeUrl(item.url)}" target="_blank" rel="noopener"><span class="thumb-ph">${mono}</span>${durHtml}</a>`;
 }
 
 function renderTable() {
@@ -250,18 +524,18 @@ function renderTable() {
       && (S.filter !== 'top' || i.metrics?.is_top_performer || top.has(i.id)))
     .sort((a, b) => (b.metrics?.viral_score ?? 0) - (a.metrics?.viral_score ?? 0));
   $('#table').innerHTML = rows.length ? `<table>
-    <thead><tr><th>Title</th><th class="num">Views</th><th class="num">Outlier</th><th class="num">Mod-Z</th><th class="num">Fit</th><th></th></tr></thead>
+    <thead><tr><th>${esc(t('th_title'))}</th><th class="num">${esc(t('th_views'))}</th><th class="num">${esc(t('th_outlier'))}</th><th class="num">${esc(t('th_modz'))}</th><th class="num">${esc(t('th_fit'))}</th><th></th></tr></thead>
     <tbody>${rows.map(i => {
       const m = i.metrics || {}, fit = i.intent_fit_score;
-      return `<tr>
-        <td><a href="${safeUrl(i.url)}" target="_blank" rel="noopener">${esc(i.title || i.url)}</a><span class="kicker">${esc(i.platform)} · ${esc(i.author)}${i.is_short ? ' · short' : ''}</span></td>
+      return `<tr data-item-id="${esc(i.id)}">
+        <td><div class="title-cell">${renderThumb(i)}<div class="title-meta"><a href="${safeUrl(i.url)}" target="_blank" rel="noopener">${esc(i.title || i.url)}</a><span class="kicker">${esc(i.platform)} · ${esc(i.author || '—')}${i.is_short ? ' · short' : ''}</span></div></div></td>
         <td class="num mono">${compact(i.views)}</td>
         <td class="num mono" title="${esc(m.baseline_source)}"><b>${has(m.outlier_ratio) ? fx(m.outlier_ratio) + '×' : '—'}</b></td>
         <td class="num mono dim">${fx(m.modified_z_score)}</td>
         <td class="num mono dim" title="${esc(i.intent_fit_reason)}">${has(fit) ? (fit <= 1 ? Math.round(fit * 100) : Math.round(fit * 10) / 10) : '—'}</td>
-        <td class="num">${i.has_video && /^https?:/i.test(i.url) ? `<button class="link" data-dissect="${esc(i.url)}">Dissect →</button>` : ''}</td>
+        <td class="num">${i.has_video && /^https?:/i.test(i.url) ? `<button class="link" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}</td>
       </tr>`;
-    }).join('')}</tbody></table>` : '<p class="empty">Nothing matches this filter.</p>';
+    }).join('')}</tbody></table>` : `<p class="empty">${esc(t('empty_filter'))}</p>`;
 }
 
 /* ---------- dissect view ---------- */
@@ -293,34 +567,31 @@ function setDissection(d) {
 function renderDissection() {
   const d = S.dis, out = $('#dissect-out');
   if (!d) {
-    out.innerHTML = '<p class="empty">Paste a URL or upload a video to break it down shot by shot.</p>';
+    out.innerHTML = `<p class="empty">${esc(t('empty_dissect'))}</p>`;
     return;
   }
   const stats = [
     `${fx(d.duration_s)}s · ${esc(d.aspect)}`,
-    `${esc(d.shot_count)} shots`,
+    esc(t('shots_unit', d.shot_count)),
     `${fx(d.cuts_per_minute)} CPM`,
     `${d.bpm ? Math.round(d.bpm) : '—'} BPM`,
     `${esc(human(d.dominant_lighting))} · ${esc(human(d.dominant_color_temp))}`,
     `VIDEO.md ${d.videomd_valid ? '✓' : '✕'}`,
   ];
-  const curve = arr(d.brightness_curve?.mean);
-  const max = Math.max(...curve, 1e-6);
-  const points = curve.map((v, i) => `${(i / Math.max(curve.length - 1, 1) * 100).toFixed(2)},${(23 - v / max * 21).toFixed(2)}`).join(' ');
   out.innerHTML = `
     <h2 style="margin:0">${esc(d.title)} <span class="kicker">${esc(d.platform)}</span></h2>
     <div class="ribbon">${stats.map(s => `<span>${s}</span>`).join('')}</div>
-    <div class="palette">${arr(d.dominant_palette).filter(c => hex(c.hex)).map(c => `<button data-copy="${c.hex}" title="Copy ${c.hex}" aria-label="Copy ${c.hex}" style="background:${c.hex};flex-grow:${+c.share || 0}"></button>`).join('')}</div>
-    ${curve.length > 1 ? `<svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Brightness over time"><polyline points="${points}" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>` : ''}
+    <div class="palette">${arr(d.dominant_palette).filter(c => hex(c.hex)).map(c => `<button data-copy="${c.hex}" title="${c.hex}" aria-label="${c.hex}" style="background:${c.hex};flex-grow:${+c.share || 0}"></button>`).join('')}</div>
+    <div id="rhythm-wrap">${renderRhythmChart(d)}</div>
     <div class="stage">
       <div>
         <div class="viewer" id="viewer"></div>
-        <div class="toggles">${[['thirds', 'Thirds'], ['subject', 'Subject'], ['safe', 'Safe zone']].map(([k, l]) => `<button data-overlay="${k}" aria-pressed="${S.overlay[k]}">${l}</button>`).join('')}<span class="mono" id="counter"></span></div>
+        <div class="toggles">${[['thirds', t('ov_thirds')], ['subject', t('ov_subject')], ['safe', t('ov_safe')]].map(([k, l]) => `<button data-overlay="${k}" aria-pressed="${S.overlay[k]}">${esc(l)}</button>`).join('')}<span class="mono" id="counter"></span></div>
       </div>
       <div id="telemetry"></div>
     </div>
     <div class="strip" id="strip">${arr(d.shots).map((s, i) => `<button data-shot="${i}">${s.keyframe_path ? `<img loading="lazy" src="${esc(artifact(s.keyframe_path))}" alt="Shot ${esc(s.shot_number)}">` : '<span class="ph"></span>'}<span class="mono">${fx(s.start_s)}s</span></button>`).join('')}</div>
-    <div class="subtabs">${[['hook', 'Hook 0–3s'], ['grammar', 'Grammar & Pakuri'], ['videomd', 'VIDEO.md']].map(([k, l]) => `<button data-sub="${k}" aria-pressed="${S.sub === k}">${l}</button>`).join('')}</div>
+    <div class="subtabs">${[['hook', t('sub_hook')], ['grammar', t('sub_grammar')], ['videomd', t('sub_videomd')]].map(([k, l]) => `<button data-sub="${k}" aria-pressed="${S.sub === k}">${esc(l)}</button>`).join('')}</div>
     <div id="sub"></div>`;
   renderShot();
   renderSub();
@@ -329,34 +600,38 @@ function renderDissection() {
 function renderShot() {
   const shots = arr(S.dis.shots), s = shots[S.shot];
   if (!s) {
-    $('#viewer').innerHTML = '<span class="mute">No shots</span>';
+    $('#viewer').innerHTML = `<span class="mute">${esc(t('no_shots'))}</span>`;
     return;
   }
+  const rw = $('#rhythm-wrap');
+  if (rw) rw.innerHTML = renderRhythmChart(S.dis);
+
   const f = s.framing || {}, c = s.camera || {}, l = s.look || {};
   $('#viewer').innerHTML = s.keyframe_path
     ? `<div class="frame"><img src="${esc(artifact(s.keyframe_path))}" alt="Keyframe, shot ${esc(s.shot_number)}"><svg id="ov" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>`
-    : '<span class="mute">No keyframe</span>';
+    : `<span class="mute">${esc(t('no_kf'))}</span>`;
   const img = $('#viewer img');
   if (img) img.onload = drawOverlay;
   drawOverlay();
   $('#counter').textContent = `${S.shot + 1} / ${shots.length}  ← →`;
   const rows = [
-    ['Timecode', `<span class="mono">${fx(s.start_s).padStart(4, '0')}–${fx(s.end_s).padStart(4, '0')}s · ${fx(s.duration_s)}s</span>`],
-    ['Role', esc(human(s.narrative_role))],
-    ['Seen', esc(s.seen_summary)],
-    ['Shot scale', esc(human(f.shot_scale))],
-    ['Person', `${esc(human(f.primary_zone))} <span class="mute">${f.person_count ?? 0} people · ${f.face_count ?? 0} faces</span>`],
-    ['Thirds', `<span class="mono">${fx(f.rule_of_thirds_score, 2)}</span>`],
-    ['Camera', `${esc(human(c.move))} <span class="mono mute">energy ${fx(c.motion_energy, 2)}</span>`],
-    ['Light', `${esc(human(l.lighting_style))} · ${esc(human(l.color_temp_label))} <span class="mono mute">${l.color_temp_k ? Math.round(l.color_temp_k) + 'K' : ''}</span>`],
-    ['Palette', dots(l.palette)],
-    ['Line', s.transcript_segment ? `“${esc(s.transcript_segment)}”` : '<span class="mute">—</span>'],
+    [t('k_timecode'), `<span class="mono">${fx(s.start_s).padStart(4, '0')}–${fx(s.end_s).padStart(4, '0')}s · ${fx(s.duration_s)}s</span>`],
+    [t('k_role'), esc(human(s.narrative_role))],
+    [t('k_scale'), esc(human(f.shot_scale))],
+    [t('k_person'), `${esc(human(f.primary_zone))} <span class="mute">${esc(t('people_faces', f.person_count ?? 0, f.face_count ?? 0))}</span>`],
+    [t('k_camera'), `${esc(human(c.move))} <span class="mono mute">energy ${fx(c.motion_energy, 2)}</span>`],
+    [t('k_light'), `${esc(human(l.lighting_style))} · ${esc(human(l.color_temp_label))} <span class="mono mute">${l.color_temp_k ? Math.round(l.color_temp_k) + 'K' : ''}</span>`],
+    [t('k_palette'), dots(l.palette)],
+    [t('k_line'), s.transcript_segment ? `“${esc(s.transcript_segment)}”` : '<span class="mute">—</span>'],
   ];
-  $('#telemetry').innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v || '—'}</dd>`).join('')}</dl>`;
+  const extra = s.seen_summary
+    ? `<details class="fold"><summary>${esc(t('k_seen'))} / ${esc(t('k_thirds'))}</summary><dl><dt>${esc(t('k_seen'))}</dt><dd>${esc(s.seen_summary)}</dd><dt>${esc(t('k_thirds'))}</dt><dd class="mono">${fx(f.rule_of_thirds_score, 2)}</dd></dl></details>`
+    : '';
+  $('#telemetry').innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v || '—'}</dd>`).join('')}</dl>${extra}`;
   const strip = $('#strip');
   $$('button', strip).forEach((b, i) => i === S.shot ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
   const on = strip.children[S.shot];
-  if (on.offsetLeft < strip.scrollLeft || on.offsetLeft + on.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+  if (on && (on.offsetLeft < strip.scrollLeft || on.offsetLeft + on.offsetWidth > strip.scrollLeft + strip.clientWidth)) {
     strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2;
   }
 }
@@ -370,14 +645,13 @@ function toRect(b, img) {
   const unit = Math.max(x, y, w, h) <= 1.01;
   const W = unit ? 1 : img.naturalWidth, H = unit ? 1 : img.naturalHeight;
   if (!W || !H) return null;
-  // Arrays that would overflow as x,y,w,h are read as x1,y1,x2,y2.
   if (Array.isArray(b) && w > x && h > y && (x + w > W * 1.01 || y + h > H * 1.01)) { w -= x; h -= y; }
   return [x / W * 100, y / H * 100, w / W * 100, h / H * 100];
 }
 
 function drawOverlay() {
   const svg = $('#ov'), img = $('#viewer img');
-  if (!svg) return;
+  if (!svg || !img) return;
   const f = S.dis.shots[S.shot].framing || {};
   const rect = ([x, y, w, h], extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${extra}/>`;
   let g = '';
@@ -404,40 +678,42 @@ function step(i) {
   renderShot();
 }
 
-const listHtml = list => arr(list).length ? `<ul class="list">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="mute">None recorded.</p>';
-const defs = rows => `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${has(v) ? esc(v) : '—'}</dd>`).join('')}</dl>`;
+const listHtml = list => arr(list).length ? `<ul class="list">${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p class="mute">${esc(t('none_recorded'))}</p>`;
+const defs = rows => `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${has(v) ? esc(v) : '—'}</dd>`).join('')}</dl>`;
 
 function renderSub() {
   const d = S.dis, el = $('#sub');
   if (S.sub === 'hook') {
     const h = d.hook || {};
-    el.innerHTML = defs([
-      ['Archetype', human(h.archetype)],
-      ['Scroll stop', h.scroll_stop_mechanism],
-      ['Visual 0–3s', h.visual_event_0_3s],
-      ['Audio 0–3s', h.audio_line_0_3s],
-      ['Delta', h.visual_audio_delta],
-      ['Cuts', has(h.hook_cuts) ? `${h.hook_cuts} · first at ${fx(h.first_cut_s)}s` : ''],
-    ]) + (h.hook_sheet_path ? `<img class="sheet" src="${esc(artifact(h.hook_sheet_path))}" alt="Hook contact sheet">` : '');
+    el.innerHTML = `
+      <p style="font-size:14px"><b>${esc(human(h.archetype))}</b> <span class="mono mute">· ${has(h.hook_cuts) ? esc(t('first_at', h.hook_cuts, fx(h.first_cut_s))) : ''}</span></p>
+      ${h.hook_sheet_path ? `<img class="sheet" src="${esc(artifact(h.hook_sheet_path))}" alt="Hook contact sheet">` : ''}
+      <details class="fold">
+        <summary>${esc(t('hook_details'))}</summary>
+        ${defs([
+          [t('k_scroll'), h.scroll_stop_mechanism],
+          [t('k_vis03'), h.visual_event_0_3s],
+          [t('k_aud03'), h.audio_line_0_3s],
+          [t('k_delta'), h.visual_audio_delta],
+        ])}
+      </details>`;
   } else if (S.sub === 'grammar') {
     el.innerHTML = `
-      ${d.one_line_format ? `<p style="font-size:15px;margin-bottom:12px">${esc(d.one_line_format)}</p>` : ''}
-      ${listHtml(d.visual_grammar_notes)}
+      ${d.one_line_format ? `<p style="font-size:14px;margin-bottom:10px">${esc(d.one_line_format)}</p>` : ''}
       <div class="two">
-        <div><h2>Constants</h2>${listHtml(d.pakuri_constants)}</div>
-        <div><h2>Variables</h2>${listHtml(d.pakuri_variables)}</div>
+        <div><h2 style="margin-top:8px">${esc(t('h_constants'))}</h2>${listHtml(d.pakuri_constants)}</div>
+        <div><h2 style="margin-top:8px">${esc(t('h_variables'))}</h2>${listHtml(d.pakuri_variables)}</div>
       </div>
-      <p style="margin-top:20px"><button class="link" data-act="use">Use in Blueprint →</button></p>`;
+      ${arr(d.visual_grammar_notes).length ? `<details class="fold"><summary>${esc(t('grammar_notes', d.visual_grammar_notes.length))}</summary>${listHtml(d.visual_grammar_notes)}</details>` : ''}
+      <p style="margin-top:18px"><button class="link" data-act="use">${esc(t('use_in_bp'))}</button></p>`;
   } else {
     const layers = ['VIDEO.md', 'timeline', 'content', 'look', 'sound', 'pakuri'];
     const raw = (label, path) => path ? `<a href="${esc(artifact(path))}" target="_blank" rel="noopener">${label}</a>` : '';
     el.innerHTML = `
       <div class="layers">${layers.map(l => `<button data-layer="${l}" aria-pressed="${S.layer === l}">${l}</button>`).join('')}
-        <span class="raw"><a id="tl-json" href="${esc(artifact('video/timeline.json'))}" target="_blank" rel="noopener">timeline.json</a>${raw('edit.json', d.editast_json_path)}${raw('FCPXML', d.fcpxml_path)}</span></div>
-      <pre id="layer">Loading…</pre>`;
+        <span class="raw"><a href="${esc(artifact('data/timeline.json'))}" target="_blank" rel="noopener">timeline.json</a>${raw('edit.json', d.editast_json_path)}${raw('FCPXML', d.fcpxml_path)}</span></div>
+      <pre id="layer">${esc(t('loading'))}</pre>`;
     loadLayer();
-    const link = $('#tl-json');
-    fetch(link.href).then(r => { if (!r.ok) link.href = artifact('timeline.json'); }).catch(() => {});
   }
 }
 
@@ -452,7 +728,7 @@ async function loadLayer() {
 function dissect(source) {
   const form = $('#dissect-form');
   form.elements.source.value = source;
-  return busy('dissect', 'Dissecting', [$('button', form), $('#upload')], async () => {
+  return busy('dissect', t('busy_dissect'), [$('button', form), $('#upload')], async () => {
     setDissection(await api('/api/dissect', { json: { source, skip_vlm: $('#skip-vlm').checked } }));
     await refreshWorkspace();
   });
@@ -475,13 +751,20 @@ function setBlueprint(bp) {
   renderBlueprint();
 }
 
-const HOOK_SPECS = [['Visual', 'visual_direction'], ['Framing', 'person_placement'], ['Camera', 'camera_and_motion'], ['Color', 'color_and_lighting'], ['Audio', 'audio_cue'], ['Trigger', 'psychological_trigger']];
+const HOOK_SPEC_KEYS = [
+  ['sp_visual', 'visual_direction'],
+  ['sp_framing', 'person_placement'],
+  ['sp_camera', 'camera_and_motion'],
+  ['sp_color', 'color_and_lighting'],
+  ['sp_audio', 'audio_cue'],
+  ['sp_trigger', 'psychological_trigger'],
+];
 
 const hooksMarkdown = () => S.hooks.map((h, i) => [
   `## ${i + 1}. ${h.hook_title} (${human(h.archetype)}, ${h.time_window})`,
   `> ${h.spoken_line}`,
   `- On-screen: ${h.on_screen_text}`,
-  ...HOOK_SPECS.map(([l, k]) => `- ${l}: ${h[k] ?? ''}`),
+  ...HOOK_SPEC_KEYS.map(([lk, k]) => `- ${t(lk)}: ${h[k] ?? ''}`),
 ].join('\n')).join('\n\n');
 
 function loose(v) {
@@ -493,7 +776,7 @@ function loose(v) {
 function renderBlueprint() {
   const out = $('#bp-out'), bp = S.bp;
   if (!bp && !S.hooks.length) {
-    out.innerHTML = '<p class="empty">Name the product, pick your sources, and build a shootable plan.</p>';
+    out.innerHTML = `<p class="empty">${esc(t('empty_bp'))}</p>`;
     return;
   }
   let html = '';
@@ -501,39 +784,54 @@ function renderBlueprint() {
     const p = bp.recommended_pacing || {}, v = bp.recommended_visual_system || {};
     const stats = [
       has(p.target_cpm) && `${fx(p.target_cpm)} CPM`,
-      has(p.first_cut_s) && `first cut ${fx(p.first_cut_s)}s`,
-      has(p.avg_shot_length_s) && `avg shot ${fx(p.avg_shot_length_s)}s`,
+      has(p.first_cut_s) && esc(t('first_cut', fx(p.first_cut_s))),
+      has(p.avg_shot_length_s) && esc(t('avg_shot', fx(p.avg_shot_length_s))),
       ...['dominant_shot_scale', 'primary_person_zone', 'lighting_style', 'color_temp'].map(k => v[k] && esc(human(v[k]))),
-      v.caption_safe_zone && `captions ${esc(human(loose(v.caption_safe_zone)))}`,
+      v.caption_safe_zone && esc(t('captions', human(loose(v.caption_safe_zone)))),
       arr(v.palette).length && dots(v.palette),
     ].filter(Boolean);
     html += `<div class="ribbon">${stats.map(s => `<span>${s}</span>`).join('')}</div>
-      ${arr(bp.formula_constants).length ? `<details style="margin-top:12px"><summary>Formula constants</summary>${listHtml(bp.formula_constants)}</details>` : ''}`;
+      ${arr(bp.formula_constants).length ? `<details class="fold"><summary>${esc(t('formula_constants'))}</summary>${listHtml(bp.formula_constants)}</details>` : ''}`;
   }
-  html += `<div class="sect"><h2>Hooks · 0–3s</h2><button class="link" data-act="copy-hooks">Copy Markdown</button></div>
+  html += `<div class="sect"><h2>${esc(t('h_hooks'))}</h2><button class="link" data-act="copy-hooks">${esc(t('copy_md'))}</button></div>
     <div class="deck">${S.hooks.map(h => `<article class="hook">
       <div class="kicker">${esc(human(h.archetype))} · <span class="mono">${esc(h.time_window)}</span></div>
       <h3>${esc(h.hook_title)}</h3>
       <blockquote>“${esc(h.spoken_line)}”</blockquote>
       <span class="osd mono">${esc(h.on_screen_text)}</span>
-      <div class="specs">${HOOK_SPECS.filter(([, k]) => has(h[k])).map(([l, k]) => `<div><small>${l}</small>${esc(h[k])}</div>`).join('')}</div>
+      <details class="fold">
+        <summary>${esc(t('shooting_details'))}</summary>
+        <div class="specs">${HOOK_SPEC_KEYS.filter(([, k]) => has(h[k])).map(([lk, k]) => `<div><small>${esc(t(lk))}</small>${esc(h[k])}</div>`).join('')}</div>
+      </details>
     </article>`).join('')}</div>`;
   if (bp) {
-    html += `<h2>Storyboard</h2><div class="board">${arr(bp.storyboard).map(b => `<div>
+    const beats = arr(bp.storyboard);
+    const barHtml = beats.length ? `<div class="timeline-bar">${beats.map(b => {
+      const role = String(b.narrative_role || '').toLowerCase();
+      const cls = role === 'hook' ? 'is-hook' : (role === 'cta' ? 'is-cta' : '');
+      return `<div class="timeline-seg ${cls}" style="flex:${Math.max(1, +b.duration_s || 3)}" title="${esc(b.time_range)} · ${esc(role)}">${esc(role.toUpperCase())} ${fx(b.duration_s)}s</div>`;
+    }).join('')}</div>` : '';
+
+    html += `<h2>${esc(t('h_storyboard'))}</h2>${barHtml}<div class="board">${beats.map(b => `<div>
       <div><span class="mono">${esc(b.time_range)}</span><p class="dim">${esc(human(b.narrative_role))}</p></div>
       <div>
         <p>${b.spoken_script ? `“${esc(b.spoken_script)}”` : ''}</p>
-        <p class="mono">${esc(b.on_screen_text)}</p>
-        <p class="dim">${esc(b.visual_action)}</p>
-        <p class="mute">${[b.editing_note, b.audio_and_sfx].filter(Boolean).map(esc).join(' · ')}</p>
+        <p class="mono dim">${esc(b.on_screen_text)}</p>
+        <details class="fold">
+          <summary>${esc(t('beat_details'))}</summary>
+          <p class="dim" style="margin-top:6px">${esc(b.visual_action)}</p>
+          <p class="mute">${[b.editing_note, b.audio_and_sfx].filter(Boolean).map(esc).join(' · ')}</p>
+        </details>
       </div>
-      <div class="dim"><p>${esc(human(b.shot_scale))}</p><p>${esc(human(b.person_placement))}</p><p>${esc(human(b.camera_move))}</p><p>${dots(b.color_tokens)}</p></div>
+      <div class="dim"><p>${esc(human(b.shot_scale))}</p><p class="mute">${esc(human(b.camera_move))}</p><p>${dots(b.color_tokens)}</p></div>
     </div>`).join('')}</div>
-    <h2>Platform cut notes</h2>
-    <dl>${Object.entries(bp.platform_adaptations || {}).map(([k, v]) => `<dt>${esc(human(k))}</dt><dd>${esc(loose(v))}</dd>`).join('')}</dl>
-    <h2>Markdown</h2>
+    <details class="fold" style="margin-top:24px">
+      <summary>${esc(t('h_platform_notes'))}</summary>
+      <dl style="margin-top:8px">${Object.entries(bp.platform_adaptations || {}).map(([k, v]) => `<dt>${esc(human(k))}</dt><dd>${esc(loose(v))}</dd>`).join('')}</dl>
+    </details>
+    <h2>${esc(t('h_markdown'))}</h2>
     <div class="layers">${[['formula', 'formula.md'], ['blueprint', 'promo-blueprint.md']].map(([k, l]) => `<button data-md="${k}" aria-pressed="${S.md === k}">${l}</button>`).join('')}
-      <span class="raw" ${S.md ? '' : 'hidden'}><button class="link" data-act="copy-md">Copy</button></span></div>
+      <span class="raw" ${S.md ? '' : 'hidden'}><button class="link" data-act="copy-md">${esc(t('copy'))}</button></span></div>
     ${S.md ? `<pre>${esc(S.mdText)}</pre>` : ''}`;
   }
   out.innerHTML = html;
@@ -553,9 +851,40 @@ async function toggleMd(kind) {
 }
 
 /* ---------- events ---------- */
+document.addEventListener('mouseover', e => {
+  const dot = e.target.closest('.dot-pt');
+  if (dot && $('#radar-tip')) {
+    $('#radar-tip').textContent = dot.dataset.tip || '';
+    return;
+  }
+  const bar = e.target.closest('.shot-bar');
+  if (bar && $('#rhythm-tip')) {
+    $('#rhythm-tip').textContent = bar.dataset.rtip || '';
+  }
+});
+
 document.addEventListener('click', e => {
+  const dot = e.target.closest('.dot-pt');
+  if (dot) {
+    const row = $(`tr[data-item-id="${CSS.escape(dot.dataset.jump)}"]`);
+    if (row) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      row.classList.add('flash');
+      setTimeout(() => row.classList.remove('flash'), 1200);
+    }
+    return;
+  }
+  const bar = e.target.closest('.shot-bar');
+  if (bar) {
+    step(+bar.dataset.shotBar);
+    return;
+  }
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.id === 'lang-toggle') {
+    setLang(LANG === 'ko' ? 'en' : 'ko');
+    return;
+  }
   const d = b.dataset;
   if (d.tab) tab(d.tab);
   else if (d.filter) {
@@ -564,7 +893,7 @@ document.addEventListener('click', e => {
     renderTable();
   } else if (d.dissect) {
     tab('dissect');
-    if ($('#dissect-form button').disabled) toast('A dissection is already running');
+    if ($('#dissect-form button').disabled) toast(t('dis_running'));
     else dissect(d.dissect);
   } else if (d.copy) copy(d.copy);
   else if (d.shot) step(+d.shot);
@@ -611,17 +940,17 @@ const loadDis = slug => load('dissect', `/api/dissections/${enc(slug)}`, setDiss
 const loadBp = id => load('bp', `/api/blueprints/${enc(id)}`, setBlueprint);
 
 document.addEventListener('change', e => {
-  const t = e.target;
-  if (t.id === 'platform') { S.platform = t.value; renderTable(); }
-  else if (t.id === 'run-select' && t.value) loadRun(t.value);
-  else if (t.id === 'dis-select' && t.value) loadDis(t.value);
-  else if (t.id === 'bp-select' && t.value) loadBp(t.value);
+  const target = e.target;
+  if (target.id === 'platform') { S.platform = target.value; renderTable(); }
+  else if (target.id === 'run-select' && target.value) loadRun(target.value);
+  else if (target.id === 'dis-select' && target.value) loadDis(target.value);
+  else if (target.id === 'bp-select' && target.value) loadBp(target.value);
 });
 
 $('#research-form').addEventListener('submit', e => {
   e.preventDefault();
   const form = e.target;
-  busy('research', 'Researching', [$('.primary', form)], async () => {
+  busy('research', t('busy_research'), [$('.primary', form)], async () => {
     setRun(await api('/api/research', { json: buildBrief(form) }));
     await refreshWorkspace();
   });
@@ -638,7 +967,7 @@ $('#upload').addEventListener('change', e => {
   const body = new FormData();
   body.append('file', file);
   body.append('skip_vlm', $('#skip-vlm').checked);
-  busy('dissect', `Uploading and dissecting ${file.name}`, [$('#dissect-form button'), input], async () => {
+  busy('dissect', t('busy_upload', file.name), [$('#dissect-form button'), input], async () => {
     setDissection(await api('/api/dissect/upload', { method: 'POST', body }));
     await refreshWorkspace();
   }).finally(() => input.value = '');
@@ -649,14 +978,13 @@ $('#bp-form').addEventListener('submit', e => {
   const form = e.target, hooksOnly = e.submitter?.value === 'hooks';
   const f = new FormData(form);
   const runId = f.get('research_run_id') || null;
-  busy('bp', hooksOnly ? 'Writing hooks' : 'Building blueprint', $$('.actions button', form), async () => {
+  busy('bp', hooksOnly ? t('busy_hooks') : t('busy_bp'), $$('.actions button', form), async () => {
     const body = {
       product_name: f.get('product_name').trim(),
       product_summary: f.get('product_summary').trim(),
       research_run_id: runId,
       dissection_slugs: [...S.picked].filter(s => S.ws.dissections.some(d => idOf(d) === s)),
     };
-    // Carry audience, goal and tone over from the chosen research run.
     if (runId) {
       const brief = (S.run?.run_id === runId ? S.run : await api(`/api/research/${enc(runId)}`)).brief || {};
       if (brief.target_audience) body.target_audience = brief.target_audience;
@@ -677,6 +1005,7 @@ $('#bp-form').addEventListener('submit', e => {
 
 /* ---------- init ---------- */
 (async function init() {
+  applyStaticI18n();
   const hash = location.hash.slice(1);
   if (['dissect', 'blueprint'].includes(hash)) tab(hash);
   renderResearch();
@@ -686,14 +1015,14 @@ $('#bp-form').addEventListener('submit', e => {
   api('/api/health').then(h => {
     const el = $('#status');
     el.classList.add('ok');
-    $('span', el).textContent = h.llm_configured ? h.llm_model : 'no LLM';
+    $('span', el).textContent = h.llm_configured ? h.llm_model : t('no_llm');
     el.title = [
       ...Object.entries(h.adapters || {}).map(([k, v]) => `${k}: ${v}`),
       `vlm: ${h.vlm_model}`,
       `rea video: ${h.rea_video_installed ? 'installed' : 'missing'}`,
       `v${h.version} · ${h.workspace}`,
     ].join('\n');
-  }).catch(() => $('#status span').textContent = 'offline');
+  }).catch(() => $('#status span').textContent = t('offline'));
 
   loadSchema();
   try { await refreshWorkspace(); }

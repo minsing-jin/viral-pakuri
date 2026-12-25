@@ -1,0 +1,31 @@
+{
+  "name": "viral-pakuri",
+  "version": "0.1.0",
+  "description": "User-tailored deep viral research (YouTube, Reddit, X), statistical outlier detection, shot-by-shot visual/framing/color dissection (VIDEO.md + editast), and shootable promo Hook/Pakuri Blueprint MCP plugin.",
+  "author": {
+    "name": "minsing-jin",
+    "email": "ironman0722@naver.com"
+  },
+  "homepage": "https://github.com/minsing-jin/viral-pakuri",
+  "repository": "https://github.com/minsing-jin/viral-pakuri",
+  "license": "MIT",
+  "keywords": [
+    "viral",
+    "outlier-detection",
+    "video-analysis",
+    "deep-research",
+    "mcp",
+    "videomd",
+    "hooks",
+    "marketing",
+    "youtube",
+    "reddit",
+    "x"
+  ],
+  "mcpServers": {
+    "viral-pakuri": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT}", "viral-pakuri-mcp"]
+    }
+  }
+}

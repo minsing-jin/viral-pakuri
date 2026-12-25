@@ -20,8 +20,8 @@ class Settings(BaseSettings):
     openrouter_api_key: str | None = Field(default=None, alias="OPENROUTER_API_KEY")
     openai_api_key: str | None = Field(default=None, alias="OPENAI_API_KEY")
     gemini_api_key: str | None = Field(default=None, alias="GEMINI_API_KEY")
-    llm_model: str = Field(default="google/gemini-2.5-flash", alias="PAKURI_LLM_MODEL")
-    vlm_model: str = Field(default="google/gemini-2.5-flash", alias="PAKURI_VLM_MODEL")
+    llm_model: str = Field(default="google/gemini-4-neon", alias="PAKURI_LLM_MODEL")
+    vlm_model: str = Field(default="google/gemini-4-neon", alias="PAKURI_VLM_MODEL")
 
     # Optional platform API keys (keyless direct adapters work without these)
     youtube_api_key: str | None = Field(default=None, alias="YOUTUBE_API_KEY")

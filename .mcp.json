@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "viral-pakuri": {
+      "command": "uv",
+      "args": ["run", "--directory", "${CLAUDE_PLUGIN_ROOT:-.}", "viral-pakuri-mcp"],
+      "env": {}
+    }
+  }
+}

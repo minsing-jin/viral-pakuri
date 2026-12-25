@@ -1,0 +1,18 @@
+{
+  "name": "viral-pakuri-marketplace",
+  "owner": {
+    "name": "minsing-jin",
+    "email": "ironman0722@naver.com"
+  },
+  "metadata": {
+    "description": "Viral content deep research, statistical outlier detection, and shot-by-shot video reverse-engineering MCP plugin.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "viral-pakuri",
+      "source": "./",
+      "description": "MCP plugin for YouTube/Reddit/X outlier deep research, VIDEO.md shot-by-shot dissection, and promo Hook/Pakuri blueprints."
+    }
+  ]
+}

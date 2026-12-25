@@ -1,0 +1,34 @@
+{
+  "name": "viral-pakuri",
+  "version": "0.1.0",
+  "description": "User-tailored deep research across YouTube, Reddit, and X, statistical outlier detection, shot-by-shot framing/color/hook video dissection (VIDEO.md), and shootable promo Hook/Pakuri blueprints via MCP.",
+  "author": {
+    "name": "minsing-jin"
+  },
+  "homepage": "https://github.com/minsing-jin/viral-pakuri",
+  "repository": "https://github.com/minsing-jin/viral-pakuri",
+  "license": "MIT",
+  "keywords": [
+    "viral",
+    "outlier-detection",
+    "video-dissection",
+    "deep-research",
+    "mcp",
+    "videomd",
+    "hooks"
+  ],
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "viral-pakuri",
+    "shortDescription": "Find viral outliers on YouTube/Reddit/X, dissect framing/color/hooks into VIDEO.md, and synthesize promo blueprints.",
+    "longDescription": "Local-first MCP plugin that runs multi-round deep research across YouTube, Reddit, and X, scores low-follower statistical outliers and top performers, dissects video pacing/person-placement/camera/color into official VIDEO.md + editast packages, and outputs shootable 0-3s hooks and promo storyboards.",
+    "developerName": "minsing-jin",
+    "category": "Marketing & Creative",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://github.com/minsing-jin/viral-pakuri",
+    "defaultPrompt": [
+      "Run viral-pakuri deep_research for my product launch on YouTube, Reddit, and X and find top low-follower outliers.",
+      "Dissect this viral video URL with viral-pakuri and generate 6 shootable 0-3s promo hooks for my product."
+    ]
+  }
+}
