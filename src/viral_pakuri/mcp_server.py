@@ -1,0 +1,253 @@
+"""MCP server exposing viral-pakuri's deep research, outlier detection, video dissection,
+VIDEO.md layered reading, and Hook Lab / Pakuri Blueprint tools to any MCP-compatible agent.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Literal
+
+try:
+    from mcp.server.mcpserver import MCPServer as _MCPServer
+except ImportError:  # mcp < 2.0 fallback
+    from mcp.server.fastmcp import FastMCP as _MCPServer  # type: ignore[no-redef]
+
+from viral_pakuri.dissector import VideoDissector
+from viral_pakuri.models import ResearchBrief
+from viral_pakuri.research import DeepResearchEngine
+from viral_pakuri.storage import WorkspaceStore
+from viral_pakuri.synthesizer import PakuriSynthesizer
+
+mcp = _MCPServer(
+    "viral-pakuri",
+    instructions=(
+        "Deep viral content research, statistical outlier detection, shot-by-shot visual/framing/color "
+        "video dissection (official VIDEO.md + editast + timeline.json), and promotional Hook/Pakuri blueprint synthesis."
+    ),
+)
+
+
+@mcp.tool()
+async def deep_research(
+    product_name: str,
+    product_summary: str,
+    target_audience: str = "tech builders, creators, and indie founders",
+    promo_goal: str = "viral awareness and product signups",
+    tone_and_aesthetic: str = "sharp, authentic, high-retention visual storytelling",
+    platforms: list[Literal["youtube", "reddit", "x"]] | None = None,
+    keywords: list[str] | None = None,
+    reference_urls: list[str] | None = None,
+    content_format: Literal["shorts", "longform", "video", "post", "thread", "all"] = "all",
+    upload_window: Literal["week", "month", "year", "all"] = "year",
+    deep_rounds: int = 2,
+    max_results_per_platform: int = 20,
+) -> dict[str, Any]:
+    """Run a user-tailored multi-round deep research sweep across YouTube, Reddit, and X,
+    returning BOTH statistical low-follower outliers and proven top performers."""
+    brief = ResearchBrief(
+        product_name=product_name,
+        product_summary=product_summary,
+        target_audience=target_audience,
+        promo_goal=promo_goal,
+        tone_and_aesthetic=tone_and_aesthetic,
+        platforms=platforms or ["youtube", "reddit", "x"],
+        keywords=keywords or [],
+        reference_urls=reference_urls or [],
+        content_format=content_format,
+        upload_window=upload_window,
+        deep_rounds=max(1, min(3, deep_rounds)),
+        max_results_per_platform=max(5, min(60, max_results_per_platform)),
+    )
+    engine = DeepResearchEngine()
+    run = await engine.run(brief)
+    return {
+        "run_id": run.run_id,
+        "intent_thesis": run.plan.intent_thesis,
+        "audience_pains": run.plan.audience_pains,
+        "visual_angles": run.plan.visual_angles,
+        "platform_counts": run.platform_counts,
+        "adapter_notes": run.adapter_notes,
+        "synthesis_summary": run.synthesis_summary,
+        "top_outliers": [
+            {
+                "id": it.id,
+                "platform": it.platform,
+                "title": it.title,
+                "author": it.author,
+                "url": it.url,
+                "views": it.views,
+                "has_video": it.has_video,
+                "outlier_ratio": it.metrics.outlier_ratio,
+                "viral_score": it.metrics.viral_score,
+                "modified_z_score": it.metrics.modified_z_score,
+                "follower_leverage": it.metrics.follower_leverage,
+                "intent_fit_score": it.intent_fit_score,
+                "intent_fit_reason": it.intent_fit_reason,
+                "baseline_source": it.metrics.baseline_source,
+            }
+            for it in run.outliers[:12]
+        ],
+        "top_performers": [
+            {
+                "id": it.id,
+                "platform": it.platform,
+                "title": it.title,
+                "author": it.author,
+                "url": it.url,
+                "views": it.views,
+                "has_video": it.has_video,
+                "outlier_ratio": it.metrics.outlier_ratio,
+                "intent_fit_score": it.intent_fit_score,
+            }
+            for it in run.top_performers[:10]
+        ],
+    }
+
+
+@mcp.tool()
+async def dissect_video(
+    source: str,
+    title: str | None = None,
+    skip_vlm: bool = False,
+) -> dict[str, Any]:
+    """Dissect any video URL (YouTube, X, Reddit, TikTok) or local video file into shot-by-shot
+    framing/person-placement, camera motion, color palette, pacing, hook 0-3s breakdown, editast AST,
+    and an officially validated `VIDEO.md` (`videomd: 1`) package."""
+    dissector = VideoDissector()
+    res = await dissector.dissect(source=source, title_override=title, skip_vlm=skip_vlm)
+    return {
+        "slug": res.slug,
+        "title": res.title,
+        "platform": res.platform,
+        "duration_s": res.duration_s,
+        "aspect": res.aspect,
+        "shot_count": res.shot_count,
+        "cuts_per_minute": res.cuts_per_minute,
+        "avg_shot_length_s": res.avg_shot_length_s,
+        "bpm": res.bpm,
+        "dominant_shot_scale": res.dominant_shot_scale,
+        "dominant_lighting": res.dominant_lighting,
+        "dominant_color_temp": res.dominant_color_temp,
+        "dominant_palette": [c.model_dump() for c in res.dominant_palette],
+        "hook": res.hook.model_dump(),
+        "one_line_format": res.one_line_format,
+        "visual_grammar_notes": res.visual_grammar_notes,
+        "pakuri_constants": res.pakuri_constants,
+        "pakuri_variables": res.pakuri_variables,
+        "videomd_valid": res.videomd_valid,
+        "videomd_errors": res.videomd_errors,
+        "package_dir": res.package_dir,
+    }
+
+
+@mcp.tool()
+def read_videomd_layer(
+    slug: str,
+    layer: Literal["VIDEO.md", "timeline", "content", "look", "sound", "pakuri", "shot"] = "VIDEO.md",
+    shot_number: int | None = None,
+) -> str:
+    """Progressively read a specific layer of a dissected video's `VIDEO.md` package without wasting context tokens."""
+    store = WorkspaceStore()
+    pkg = store.dissections_dir / slug
+    if not pkg.exists():
+        return f"Dissection '{slug}' not found."
+    mapping = {
+        "VIDEO.md": pkg / "VIDEO.md",
+        "timeline": pkg / "video" / "timeline.md",
+        "content": pkg / "video" / "content.md",
+        "look": pkg / "video" / "look.md",
+        "sound": pkg / "video" / "sound.md",
+        "pakuri": pkg / "video" / "x-pakuri.md",
+    }
+    if layer == "shot":
+        if shot_number is None:
+            return "Specify `shot_number` (1-indexed) when layer='shot'."
+        matches = sorted((pkg / "video" / "shots").glob(f"*{shot_number}.md"))
+        target = pkg / "video" / "shots" / f"{shot_number:02d}.md"
+        if not target.exists() and matches:
+            target = matches[0]
+    else:
+        target = mapping[layer]
+
+    if not target.exists():
+        return f"Layer file not found: {target.name}"
+    return target.read_text(encoding="utf-8")
+
+
+@mcp.tool()
+async def generate_hooks(
+    product_name: str,
+    product_summary: str,
+    target_audience: str = "tech builders and creators",
+    promo_goal: str = "viral awareness and signups",
+    research_run_id: str | None = None,
+    dissection_slugs: list[str] | None = None,
+    count: int = 6,
+) -> dict[str, Any]:
+    """Generate shootable 0-3s promotional hook variants (spoken line, on-screen text, person placement,
+    camera motion, color/lighting, audio cue) grounded in research outliers and video dissections."""
+    store = WorkspaceStore()
+    run = store.load_research(research_run_id) if research_run_id else None
+    dissections = [store.load_dissection(s) for s in (dissection_slugs or [])]
+    synth = PakuriSynthesizer(store=store)
+    hooks = await synth.generate_hooks_only(
+        product_name=product_name,
+        product_summary=product_summary,
+        target_audience=target_audience,
+        promo_goal=promo_goal,
+        research_run=run,
+        dissections=dissections,
+        count=max(2, min(10, count)),
+    )
+    return {"product_name": product_name, "hook_variants": [h.model_dump() for h in hooks]}
+
+
+@mcp.tool()
+async def build_pakuri_blueprint(
+    product_name: str,
+    product_summary: str,
+    target_audience: str = "tech builders and creators",
+    promo_goal: str = "viral awareness and product signups",
+    research_run_id: str | None = None,
+    dissection_slugs: list[str] | None = None,
+) -> dict[str, Any]:
+    """Synthesize a complete end-to-end promotional Pakuri Blueprint (`formula.md` + `promo-blueprint.md` + JSON)
+    with cross-video constants/variables, 6 hook variants, shot-by-shot storyboard, and platform cut adaptations."""
+    store = WorkspaceStore()
+    run = store.load_research(research_run_id) if research_run_id else None
+    dissections = [store.load_dissection(s) for s in (dissection_slugs or [])]
+    synth = PakuriSynthesizer(store=store)
+    bp = await synth.synthesize_blueprint(
+        product_name=product_name,
+        product_summary=product_summary,
+        target_audience=target_audience,
+        promo_goal=promo_goal,
+        research_run=run,
+        dissections=dissections,
+    )
+    return bp.model_dump()
+
+
+@mcp.tool()
+def list_workspace_artifacts() -> dict[str, Any]:
+    """List saved research runs, video dissections, and pakuri blueprints in the local workspace."""
+    store = WorkspaceStore()
+    return {
+        "workspace": str(store.root),
+        "research_runs": store.list_research(),
+        "dissections": store.list_dissections(),
+        "blueprints": store.list_blueprints(),
+    }
+
+
+def main(transport: str = "stdio", host: str = "127.0.0.1", port: int = 8766) -> None:
+    if transport == "streamable-http":
+        if hasattr(mcp, "settings"):
+            mcp.settings.host = host
+            mcp.settings.port = port
+        mcp.run(transport="streamable-http")
+    else:
+        mcp.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

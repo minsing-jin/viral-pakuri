@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>viral-pakuri · Deep Research, Video Dissection & Hook Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">VP</span>
+      <div>
+        <h1>viral-pakuri</h1>
+        <p class="subtitle">Deep Research · Outlier Radar · Shot Dissection · Hook &amp; Pakuri Studio</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="research">1. Deep Research &amp; Outliers</button>
+      <button class="tab" data-tab="dissect">2. Video Dissection Studio</button>
+      <button class="tab" data-tab="hooks">3. Hook Lab &amp; Pakuri Blueprint</button>
+    </nav>
+    <div class="status-bar" id="statusBar">
+      <span class="pill" id="llmPill">Checking env...</span>
+      <span class="pill" id="adapterPill">Adapters</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- TAB 1: DEEP RESEARCH & OUTLIERS -->
+    <section id="tab-research" class="panel-section active">
+      <div class="grid-2-asymmetric">
+        <div class="card">
+          <div class="card-head">
+            <h2>Promotion Intent Brief</h2>
+            <select id="savedResearchSelect" class="select-compact">
+              <option value="">Load saved run...</option>
+            </select>
+          </div>
+          <form id="researchForm" class="form-grid">
+            <label>
+              Product / Project Name *
+              <input id="rProduct" required placeholder="e.g. viral-pakuri" />
+            </label>
+            <label>
+              Promo Goal
+              <input id="rGoal" value="viral awareness and GitHub stars / signups" />
+            </label>
+            <label class="span-2">
+              Product Summary &amp; Core Value *
+              <textarea id="rSummary" rows="2" required placeholder="What does it do, what pain does it destroy, and what makes it visually demonstrable?"></textarea>
+            </label>
+            <label>
+              Target Audience
+              <input id="rAudience" value="indie founders, developers, and growth creators" />
+            </label>
+            <label>
+              Desired Visual Tone &amp; Aesthetic
+              <input id="rAesthetic" value="sharp, high-contrast, fast-cut authentic storytelling" />
+            </label>
+            <label>
+              Seed Keywords (comma-separated)
+              <input id="rKeywords" placeholder="optional: product demo, launch video, ai agent" />
+            </label>
+            <label>
+              Seed Reference URLs (optional, comma-separated)
+              <input id="rUrls" placeholder="https://youtube.com/watch?v=..." />
+            </label>
+
+            <div class="span-2 inline-controls">
+              <div class="check-group">
+                <span class="label-sm">Platforms:</span>
+                <label class="chip-check"><input type="checkbox" name="rPlat" value="youtube" checked /> YouTube</label>
+                <label class="chip-check"><input type="checkbox" name="rPlat" value="reddit" checked /> Reddit</label>
+                <label class="chip-check"><input type="checkbox" name="rPlat" value="x" checked /> X</label>
+              </div>
+              <label class="compact-field">
+                Format
+                <select id="rFormat">
+                  <option value="all">All</option>
+                  <option value="shorts">Shorts / Vertical</option>
+                  <option value="longform">Long-form</option>
+                  <option value="video">Video only</option>
+                </select>
+              </label>
+              <label class="compact-field">
+                Window
+                <select id="rWindow">
+                  <option value="year">Past Year</option>
+                  <option value="month">Past Month</option>
+                  <option value="week">Past Week</option>
+                  <option value="all">All Time</option>
+                </select>
+              </label>
+              <label class="compact-field">
+                Rounds
+                <select id="rRounds">
+                  <option value="2" selected>2 (Snowball)</option>
+                  <option value="1">1 (Fast)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="span-2 form-actions">
+              <button type="submit" class="btn btn-primary" id="btnRunResearch">Run Multi-Round Deep Research</button>
+              <span id="researchSpinner" class="spinner hidden">Discovering across platforms &amp; computing channel medians...</span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="researchPlanCard">
+          <div class="card-head">
+            <h2>Research Plan &amp; Synthesis</h2>
+            <span class="badge" id="runIdBadge">No run loaded</span>
+          </div>
+          <div id="planEmpty" class="empty-state">
+            Run a deep research sweep or select a saved run to see intent decomposition, audience pain points, snowball queries, and cross-platform synthesis.
+          </div>
+          <div id="planContent" class="hidden">
+            <p class="thesis" id="planThesis"></p>
+            <div class="mini-grid">
+              <div>
+                <h4>Audience Pains</h4>
+                <ul id="planPains" class="bullet-list"></ul>
+              </div>
+              <div>
+                <h4>Visual &amp; Hook Angles</h4>
+                <ul id="planAngles" class="bullet-list"></ul>
+              </div>
+            </div>
+            <h4>Executed Queries (Round 1 + Round 2 Snowball)</h4>
+            <div id="planQueries" class="query-chips"></div>
+            <h4>Synthesis</h4>
+            <p id="planSynthesis" class="synthesis-box"></p>
+            <div id="adapterNotes" class="notes-box"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-16">
+        <div class="card-head">
+          <div class="head-left">
+            <h2>Outlier Radar &amp; Top Performers</h2>
+            <div class="filter-bar" id="resultFilters">
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="outlier">Statistical Outliers</button>
+              <button class="filter-btn" data-filter="top">Top Performers</button>
+              <button class="filter-btn" data-filter="video">Video Only</button>
+              <button class="filter-btn" data-filter="youtube">YouTube</button>
+              <button class="filter-btn" data-filter="reddit">Reddit</button>
+              <button class="filter-btn" data-filter="x">X</button>
+            </div>
+          </div>
+          <button class="btn btn-secondary" id="btnSendResearchToHooks">Use Run in Hook Lab →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Bucket</th>
+                <th>Plat</th>
+                <th>Title &amp; Author</th>
+                <th class="num">Views / Est.</th>
+                <th class="num">Outlier Ratio</th>
+                <th class="num">Viral Score</th>
+                <th class="num">Mod-Z</th>
+                <th class="num">Intent Fit</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="researchTableBody">
+              <tr><td colspan="9" class="empty-cell">No research results yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VIDEO DISSECTION STUDIO -->
+    <section id="tab-dissect" class="panel-section">
+      <div class="card">
+        <div class="card-head">
+          <h2>Dissect Any Video (URL or Upload)</h2>
+          <select id="savedDissectSelect" class="select-compact">
+            <option value="">Load saved dissection...</option>
+          </select>
+        </div>
+        <div class="dissect-inputs">
+          <form id="dissectUrlForm" class="inline-form">
+            <input id="dUrl" placeholder="Paste YouTube / Shorts / X / Reddit / TikTok URL..." required />
+            <input id="dTitle" placeholder="Optional custom title" class="w-220" />
+            <label class="chip-check"><input type="checkbox" id="dSkipVlm" /> CV-only (no VLM)</label>
+            <button type="submit" class="btn btn-primary" id="btnDissectUrl">Dissect URL</button>
+          </form>
+          <form id="dissectUploadForm" class="inline-form">
+            <input type="file" id="dFile" accept="video/*" required />
+            <button type="submit" class="btn btn-secondary" id="btnDissectUpload">Upload &amp; Dissect Local Video</button>
+          </form>
+          <span id="dissectSpinner" class="spinner hidden">Downloading, running editast + OpenCV framing/palette/motion, VLM teardown &amp; videomd check...</span>
+        </div>
+      </div>
+
+      <div id="dissectEmpty" class="card mt-16 empty-state">
+        Dissect a video URL, upload an `.mp4`, or click <strong>Dissect →</strong> on any outlier from Tab 1 to inspect 0–3s hook mechanics, cut pacing, person placement/framing overlays, lighting, color palette tokens, and official `VIDEO.md` layers.
+      </div>
+
+      <div id="dissectWorkspace" class="hidden">
+        <!-- KPI & Palette strip -->
+        <div class="card mt-16">
+          <div class="card-head">
+            <div>
+              <h2 id="dHeaderTitle">Video Title</h2>
+              <p class="muted" id="dOneLine"></p>
+            </div>
+            <div class="btn-row">
+              <span class="badge" id="dVideomdBadge">VIDEO.md</span>
+              <button class="btn btn-primary" id="btnSendDissectToHooks">Send to Hook Lab →</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dKpiGrid"></div>
+
+          <div class="visual-bars mt-16">
+            <div>
+              <h4>Dominant Color Palette (click hex to copy)</h4>
+              <div id="dPaletteBar" class="palette-bar"></div>
+            </div>
+            <div>
+              <h4>Brightness Curve (Rec.709 Luma over Time)</h4>
+              <svg id="dBrightnessSvg" class="sparkline" viewBox="0 0 420 72" preserveAspectRatio="none"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hook 0-3s & Framing Inspector -->
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <div class="card-head">
+              <h2>0–3s Hook Forensics</h2>
+              <span class="badge badge-accent" id="dHookArchetype">Hook</span>
+            </div>
+            <div id="dHookDetails" class="kv-list"></div>
+            <div class="sheet-wrap mt-12">
+              <img id="dHookSheetImg" alt="0-3s Hook Contact Sheet" class="sheet-img hidden" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Interactive Shot &amp; Person Framing Inspector</h2>
+              <div class="btn-row">
+                <label class="chip-check"><input type="checkbox" id="toggleThirds" checked /> Rule of Thirds</label>
+                <label class="chip-check"><input type="checkbox" id="toggleBoxes" checked /> Face/Person Boxes</label>
+                <label class="chip-check"><input type="checkbox" id="toggleSafeZone" checked /> Caption Safe Zone</label>
+              </div>
+            </div>
+            <div class="inspector-stage">
+              <div class="frame-stage" id="frameStage">
+                <img id="shotFrameImg" alt="Selected shot keyframe" />
+                <svg id="frameOverlay" class="frame-overlay" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+              </div>
+              <div id="shotInspectorMeta" class="shot-meta"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shot Timeline Strip -->
+        <div class="card mt-16">
+          <div class="card-head">
+            <h2>Shot-by-Shot Timeline (Click any shot to inspect framing &amp; palette)</h2>
+            <span class="muted" id="dShotCountLabel"></span>
+          </div>
+          <div id="shotTimelineStrip" class="shot-strip"></div>
+        </div>
+
+        <!-- Pakuri Constants / Variables + Layered VIDEO.md Viewer -->
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <h2>Visual Grammar &amp; Pakuri Contract</h2>
+            <h4>Visual Grammar Observations</h4>
+            <ul id="dGrammarList" class="bullet-list"></ul>
+            <div class="mini-grid mt-12">
+              <div>
+                <h4>Constants (Copy These)</h4>
+                <ul id="dConstantsList" class="bullet-list"></ul>
+              </div>
+              <div>
+                <h4>Variables (Swap For Your Brand)</h4>
+                <ul id="dVariablesList" class="bullet-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Official `VIDEO.md` Layer Explorer</h2>
+              <div class="btn-row" id="dArtifactLinks"></div>
+            </div>
+            <div class="filter-bar" id="videomdLayerTabs">
+              <button class="filter-btn active" data-layer="VIDEO.md">VIDEO.md</button>
+              <button class="filter-btn" data-layer="timeline">timeline.md</button>
+              <button class="filter-btn" data-layer="content">content.md</button>
+              <button class="filter-btn" data-layer="look">look.md</button>
+              <button class="filter-btn" data-layer="sound">sound.md</button>
+              <button class="filter-btn" data-layer="pakuri">x-pakuri.md</button>
+            </div>
+            <pre id="videomdViewer" class="code-viewer"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HOOK LAB & PAKURI BLUEPRINT BUILDER -->
+    <section id="tab-hooks" class="panel-section">
+      <div class="card">
+        <div class="card-head">
+          <h2>Hook Lab &amp; Pakuri Blueprint Synthesizer</h2>
+          <select id="savedBlueprintSelect" class="select-compact">
+            <option value="">Load saved blueprint...</option>
+          </select>
+        </div>
+        <form id="blueprintForm" class="form-grid">
+          <label>
+            Product Name *
+            <input id="hProduct" required placeholder="Your product / brand" />
+          </label>
+          <label>
+            Promo Goal
+            <input id="hGoal" value="viral awareness and product signups" />
+          </label>
+          <label class="span-2">
+            Product Summary *
+            <textarea id="hSummary" rows="2" required placeholder="What it does and why your audience should stop scrolling"></textarea>
+          </label>
+          <label>
+            Target Audience
+            <input id="hAudience" value="indie founders, developers, and growth creators" />
+          </label>
+          <label>
+            Source Research Run (Optional)
+            <select id="hResearchRun">
+              <option value="">None</option>
+            </select>
+          </label>
+          <div class="span-2">
+            <span class="label-sm">Reference Dissected Videos (select 1+ to inherit measured pacing, framing &amp; palette):</span>
+            <div id="hDissectionCheckboxes" class="query-chips mt-6"></div>
+          </div>
+          <div class="span-2 form-actions">
+            <button type="button" class="btn btn-secondary" id="btnGenHooks">Generate 6 Hook Variants Only</button>
+            <button type="submit" class="btn btn-primary" id="btnGenBlueprint">Build Full Pakuri Blueprint (Hooks + Storyboard + formula.md)</button>
+            <span id="hookSpinner" class="spinner hidden">Synthesizing shootable hooks, framing cues, and shot-by-shot storyboard...</span>
+          </div>
+        </form>
+      </div>
+
+      <div id="hooksResultCard" class="card mt-16 hidden">
+        <div class="card-head">
+          <h2>0–3s Shootable Hook Variants</h2>
+          <button class="btn btn-secondary" id="btnCopyAllHooks">Copy All Hooks (Markdown)</button>
+        </div>
+        <div id="hooksGrid" class="hooks-grid"></div>
+      </div>
+
+      <div id="blueprintResultCard" class="card mt-16 hidden">
+        <div class="card-head">
+          <div>
+            <h2 id="bpTitle">Pakuri Blueprint</h2>
+            <p class="muted" id="bpMeta"></p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="btnViewFormulaMd">View formula.md</button>
+            <button class="btn btn-secondary" id="btnViewBlueprintMd">View promo-blueprint.md</button>
+          </div>
+        </div>
+
+        <div class="mini-grid mt-12">
+          <div>
+            <h4>Measured Pacing &amp; Visual System</h4>
+            <div id="bpSystemBox" class="kv-list"></div>
+          </div>
+          <div>
+            <h4>Cross-Video Constants to Copy</h4>
+            <ul id="bpConstants" class="bullet-list"></ul>
+          </div>
+        </div>
+
+        <h3 class="mt-16">Shot-by-Shot Promotional Storyboard</h3>
+        <div id="bpStoryboard" class="storyboard-list"></div>
+
+        <h3 class="mt-16">Platform Cut Adaptations (YouTube Shorts · X · Reddit)</h3>
+        <div id="bpPlatformAdaptations" class="hooks-grid"></div>
+
+        <div id="bpMdPreviewWrap" class="hidden mt-16">
+          <div class="card-head">
+            <h4 id="bpMdPreviewTitle">Markdown Preview</h4>
+            <button class="btn btn-secondary" id="btnCopyMdPreview">Copy Markdown</button>
+          </div>
+          <pre id="bpMdPreview" class="code-viewer"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
