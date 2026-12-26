@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from viral_pakuri import __version__
+from viral_pakuri.best_cases import get_best_cases
 from viral_pakuri.config import get_settings
 from viral_pakuri.dissector import VideoDissector
 from viral_pakuri.models import ProjectBoard, ResearchBrief, SwipePin
@@ -139,6 +140,13 @@ def health() -> dict[str, Any]:
             "tiktok": "keyless_tikwm+oembed",
         },
     }
+
+
+
+@app.get("/api/best-cases")
+def list_best_cases(archetype: str | None = Query(default=None)) -> dict[str, Any]:
+    cases = get_best_cases(archetype)
+    return {"best_cases": [c.model_dump() for c in cases]}
 
 
 # --- Projects ---

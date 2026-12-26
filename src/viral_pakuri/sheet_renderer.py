@@ -62,6 +62,25 @@ def render_ppm_sheet(bp: PakuriBlueprint, project_id: str) -> str:
     lighting = str(bp.recommended_visual_system.get("lighting_style", "—"))
     ctemp = str(bp.recommended_visual_system.get("color_temp", "—"))
 
+
+    ls = bp.launch_strategy
+    strat_rows = []
+    if ls and ls.channel_plays:
+        for cp in ls.channel_plays:
+            strat_rows.append(
+                f"<tr><td class='hcode'>{e(cp.channel)}</td>"
+                f"<td><b>{e(cp.format_spec)}</b><div class='vis'>{e(cp.post_copy)}</div></td>"
+                f"<td class='hdir'>{e(cp.distribution_tactic)}<div class='hsrc'>KPI: {e(cp.kpi_target)}</div></td></tr>"
+            )
+    strat_html = (
+        f"<h2>Launch &amp; Distribution Playbook</h2>"
+        f"<div class='strip'><span><b>Positioning:</b> {e(ls.positioning_angle)}</span>"
+        f"<span><b>Test Protocol:</b> {e(ls.hook_test_protocol)}</span></div>"
+        f"<table><tbody>{''.join(strat_rows)}</tbody></table>"
+        if strat_rows
+        else ""
+    )
+
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <title>PPM Storyboard — {e(bp.product_name)}</title>
@@ -115,4 +134,5 @@ def render_ppm_sheet(bp: PakuriBlueprint, project_id: str) -> str:
   <table><tbody>{"".join(hook_rows)}</tbody></table>
   <h2>Shot-by-Shot Production Storyboard ({len(bp.storyboard)} Scenes)</h2>
   <div class="grid">{"".join(cards_html)}</div>
+  {strat_html}
 </body></html>"""

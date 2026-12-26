@@ -166,3 +166,12 @@ def test_project_board_pins_and_connections(tmp_path: Path) -> None:
     assert b2.pins[0].connected is False
     b3 = store.remove_pin("pin-1")
     assert b3.pins == []
+
+
+def test_best_cases_and_launch_strategy() -> None:
+    from viral_pakuri.best_cases import get_best_cases
+
+    all_cases = get_best_cases()
+    assert len(all_cases) >= 12
+    assert len(get_best_cases("kinetic_ui")) >= 3
+    assert all(c.url.startswith("https://www.youtube.com/watch?v=") for c in all_cases)

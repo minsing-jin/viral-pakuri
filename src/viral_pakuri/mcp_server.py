@@ -9,6 +9,7 @@ try:
 except ImportError:
     from mcp.server.fastmcp import FastMCP as _MCPServer  # type: ignore[no-redef]
 
+from viral_pakuri.best_cases import get_best_cases
 from viral_pakuri.dissector import VideoDissector
 from viral_pakuri.models import ResearchBrief, SwipePin
 from viral_pakuri.research import DeepResearchEngine
@@ -333,6 +334,17 @@ async def build_pakuri_blueprint(
     return {"project_id": store.project_id, **bp.model_dump()}
 
 
+
+
+
+
+@mcp.tool()
+def list_best_cases(
+    archetype: Literal["all", "kinetic_ui", "founder_problem", "cinematic_story", "product_demo", "contrarian_viral"] = "all",
+) -> dict[str, Any]:
+    """Return curated Hall-of-Fame product launch & promotional video best cases (verified YouTube URLs + hook/visual/launch teardowns) ready for dissect_video."""
+    cases = get_best_cases(None if archetype == "all" else archetype)
+    return {"count": len(cases), "best_cases": [c.model_dump() for c in cases]}
 
 
 @mcp.tool()

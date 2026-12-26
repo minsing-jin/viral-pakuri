@@ -14,8 +14,11 @@ from typing import Any
 from viral_pakuri.config import Settings, get_settings
 from viral_pakuri.llm import LLMClient
 from viral_pakuri.models import (
+    ChannelPlay,
     HookVariant,
+    LaunchStrategy,
     PakuriBlueprint,
+    RolloutStep,
     ReferenceSummary,
     ResearchRun,
     StoryboardBeat,
@@ -412,6 +415,110 @@ class PakuriSynthesizer:
             )
         return beats
 
+
+    def _build_heuristic_launch_strategy(
+        self,
+        product_name: str,
+        product_summary: str,
+        target_audience: str,
+        promo_goal: str,
+        hooks: list[HookVariant],
+        language: str = "en",
+    ) -> LaunchStrategy:
+        h0 = hooks[0] if hooks else None
+        h_line = h0.spoken_line if h0 else product_summary
+        if language == "ko":
+            return LaunchStrategy(
+                positioning_angle=f"{target_audience}가 감(추측) 대신 이미 터진 구조로 {product_name} 성과를 바로 내도록 전환",
+                target_enemy="탭 20개 열어놓고 감으로 훅·콘티 짜다 시간만 버리는 기존 수동 리서치 방식",
+                hook_test_protocol=(
+                    "모듈형 훅 A/B/C 테스트 (본문 2~6번 씬 고정, 0–3초 훅 3개만 교체 촬영). "
+                    "2026 현업 기준(Motion·Biddyco): 3초 훅률(Thumbstop) 30%+ 통과 / 20% 미만 즉시 폐기, "
+                    "3초→15초 유지율(Retention) 25%+ 통과. 빈도(Frequency) 3.0 초과·주간 훅률 25% 하락 시 훅만 교체."
+                ),
+                channel_plays=[
+                    ChannelPlay(
+                        channel="X (Twitter)",
+                        format_spec="파운더 개인 계정 단일 포스트 · 30–60초 네이티브 MP4 · 자막 하드코딩 · 해시태그 0개",
+                        post_copy=f"{product_name}을 공개합니다 — {product_summary[:95]}\n\n{target_audience}를 위해 만들었습니다. 👇 (링크는 첫 댓글)",
+                        distribution_tactic="링크는 본문 대신 첫 댓글에 OG 카드와 함께 배치. 게시 직후 60분간 모든 댓글에 진정성 있는 답글 + 사전 섭외 크리에이터 인용 리포스트(Quote-post) 유도.",
+                        kpi_target="첫 1시간 인용·답글 30+, 3초 자동재생 시청률 35%+",
+                    ),
+                    ChannelPlay(
+                        channel="YouTube Shorts / TikTok",
+                        format_spec="9:16 세로 · 훅 A/B/C 3개 버전 × 동일 본문 · 마지막 0.5초 오디오 루프 연결",
+                        post_copy=f"{h_line[:90]} #shorts",
+                        distribution_tactic="48시간 간격으로 Hook A → B → C 순차 업로드해 3초 이탈률(Stayed to watch) 1위 버전만 핀 고정·광고 소재로 승격.",
+                        kpi_target="Stayed-to-watch 70%+, 평균 시청 비율 95%+",
+                    ),
+                    ChannelPlay(
+                        channel="Reddit",
+                        format_spec="95% 가치 / 5% 소개 (Problem → Proof → Build → 구체적 질문 1개) · 20초 날것 데모",
+                        post_copy=f"[{target_audience} 고민 공유] 매번 감으로 훅 짜는 게 답답해서 {product_name}을 직접 만들었습니다. 실제 이상치 데이터를 뜯어보니 공통점이 3가지 있었는데, 여러분 워크플로에서 가장 막히는 지점은 어디인가요?",
+                        distribution_tactic="서브레딧 규정상 허용될 때만 댓글/본문에 링크 추가. 모든 반론과 피드백을 리서치 자산으로 기록 후 48시간 내 개선 반영.",
+                        kpi_target="업보트 50+, 실사용자 피드백 댓글 15+",
+                    ),
+                    ChannelPlay(
+                        channel="Product Hunt / Launch YC / HN",
+                        format_spec="60–75초 문제 제기 콜드 오픈 론칭 영상 + 실제 작동 영수증(스크린샷·지표)",
+                        post_copy=f"Show HN / Launch: {product_name} — {product_summary[:100]}",
+                        distribution_tactic="화~목 미국 동부 오전(한국 밤 10~11시) 동시 론칭. 첫 문장에 '창업자 인사' 대신 구매자 고통 직격.",
+                        kpi_target="상위 5위 진입 · 프로필→가입 전환율 15%+",
+                    ),
+                ],
+                rollout_plan=[
+                    RolloutStep(day="D-3", action="동일 니치 크리에이터/빌더 15~30명에게 사전 시연 공유 및 인용 리포스트 약속 확보", asset="15초 티저 클립 + PPM 콘티"),
+                    RolloutStep(day="D-Day", action="화~목 오전 X 네이티브 영상 + Product Hunt/HN 동시 투하, 첫 60분 파운더 답글 집중", asset="메인 40~60초 론칭 필름 (Hook A)"),
+                    RolloutStep(day="D+2", action="FAQ 1위 질문에 답하는 2차 데모 컷 + Hook B/C 쇼츠 A/B 테스트 업로드", asset="Hook B · Hook C 쇼츠 변형 2종"),
+                    RolloutStep(day="D+7", action="첫 주 실제 숫자·배운 점 투명 회고 포스트 + Reddit 문제 해결 케이스 스터디 게시", asset="성과 영수증 스레드 + 개선 업데이트 클립"),
+                ],
+            )
+        return LaunchStrategy(
+            positioning_angle=f"Help {target_audience} replace guesswork with proven viral structure via {product_name}",
+            target_enemy="Wasting hours across 20 browser tabs guessing hooks and visuals from scratch",
+            hook_test_protocol=(
+                "Modular Hook A/B/C Testing (keep scenes 2–6 locked, film 3 distinct 0–3s openers). "
+                "2026 Benchmarks (Motion/Biddyco): scale Hook Rate >= 30%, kill < 20%; target 3s-to-ThruPlay retention >= 25%. "
+                "Rotate fresh hooks once frequency > 3.0 or weekly hook rate drops > 25%."
+            ),
+            channel_plays=[
+                ChannelPlay(
+                    channel="X (Twitter)",
+                    format_spec="Single founder post (no thread, 0 hashtags) · 30–60s native MP4 · burned-in captions",
+                    post_copy=f"Introducing {product_name} — {product_summary[:100]}\n\nBuilt for {target_audience}. Link in reply 👇",
+                    distribution_tactic="Put URL with verified OG card in 1st reply, never root post. Stay live for 60 minutes writing substantive replies + ask pre-booked peers for quote-posts.",
+                    kpi_target="30+ substantive replies/quotes in Hour 1 · >=35% 3s autoplay hook",
+                ),
+                ChannelPlay(
+                    channel="YouTube Shorts / TikTok",
+                    format_spec="9:16 vertical · 3 modular hook openers × 1 shared body · 0.5s audio loop bridge",
+                    post_copy=f"{h_line[:95]} #shorts",
+                    distribution_tactic="Post Hook A, B, and C 48h apart; keep the winner with highest Stayed-to-Watch % as your pinned hero & paid creative.",
+                    kpi_target=">=70% stayed-to-watch · >=95% avg view percentage",
+                ),
+                ChannelPlay(
+                    channel="Reddit",
+                    format_spec="95% value / <5% pitch (Problem → Proof → Build → 1 specific question) · raw 20s demo",
+                    post_copy=f"I got tired of guessing promo hooks across tabs, so I built {product_name} to reverse-engineer real outliers. Here are the 3 patterns that kept showing up — what's the hardest part in your workflow?",
+                    distribution_tactic="Follow subreddit link rules strictly (drop link only if permitted or asked). Log every objection to fix activation/copy within 48h.",
+                    kpi_target="50+ upvotes · 15+ genuine buyer feedback replies",
+                ),
+                ChannelPlay(
+                    channel="Product Hunt / Launch YC / HN",
+                    format_spec="Under-90s problem-first launch film + verifiable live receipts",
+                    post_copy=f"Show HN / Launch: {product_name} — {product_summary[:100]}",
+                    distribution_tactic="Launch Tue–Thu US Eastern morning. Open on buyer pain in the first 10 seconds instead of founder bio.",
+                    kpi_target="Top 5 daily rank · >=15% visitor-to-signup conversion",
+                ),
+            ],
+            rollout_plan=[
+                RolloutStep(day="D-3", action="DM 20–40 niche builders/creators for honest quote-posts on launch morning", asset="15s teaser + PPM storyboard"),
+                RolloutStep(day="D-Day", action="Drop native X founder video + PH/HN simultaneously; stay on replies for 60 min", asset="Main 40–60s launch video (Hook A)"),
+                RolloutStep(day="D+2", action="Ship Hour-48 FAQ demo clip + upload Hook B and Hook C Shorts variants", asset="Hook B & C modular variants"),
+                RolloutStep(day="D+7", action="Publish transparent Week-1 numbers & teardown post + Reddit lessons-learned thread", asset="Traction receipt clip + update post"),
+            ],
+        )
+
     async def generate_hooks_only(
         self,
         product_name: str,
@@ -503,6 +610,7 @@ class PakuriSynthesizer:
         hook_variants: list[HookVariant] = []
         storyboard: list[StoryboardBeat] = []
         platform_adaptations: dict[str, str] = {}
+        launch_strategy: LaunchStrategy | None = None
 
         if self.llm.available:
             ctx = self._build_llm_context(
@@ -529,7 +637,7 @@ class PakuriSynthesizer:
                 "- formula_variables: [4-5 slots]\n"
                 "- hook_variants: 4 objects {id, archetype, hook_title, time_window, spoken_line, on_screen_text, visual_direction, person_placement, camera_and_motion, color_and_lighting, audio_cue, psychological_trigger, inspired_by, source_slug, source_shot, borrowed_element}\n"
                 "- storyboard: 6 sequential beats {beat_number, time_range, duration_s, narrative_role, shot_scale, person_placement, camera_move, visual_action, spoken_script, on_screen_text, color_tokens, audio_and_sfx, editing_note, source_slug, source_shot, borrowed_element, image_prompt}\n"
-                "- platform_adaptations: {youtube_shorts: string, x_video_post: string, reddit_native_post: string}"
+                "- platform_adaptations: {youtube_shorts: string, x_video_post: string, reddit_native_post: string}\n- launch_strategy: {positioning_angle, target_enemy, hook_test_protocol, channel_plays: [{channel, format_spec, post_copy, distribution_tactic, kpi_target}] (4 items: X, YouTube Shorts, Reddit, Product Hunt/HN), rollout_plan: [{day, action, asset}] (D-3, D-Day, D+2, D+7)}"
             )
             try:
                 data = await self.llm.complete_json(
@@ -580,6 +688,11 @@ class PakuriSynthesizer:
                 ]
                 if isinstance(data.get("platform_adaptations"), dict):
                     platform_adaptations = {str(k): str(v) for k, v in data["platform_adaptations"].items()}
+                if isinstance(data.get("launch_strategy"), dict):
+                    try:
+                        launch_strategy = LaunchStrategy.model_validate(data["launch_strategy"])
+                    except Exception:
+                        launch_strategy = None
             except Exception:
                 pass
 
@@ -621,6 +734,11 @@ class PakuriSynthesizer:
                 }
             )
 
+        if launch_strategy is None or not launch_strategy.channel_plays:
+            launch_strategy = self._build_heuristic_launch_strategy(
+                product_name, product_summary, target_audience, promo_goal, hook_variants, language
+            )
+
         bp = PakuriBlueprint(
             blueprint_id=make_id("bp", product_name),
             product_name=product_name,
@@ -640,6 +758,7 @@ class PakuriSynthesizer:
             hook_variants=hook_variants,
             storyboard=storyboard,
             platform_adaptations=platform_adaptations,
+            launch_strategy=launch_strategy,
         )
 
         formula_md = self._render_formula_md(bp, dissections)
@@ -776,6 +895,26 @@ class PakuriSynthesizer:
             "## Variables",
             *[f"- {v}" for v in bp.formula_variables],
         ]
+
+        ls = bp.launch_strategy
+        if ls and ls.channel_plays:
+            lines += [
+                "## Launch & Marketing Strategy",
+                f"- **Positioning**: {ls.positioning_angle}",
+                f"- **Target Enemy**: {ls.target_enemy}",
+                f"- **Hook A/B/C Test Protocol**: {ls.hook_test_protocol}",
+                "",
+                "### Channel Playbook",
+            ]
+            for cp in ls.channel_plays:
+                lines += [
+                    f"- **{cp.channel}** ({cp.format_spec}): {cp.distribution_tactic} | KPI: {cp.kpi_target}",
+                    f"  - Copy: {cp.post_copy}",
+                ]
+            lines += ["", "### Rollout Timeline"]
+            for st in ls.rollout_plan:
+                lines.append(f"- **{st.day}**: {st.action} ({st.asset})")
+            lines.append("")
         return "\n".join(lines) + "\n"
 
     def _render_blueprint_md(self, bp: PakuriBlueprint) -> str:

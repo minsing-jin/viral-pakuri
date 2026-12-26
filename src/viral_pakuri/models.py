@@ -362,6 +362,48 @@ class StoryboardBeat(BaseModel):
     generated_image_path: str | None = None
 
 
+class BestCaseEntry(BaseModel):
+    """Verified iconic launch/promotional reference video with creative & marketing teardown."""
+
+    id: str
+    brand: str
+    title: str
+    url: str
+    video_id: str
+    thumbnail_url: str
+    archetype: Literal["kinetic_ui", "founder_problem", "cinematic_story", "product_demo", "contrarian_viral"]
+    evidence: str
+    hook_mechanic: str
+    visual_signature: str
+    why_it_worked: str
+    best_for: str
+    launch_tactic: str
+
+
+class ChannelPlay(BaseModel):
+    channel: str  # X | YouTube Shorts | Reddit | Product Hunt / HN
+    format_spec: str
+    post_copy: str
+    distribution_tactic: str
+    kpi_target: str
+
+
+class RolloutStep(BaseModel):
+    day: str  # D-3 | D-Day | D+2 | D+7
+    action: str
+    asset: str
+
+
+class LaunchStrategy(BaseModel):
+    """Actionable launch & promotional marketing strategy tied directly to the storyboard."""
+
+    positioning_angle: str = ""
+    target_enemy: str = ""
+    hook_test_protocol: str = ""
+    channel_plays: list[ChannelPlay] = Field(default_factory=list)
+    rollout_plan: list[RolloutStep] = Field(default_factory=list)
+
+
 class PakuriBlueprint(BaseModel):
     blueprint_id: str
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
@@ -384,6 +426,7 @@ class PakuriBlueprint(BaseModel):
     hook_variants: list[HookVariant] = Field(default_factory=list)
     storyboard: list[StoryboardBeat] = Field(default_factory=list)
     platform_adaptations: dict[str, str] = Field(default_factory=dict)
+    launch_strategy: LaunchStrategy = Field(default_factory=LaunchStrategy)
     formula_md_path: str | None = None
     blueprint_md_path: str | None = None
 

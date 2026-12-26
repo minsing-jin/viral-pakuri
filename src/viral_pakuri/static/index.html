@@ -79,12 +79,21 @@
           <button class="pill" data-fmode="breakouts" aria-pressed="true" data-i18n="f_breakouts">Breakouts (3×+)</button>
           <button class="pill" data-fmode="all" aria-pressed="false" data-i18n="f_all">All results</button>
           <button class="pill" data-fmode="trending" aria-pressed="false" data-i18n="f_trending">Trending Shorts</button>
+          <button class="pill" data-fmode="best" aria-pressed="false" data-i18n="f_best">Best Cases (13)</button>
         </div>
         <div class="filter-right">
           <select id="trend-region" class="mini-select" hidden aria-label="Region">
             <option value="US">US</option>
             <option value="KR">KR</option>
             <option value="JP">JP</option>
+          </select>
+          <select id="archetype-filter" class="mini-select" hidden aria-label="Archetype">
+            <option value="">All archetypes</option>
+            <option value="kinetic_ui">Kinetic UI</option>
+            <option value="founder_problem">Founder &amp; Pain (YC)</option>
+            <option value="product_demo">Product Demo</option>
+            <option value="cinematic_story">Cinematic Story</option>
+            <option value="contrarian_viral">Contrarian Viral</option>
           </select>
           <select id="platform-filter" class="mini-select" aria-label="Platform">
             <option value="">All platforms</option>

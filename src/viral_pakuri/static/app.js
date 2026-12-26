@@ -29,7 +29,7 @@ const I18N = {
     h_find: 'Find what already works', btn_edit_brief: 'Edit brief',
     ph_cmd: 'Search a topic, or paste any YouTube / Shorts / TikTok / X video URL…',
     btn_upload: 'Upload MP4', btn_go: 'Search',
-    f_breakouts: 'Breakouts (3×+)', f_all: 'All results', f_trending: 'Trending Shorts',
+    f_breakouts: 'Breakouts (3×+)', f_all: 'All results', f_trending: 'Trending Shorts', f_best: 'Hall of Fame (13)', ls_title: 'Launch & Marketing Playbook', ls_pos: 'Positioning & Enemy', ls_proto: '2026 Modular Hook A/B/C Test Protocol', ls_rollout: 'Launch Rollout (D-3 → D+7)', btn_copy_post: 'Copy post',
     all_platforms: 'All platforms', k_analyzed: 'Analyzed in this project',
     hover_analyze: 'Analyze video →', hover_open: 'Open link ↗',
     empty_find: 'Search your topic above, paste a video URL, or click Trending Shorts to explore breakout hits.',
@@ -65,7 +65,7 @@ const I18N = {
     h_find: '이미 터진 레퍼런스 찾기', btn_edit_brief: '브리프 수정',
     ph_cmd: '주제 검색, 또는 YouTube · Shorts · TikTok · X 영상 URL 바로 붙여넣기…',
     btn_upload: 'MP4 업로드', btn_go: '검색',
-    f_breakouts: '떡상 이상치 (3×+)', f_all: '전체 결과', f_trending: '지금 뜨는 쇼츠',
+    f_breakouts: '떡상 이상치 (3×+)', f_all: '전체 결과', f_trending: '지금 뜨는 쇼츠', f_best: '베스트케이스 (13)', ls_title: '론칭 & 마케팅 실행 전략', ls_pos: '포지셔닝 · 타겟 적(Enemy)', ls_proto: '2026 현업 훅 A/B/C 합격 기준', ls_rollout: 'D-3 → D+7 론칭 타임라인', btn_copy_post: '카피 복사',
     all_platforms: '전체 플랫폼', k_analyzed: '이 프로젝트에서 분석한 영상',
     hover_analyze: '영상 뜯어보기 →', hover_open: '원문 열기 ↗',
     empty_find: '위 검색창에 주제를 입력하거나 영상 URL을 바로 붙여넣으세요.',
@@ -117,6 +117,8 @@ const S = {
   step: 'find',
   fmode: 'breakouts',
   platform: '',
+  archetype: '',
+  bestCases: [],
   run: null,
   trend: null,
   dis: null,
@@ -135,7 +137,7 @@ async function api(path, opts = {}) {
   if (opts.json) {
     opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opts.json) };
   }
-  if (path.startsWith('/api/') && !path.startsWith('/api/health') && !path.startsWith('/api/projects') && !path.includes('project_id=')) {
+  if (path.startsWith('/api/') && !path.startsWith('/api/health') && !path.startsWith('/api/projects') && !path.startsWith('/api/best-cases') && !path.includes('project_id=')) {
     path += (path.includes('?') ? '&' : '?') + `project_id=${enc(S.projectId)}`;
   }
   const r = await fetch(path, opts);
@@ -277,7 +279,25 @@ function renderAnalyzedStrip() {
 function renderFind() {
   const grid = $('#find-grid');
   $('#trend-region').hidden = S.fmode !== 'trending';
-  $('#platform-filter').hidden = S.fmode === 'trending';
+  $('#archetype-filter').hidden = S.fmode !== 'best';
+  $('#platform-filter').hidden = S.fmode === 'trending' || S.fmode === 'best';
+
+  if (S.fmode === 'best') {
+    const cases = arr(S.bestCases).filter(c => !S.archetype || c.archetype === S.archetype);
+    grid.innerHTML = cases.length ? `<div class="gallery">${cases.map((c, idx) => `
+      <article class="g-card" data-card-url="${esc(c.url)}" data-card-video="1" data-card-title="${esc(c.brand + ' — ' + c.title)}">
+        <div class="g-thumb">
+          <img loading="${idx < 9 ? 'eager' : 'lazy'}" decoding="sync" referrerpolicy="no-referrer" src="${esc(c.thumbnail_url)}" alt="${esc(c.brand)}">
+          <span class="bc-tag">${esc(c.brand)} · ${esc(human(c.archetype))}</span>
+          <div class="g-hover"><span>${esc(t('hover_analyze'))}</span></div>
+        </div>
+        <div class="g-title">${esc(c.title)}</div>
+        <div class="bc-meta">${esc(c.evidence)}</div>
+        <div class="bc-why">${esc(c.why_it_worked)}</div>
+        <div class="g-sub"><b>Hook:</b> ${esc(c.hook_mechanic)}</div>
+      </article>`).join('')}</div>` : `<div class="empty-box">${esc(t('empty_find'))}</div>`;
+    return;
+  }
 
   if (S.fmode === 'trending') {
     const sigs = arr(S.trend?.signals).filter(s => s.has_video);
@@ -798,6 +818,41 @@ function renderScript() {
     ${bar}
     <div class="sb-grid">${sceneCards}</div>
 
+    ${(() => {
+      const ls = bp.launch_strategy || {};
+      const chs = arr(ls.channel_plays);
+      const ros = arr(ls.rollout_plan);
+      if (!chs.length && !ls.positioning_angle) return '';
+      return `<section class="ls-wrap">
+        <h2 style="font-size:19px;font-weight:700;letter-spacing:-0.02em">${esc(t('ls_title'))}</h2>
+        <div class="ls-head-card">
+          <div class="t-label" style="margin:0">${esc(t('ls_pos'))}</div>
+          <div class="ls-pos">${esc(ls.positioning_angle || '')}</div>
+          ${ls.target_enemy ? `<div class="g-sub"><b>Enemy:</b> ${esc(ls.target_enemy)}</div>` : ''}
+          ${ls.hook_test_protocol ? `<div class="ls-proto"><b>${esc(t('ls_proto'))}:</b> ${esc(ls.hook_test_protocol)}</div>` : ''}
+        </div>
+        ${chs.length ? `<div class="ls-channels">${chs.map(cp => `
+          <article class="ch-card">
+            <div class="ch-top">
+              <div><div class="ch-name">${esc(cp.channel)}</div><div class="ch-fmt">${esc(cp.format_spec)}</div></div>
+              <button type="button" class="text-btn" data-copy="${esc(cp.post_copy)}">${esc(t('btn_copy_post'))}</button>
+            </div>
+            <div class="ch-copy">${esc(cp.post_copy)}</div>
+            <div class="ch-tactic">${esc(cp.distribution_tactic)}</div>
+            <div class="ch-kpi">KPI · ${esc(cp.kpi_target)}</div>
+          </article>`).join('')}</div>` : ''}
+        ${ros.length ? `<div>
+          <span class="section-kicker">${esc(t('ls_rollout'))}</span>
+          <div class="rollout-grid">${ros.map(st => `
+            <div class="ro-card">
+              <div class="ro-day">${esc(st.day)}</div>
+              <div class="ro-act">${esc(st.action)}</div>
+              <div class="ro-asset">${esc(st.asset)}</div>
+            </div>`).join('')}</div>
+        </div>` : ''}
+      </section>`;
+    })()}
+
     <details class="deep-fold">
       <summary>${esc(t('platform_tips'))}</summary>
       <ul class="clean-list" style="margin-top:10px">
@@ -1048,6 +1103,7 @@ $('#proj-form').addEventListener('submit', async e => {
 
 $('#project-select').addEventListener('change', e => switchProject(e.target.value));
 $('#platform-filter').addEventListener('change', e => { S.platform = e.target.value; renderFind(); });
+$('#archetype-filter').addEventListener('change', e => { S.archetype = e.target.value; renderFind(); });
 $('#trend-region').addEventListener('change', e => loadTrending(e.target.value));
 
 $('#find-form').addEventListener('submit', e => {
@@ -1124,5 +1180,6 @@ document.addEventListener('change', e => {
   applyI18n();
   const hash = location.hash.slice(1);
   if (['find', 'analyze', 'script'].includes(hash)) goStep(hash);
+  api('/api/best-cases').then(r => { S.bestCases = arr(r.best_cases); if (S.fmode === 'best') renderFind(); }).catch(() => {});
   await switchProject(S.projectId);
 })();
