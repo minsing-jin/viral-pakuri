@@ -942,6 +942,70 @@ document.addEventListener('click', async e => {
   } else if (d.pick) {
     S.picked.has(d.pick) ? S.picked.delete(d.pick) : S.picked.add(d.pick);
     b.setAttribute('aria-pressed', S.picked.has(d.pick));
+  } else if (d.applyHook !== undefined && S.bp) {
+    const idx = +d.applyHook;
+    const h = S.bp.hook_variants[idx];
+    const b0 = S.bp.storyboard[0];
+    if (h && b0) {
+      S.activeHookIdx = idx;
+      b0.spoken_script = h.spoken_line;
+      b0.on_screen_text = h.on_screen_text;
+      b0.visual_action = h.visual_direction;
+      if (h.person_placement) b0.person_placement = h.person_placement;
+      if (h.camera_and_motion) b0.camera_move = h.camera_and_motion.slice(0, 36);
+      if (h.source_slug) b0.source_slug = h.source_slug;
+      if (h.source_shot) b0.source_shot = h.source_shot;
+      if (h.borrowed_element) b0.borrowed_element = h.borrowed_element;
+      markDirty();
+      renderScript();
+      toast(t('hook_applied_toast'));
+    }
+  } else if (d.genBeat) {
+    await genSingleBeatImage(+d.genBeat);
+  } else if (d.act === 'gen-all-img') {
+    await genAllBeatImages();
+  } else if (d.act === 'save-sb') {
+    await saveStoryboardEdits();
+  } else if (d.act === 'add-scene' && S.bp) {
+    const n = arr(S.bp.storyboard).length + 1;
+    const pal = arr(S.bp.recommended_visual_system?.palette).slice(0, 3);
+    S.bp.storyboard.push({
+      beat_number: n,
+      time_range: `${(n - 1) * 5}.0s - ${n * 5}.0s`,
+      duration_s: 5.0,
+      narrative_role: 'body',
+      shot_scale: 'MCU',
+      person_placement: 'center',
+      camera_move: 'static',
+      visual_action: LANG === 'ko' ? '새 장면 연출을 입력하세요' : 'Describe this new scene',
+      spoken_script: LANG === 'ko' ? '새 대사를 입력하세요' : 'Write spoken line here',
+      on_screen_text: 'NEW SCENE',
+      color_tokens: pal,
+      audio_and_sfx: '',
+      editing_note: '',
+      source_slug: arr(S.bp.source_dissections)[0] || '',
+      source_shot: 1,
+      borrowed_element: LANG === 'ko' ? '사용자 추가 씬' : 'Custom added scene',
+      image_prompt: '',
+      generated_image_path: null,
+    });
+    markDirty();
+    renderScript();
+  } else if (d.moveBeat !== undefined && S.bp) {
+    const i = +d.moveBeat, j = i + (+d.dir);
+    if (j >= 0 && j < S.bp.storyboard.length) {
+      const tmp = S.bp.storyboard[i];
+      S.bp.storyboard[i] = S.bp.storyboard[j];
+      S.bp.storyboard[j] = tmp;
+      S.bp.storyboard.forEach((b, k) => { b.beat_number = k + 1; });
+      markDirty();
+      renderScript();
+    }
+  } else if (d.delBeat !== undefined && S.bp) {
+    S.bp.storyboard.splice(+d.delBeat, 1);
+    S.bp.storyboard.forEach((b, k) => { b.beat_number = k + 1; });
+    markDirty();
+    renderScript();
   } else if (d.showVmd && S.dis) {
     const drawer = $('#vmd-drawer');
     drawer.hidden = !drawer.hidden;
