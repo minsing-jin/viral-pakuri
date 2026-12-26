@@ -40,7 +40,7 @@ def render_ppm_sheet(bp: PakuriBlueprint, project_id: str) -> str:
             img_url = ""
             tag = "SHOT"
 
-        img_tag = f'<img src="{img_url}" alt="Scene {b.beat_number}">' if img_url else ""
+        img_tag = f'<img decoding="sync" loading="eager" src="{img_url}" alt="Scene {b.beat_number}">' if img_url else ""
         prov_tag = f'<div class="prov">← {e(b.borrowed_element)}</div>' if b.borrowed_element else ""
         cards_html.append(
             f'<div class="card">'
