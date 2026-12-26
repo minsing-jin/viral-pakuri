@@ -9,7 +9,8 @@ from typing import Any, AsyncGenerator, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
+import html as _html
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -738,6 +739,23 @@ def get_blueprint_artifact(
     if not str(target).startswith(str(pkg)) or not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Blueprint artifact not found")
     return FileResponse(target)
+
+
+
+
+@app.get("/api/blueprints/{blueprint_id}/sheet", response_class=HTMLResponse)
+def get_blueprint_sheet(
+    blueprint_id: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> HTMLResponse:
+    from viral_pakuri.sheet_renderer import render_ppm_sheet
+
+    store = _store(project_id)
+    try:
+        bp = store.load_blueprint(blueprint_id)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Blueprint not found")
+    return HTMLResponse(content=render_ppm_sheet(bp, store.project_id))
 
 
 if STATIC_DIR.exists():

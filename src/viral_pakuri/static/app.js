@@ -53,7 +53,7 @@ const I18N = {
     cue_sheet: 'Shot-by-Shot Cue Sheet', platform_tips: 'Platform adaptations (Shorts · X · Reddit)',
     busy_search: 'Finding breakout videos', busy_trends: 'Loading live trending shorts',
     busy_dissect: 'Analyzing video in isolated sandbox', busy_script: 'Writing your Pakuri script',
-    copied: 'Copied', saved_proj: 'Project saved', created_proj: 'New project created', cmp_title: 'Selected Best Cases & Adaptation Map', sb_title: 'Editable Visual Storyboard', btn_add_scene: '+ Add scene', btn_gen_all_img: 'Generate all frames', btn_save_sb: 'Save edits', saved_sb: 'Storyboard saved', btn_gen_img: 'Generate frame', btn_regen_img: 'Regenerate', lbl_say: 'Spoken line', lbl_osd: 'On-screen text', lbl_vis: 'Visual direction', lbl_prompt: 'Image prompt & camera', busy_img: n => `Generating image for Scene #${n}`, busy_all_img: 'Generating storyboard frames',
+    copied: 'Copied', saved_proj: 'Project saved', created_proj: 'New project created', cmp_title: 'Selected Best Cases & Adaptation Map', sb_title: 'Editable Visual Storyboard', btn_add_scene: '+ Add scene', btn_gen_all_img: 'Generate all frames', btn_save_sb: 'Save edits', saved_sb: 'Storyboard saved', btn_print_sheet: 'Print / PDF Sheet', btn_apply_hook: 'Apply to Scene #01', btn_applied_hook: 'Active in #01 ✓', hook_applied_toast: 'Applied hook to Scene #01', lbl_swap_ref: 'Reference Video & Shot #', btn_gen_img: 'Generate frame', btn_regen_img: 'Regenerate', lbl_say: 'Spoken line', lbl_osd: 'On-screen text', lbl_vis: 'Visual direction', lbl_prompt: 'Image prompt & camera', busy_img: n => `Generating image for Scene #${n}`, busy_all_img: 'Generating storyboard frames',
   },
   ko: {
     step_find: '찾기', step_analyze: '분석', step_script: '스토리보드',
@@ -89,7 +89,7 @@ const I18N = {
     cue_sheet: '초 단위 촬영 큐시트', platform_tips: '플랫폼별 편집 팁 (쇼츠 · X · 레딧)',
     busy_search: '터진 영상 찾는 중', busy_trends: '실시간 급상승 쇼츠 불러오는 중',
     busy_dissect: '격리 샌드박스에서 영상 해부 중', busy_script: '내 파쿠리 대본 작성 중',
-    copied: '복사됨', saved_proj: '프로젝트 저장됨', created_proj: '새 프로젝트 생성됨', cmp_title: '선택한 베스트케이스 비교 · 어디서 뭘 가져왔나', sb_title: '편집 가능한 비주얼 스토리보드', btn_add_scene: '+ 씬 추가', btn_gen_all_img: '전체 이미지 생성', btn_save_sb: '수정 저장', saved_sb: '스토리보드 저장됨', btn_gen_img: '이미지 생성', btn_regen_img: '재생성', lbl_say: '대사 (내레이션)', lbl_osd: '화면 자막', lbl_vis: '화면 연출', lbl_prompt: '이미지 프롬프트 · 카메라', busy_img: n => `씬 #${n} 스토리보드 이미지 생성 중`, busy_all_img: '전체 스토리보드 이미지 생성 중',
+    copied: '복사됨', saved_proj: '프로젝트 저장됨', created_proj: '새 프로젝트 생성됨', cmp_title: '선택한 베스트케이스 비교 · 어디서 뭘 가져왔나', sb_title: '편집 가능한 비주얼 스토리보드', btn_add_scene: '+ 씬 추가', btn_gen_all_img: '전체 이미지 생성', btn_save_sb: '수정 저장', saved_sb: '스토리보드 저장됨', btn_print_sheet: '촬영 콘티 인쇄/PDF', btn_apply_hook: '#01 씬에 적용', btn_applied_hook: '#01 씬 적용됨 ✓', hook_applied_toast: '훅을 #01 씬에 적용했습니다', lbl_swap_ref: '참고 레퍼런스 영상 · 샷 번호', btn_gen_img: '이미지 생성', btn_regen_img: '재생성', lbl_say: '대사 (내레이션)', lbl_osd: '화면 자막', lbl_vis: '화면 연출', lbl_prompt: '이미지 프롬프트 · 카메라', busy_img: n => `씬 #${n} 스토리보드 이미지 생성 중`, busy_all_img: '전체 스토리보드 이미지 생성 중',
   },
 };
 
@@ -124,6 +124,7 @@ const S = {
   overlay: { thirds: true, subject: true, safe: true, hud: true },
   bp: null,
   sbDirty: false,
+  activeHookIdx: 0,
   picked: new Set(),
   pmode: 'edit',
   ws: { research: [], trends: [], dissections: [], blueprints: [] },
@@ -678,14 +679,19 @@ function renderScript() {
     const srcShot = h.source_shot || 1;
     const refImg = shotFrameUrl(srcSlug, srcShot);
     const provText = h.borrowed_element || h.inspired_by || (srcSlug ? `${srcSlug} #${String(srcShot).padStart(2, '0')}` : '');
-    return `<article class="h-card">
+    const isActive = idx === S.activeHookIdx;
+    const hCode = String.fromCharCode(65 + (idx % 26));
+    return `<article class="h-card ${isActive ? 'active-hook' : ''}">
       <div class="h-ref">
         ${refImg ? `<img src="${refImg}" alt="Borrowed reference shot" onerror="this.src='${shotFrameUrl(srcSlug, 1)}'">` : ''}
-        <span>${srcSlug ? `${esc(srcSlug.slice(0, 18))} #${String(srcShot).padStart(2, '0')}` : esc(t('orig_ref'))}</span>
+        <span>HOOK ${hCode} · ${srcSlug ? `${esc(srcSlug.slice(0, 14))} #${String(srcShot).padStart(2, '0')}` : esc(t('orig_ref'))}</span>
       </div>
       <div>
-        ${provText ? `<div class="prov-pill">← <b>${esc(srcSlug || 'Ref')} #${String(srcShot).padStart(2, '0')}</b> · ${esc(provText)}</div>` : ''}
-        <div class="h-kicker">${esc(human(h.archetype))} · ${esc(h.time_window)}</div>
+        <div class="h-top-row">
+          ${provText ? `<div class="prov-pill">← <b>${esc(srcSlug || 'Ref')} #${String(srcShot).padStart(2, '0')}</b> · ${esc(provText)}</div>` : '<span></span>'}
+          <button type="button" class="hook-apply-btn ${isActive ? 'applied' : ''}" data-apply-hook="${idx}">${esc(isActive ? t('btn_applied_hook') : t('btn_apply_hook'))}</button>
+        </div>
+        <div class="h-kicker">HOOK ${hCode} · ${esc(human(h.archetype))} · ${esc(h.time_window)}</div>
         <div class="h-quote" contenteditable="true" data-edit-hook="${idx}" data-hfield="spoken_line">${esc(h.spoken_line)}</div>
         <div class="h-caption" contenteditable="true" data-edit-hook="${idx}" data-hfield="on_screen_text">${esc(h.on_screen_text)}</div>
         <p class="h-dir">${esc(h.visual_direction)}</p>
@@ -744,6 +750,16 @@ function renderScript() {
           <summary>${esc(t('lbl_prompt'))}</summary>
           <div style="display:grid;gap:6px;margin-top:8px">
             <div class="sb-field">
+              <label>${esc(t('lbl_swap_ref'))}</label>
+              <div class="ref-swap-row">
+                <select data-swap-slug="${idx}">
+                  <option value="">—</option>
+                  ${S.ws.dissections.map(d => `<option value="${esc(d.slug)}" ${d.slug === srcSlug ? 'selected' : ''}>${esc(d.title || d.slug)}</option>`).join('')}
+                </select>
+                <input type="number" min="1" max="50" data-swap-shot="${idx}" value="${srcShot}" title="Shot #">
+              </div>
+            </div>
+            <div class="sb-field">
               <label>Image Prompt</label>
               <textarea rows="2" data-edit-beat="${idx}" data-bfield="image_prompt">${esc(b.image_prompt || '')}</textarea>
             </div>
@@ -775,6 +791,7 @@ function renderScript() {
       <div class="sb-tools">
         <button type="button" class="btn-secondary btn-sm" data-act="add-scene">${esc(t('btn_add_scene'))}</button>
         <button type="button" class="btn-secondary btn-sm" data-act="gen-all-img">${esc(t('btn_gen_all_img'))}</button>
+        <a class="btn-secondary btn-sm" style="display:inline-flex;align-items:center" href="/api/blueprints/${enc(bp.blueprint_id)}/sheet?project_id=${enc(S.projectId)}" target="_blank" rel="noopener">${esc(t('btn_print_sheet'))}</a>
         <button type="button" id="btn-save-sb" class="btn-primary btn-sm ${S.sbDirty ? 'btn-save-dirty' : ''}" data-act="save-sb">${esc(t('btn_save_sb'))}</button>
       </div>
     </div>
@@ -1012,6 +1029,29 @@ document.addEventListener('input', e => {
   } else if (el.dataset?.editHook !== undefined && S.bp) {
     const h = S.bp.hook_variants[+el.dataset.editHook];
     if (h) { h[el.dataset.hfield] = el.textContent.trim(); markDirty(); }
+  }
+});
+
+
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset?.swapSlug !== undefined && S.bp) {
+    const b = S.bp.storyboard[+el.dataset.swapSlug];
+    if (b) {
+      b.source_slug = el.value;
+      b.source_shot = 1;
+      b.generated_image_path = null;
+      markDirty();
+      renderScript();
+    }
+  } else if (el.dataset?.swapShot !== undefined && S.bp) {
+    const b = S.bp.storyboard[+el.dataset.swapShot];
+    if (b) {
+      b.source_shot = Math.max(1, Number(el.value) || 1);
+      b.generated_image_path = null;
+      markDirty();
+      renderScript();
+    }
   }
 });
 
