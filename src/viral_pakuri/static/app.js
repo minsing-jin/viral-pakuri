@@ -21,31 +21,33 @@ function fmtDur(sec) {
 /* ---------- i18n (EN / KO) ---------- */
 const I18N = {
   en: {
-    nav_research: 'Research', nav_dissect: 'Dissect', nav_blueprint: 'Blueprint',
-    h_research: 'Research', h_trends: 'Trend Radar', h_blueprint: 'Blueprint',
-    f_product: 'Product', f_promoting: 'What are you promoting?', f_summary: 'Summary',
-    f_audience: 'Target audience', f_goal: 'Promo goal', f_tone: 'Tone',
-    f_keywords: 'Keywords', f_refs: 'Reference URLs', f_platforms: 'Platforms',
-    f_format: 'Format', f_window: 'Window', f_rounds: 'Rounds', f_run: 'Research run',
-    f_region: 'Region', f_niche: 'Niche / Topic (optional)',
-    ph_name: 'Name', ph_promoting: 'One line on what it does and why it matters',
-    ph_audience: 'tech builders, indie founders', ph_goal: 'awareness and signups',
-    ph_tone: 'sharp, authentic', ph_keywords: 'comma separated', ph_refs: 'comma or space separated',
-    ph_url: 'Paste YouTube / Shorts / TikTok / Reels / X / Reddit URL...', ph_summary: 'One line',
-    ph_niche: 'Leave blank for broad viral trends, or e.g. AI, SaaS',
-    ph_batch: 'Paste multiple video URLs (one per line) to dissect inside the isolated container...',
-    btn_research: 'Run research', btn_auto: 'Auto Pakuri', btn_trends: 'Scan trends',
-    btn_dissect: 'Dissect', btn_blueprint: 'Build blueprint', btn_hooks_only: 'Hooks only', btn_batch: 'Dissect all URLs →',
-    lbl_options: 'Options', lbl_upload: 'Upload video', lbl_cv_only: 'CV only', lbl_batch: 'Batch URLs (direct ingest)',
-    saved_runs: 'Saved runs', saved_trends: 'Saved trends', saved_dis: 'Saved dissections', saved_bp: 'Saved blueprints', none: 'None', def: 'Default',
-    no_dis_chips: 'No dissections yet. Dissect a video to borrow its grammar.',
-    empty_research: 'Describe the product and run research to find what is already working.',
-    empty_trends: 'Scan live viral Shorts, TikTok, Google Trends, and Hacker News.',
+    nav_research: 'Discover', nav_trends: 'Trends', nav_dissect: 'Dissect', nav_blueprint: 'Blueprint',
+    lib_runs: 'Research Runs', lib_dissections: 'Dissected Films', lib_blueprints: 'Blueprints',
+    h_research: 'Discover Outliers', sub_research: 'Find low-follower breakout videos and high-lift creative formats across YouTube, Reddit, X, and TikTok.',
+    h_trends: 'Live Trend Radar', sub_trends: 'Real-time momentum across YouTube Shorts (7d), TikTok Trending, Google Trends, and Hacker News.',
+    h_dissect: 'X-Ray Dissector', sub_dissect: 'Shot-by-shot camera motion, person framing, color palette, 0–3s hook forensics, and official VIDEO.md.',
+    h_blueprint: 'Pakuri Blueprint', sub_blueprint: 'Turn measured outlier grammar into shootable 0–3s hooks, 9:16 timing previews, and shot-by-shot storyboards.',
+    f_audience: 'Target audience', f_goal: 'Promo goal', f_tone: 'Visual tone', f_keywords: 'Keywords',
+    f_refs: 'Reference URLs', f_platforms: 'Platforms', f_format: 'Format', f_window: 'Window', f_rounds: 'Rounds',
+    ph_name: 'Product', ph_promoting: "Describe what you're promoting and who it's for…",
+    ph_audience: 'indie founders, creators', ph_goal: 'awareness and signups', ph_tone: 'sharp, authentic',
+    ph_keywords: 'comma separated', ph_refs: 'optional seed URLs',
+    ph_url: 'Paste any YouTube, Shorts, TikTok, Reels, X, or Reddit video URL…',
+    ph_summary: 'One-line product value proposition…',
+    ph_niche: 'Optional niche (e.g. AI, SaaS, beauty) or leave blank for global trends…',
+    ph_batch: 'Paste multiple URLs (one per line) to dissect inside the isolated Docker sandbox…',
+    btn_research: 'Search', btn_auto: 'Auto Pakuri', btn_trends: 'Scan live trends',
+    btn_dissect: 'Dissect', btn_blueprint: 'Build blueprint', btn_hooks_only: 'Hooks only', btn_batch: 'Dissect all URLs',
+    lbl_options: 'Filters & targeting', lbl_upload: 'Upload MP4', lbl_cv_only: 'CV only (skip VLM)', lbl_batch: 'Batch URLs',
+    saved_trends: 'Saved scans', none: 'No research run', def: 'Default',
+    no_dis_chips: 'No dissected films yet — dissect a video first to inherit its pacing and palette.',
+    empty_research: 'Describe your product above and hit Search to discover breakout outliers.',
+    empty_trends: 'Scan live YouTube Shorts, TikTok, Google Trends, and Hacker News.',
     empty_filter: 'Nothing matches this filter.',
-    empty_dissect: 'Paste a URL or upload a video to break it down shot by shot.',
-    empty_bp: 'Name the product, pick your sources, and build a shootable plan.',
+    empty_dissect: 'Paste a video URL or upload an MP4 to open the live X-Ray Dissector.',
+    empty_bp: 'Select dissected references above and build a shootable promotion blueprint.',
     lbl_read: 'Read', lbl_pains: 'Pains', lbl_angles: 'Angles', lbl_note: 'note',
-    research_details: n => `Research breakdown & ${n} queries`,
+    research_details: n => `Research thesis & ${n} executed queries`,
     chart_radar: 'Outlier Radar · Views (log) vs. Channel Lift (×)',
     lg_outlier: 'Outlier', lg_top: 'Top', lg_base: 'Baseline',
     chart_tip_default: 'Hover any dot for live preview card · click to highlight',
@@ -53,92 +55,96 @@ const I18N = {
     chart_rhythm: 'Shot Pacing & Brightness / Motion Curve',
     lg_dur: 'Shot bar', lg_luma: 'Brightness', lg_motion: 'Motion',
     chart_rhythm_tip: 'Click any bar to seek video',
-    flt_all: 'All', flt_outliers: 'Outliers', flt_top: 'Top', all_platforms: 'All platforms', all_sources: 'All sources',
-    view_table: 'List', view_wall: 'Visual Wall',
-    th_title: 'Content', th_views: 'Views', th_outlier: 'Outlier', th_modz: 'Mod-Z', th_fit: 'Fit', th_signal: 'Signal',
+    flt_all: 'All', flt_outliers: 'Outliers', flt_top: 'Top Performers', all_platforms: 'All platforms', all_sources: 'All sources',
+    view_table: 'List', view_wall: 'Gallery',
+    th_title: 'Content', th_views: 'Views', th_outlier: 'Lift', th_modz: 'Mod-Z', th_fit: 'Fit', th_signal: 'Signal',
     act_dissect: 'Dissect →',
     shots_unit: n => `${n} shots`,
-    ov_thirds: 'Thirds', ov_subject: 'Subject', ov_safe: 'Safe zone', ov_hud: 'X-Ray HUD',
+    ov_thirds: 'Thirds', ov_subject: 'Subject', ov_safe: 'Safe zone', ov_hud: 'HUD',
     btn_play: '▶ Play', btn_pause: '❚❚ Pause', mode_video: 'Video', mode_frame: 'Frame',
     sub_hook: 'Hook 0–3s', sub_grammar: 'Grammar & Pakuri', sub_videomd: 'VIDEO.md',
     k_timecode: 'Timecode', k_role: 'Role', k_seen: 'Seen', k_scale: 'Shot scale', k_person: 'Person',
-    k_thirds: 'Thirds', k_camera: 'Camera', k_light: 'Light', k_palette: 'Palette', k_line: 'Line',
+    k_thirds: 'Thirds', k_camera: 'Camera', k_light: 'Lighting', k_palette: 'Palette', k_line: 'Line',
     people_faces: (p, f) => `${p} people · ${f} faces`,
     k_archetype: 'Archetype', k_scroll: 'Scroll stop', k_vis03: 'Visual 0–3s', k_aud03: 'Audio 0–3s', k_delta: 'Delta', k_cuts: 'Cuts',
-    first_at: (c, t) => `${c} · first at ${t}s`,
-    hook_details: '0–3s breakdown details', grammar_notes: n => `Visual grammar notes (${n})`,
-    h_constants: 'Constants', h_variables: 'Variables', use_in_bp: 'Use in Blueprint →',
+    first_at: (c, t) => `${c} cuts · first at ${t}s`,
+    hook_details: '0–3s text breakdown', grammar_notes: n => `Visual grammar notes (${n})`,
+    h_constants: 'Constants (Keep)', h_variables: 'Variables (Swap)', use_in_bp: 'Send to Blueprint →',
     none_recorded: 'None recorded.', loading: 'Loading…',
     first_cut: t => `first cut ${t}s`, avg_shot: t => `avg shot ${t}s`, captions: z => `captions ${z}`,
-    formula_constants: 'Formula constants', h_hooks: 'Hooks · 0–3s (click card to preview)', copy_md: 'Copy Markdown', copy: 'Copy', copied: 'Copied',
-    shooting_details: 'Shooting details', beat_details: 'Visual & edit details',
-    sim_title: 'Side-by-Side 9:16 Pakuri Simulator', sim_play: '▶ Play 0–3s timing', sim_orig: 'ORIGINAL', sim_yours: 'YOUR PAKURI',
-    h_storyboard: 'Storyboard', h_platform_notes: 'Platform cut notes', h_markdown: 'Markdown',
+    formula_constants: 'Formula constants', h_hooks: '0–3s Hook Deck', copy_md: 'Copy Markdown', copy: 'Copy', copied: 'Copied',
+    shooting_details: 'Shooting specs', beat_details: 'Visual & edit notes',
+    sim_title: 'Side-by-Side 9:16 Pakuri Preview', sim_play: '▶ Play 0–3s timing', sim_orig: 'ORIGINAL', sim_yours: 'YOUR PAKURI',
+    h_storyboard: 'Storyboard', h_platform_notes: 'Platform cut notes', h_markdown: 'Export Markdown',
     sp_visual: 'Visual', sp_framing: 'Framing', sp_camera: 'Camera', sp_color: 'Color', sp_audio: 'Audio', sp_trigger: 'Trigger',
-    busy_research: 'Researching', busy_trends: 'Scanning live trends', busy_dissect: 'Dissecting', busy_upload: f => `Uploading and dissecting ${f}`,
-    busy_batch: n => `Dissecting ${n} URLs`, busy_hooks: 'Writing hooks', busy_bp: 'Building blueprint',
-    dis_running: 'A dissection is already running', no_llm: 'no LLM', offline: 'offline', no_shots: 'No shots', no_kf: 'No keyframe',
-    st_research: '1. Research', st_dissect: '2. Sandbox Dissect', st_blueprint: '3. Neon Blueprint',
+    busy_research: 'Searching platforms', busy_trends: 'Scanning live trends', busy_dissect: 'Dissecting video', busy_upload: f => `Uploading ${f}`,
+    busy_batch: n => `Dissecting ${n} URLs`, busy_hooks: 'Generating hooks', busy_bp: 'Synthesizing blueprint',
+    dis_running: 'A dissection is already running', no_llm: 'no LLM', offline: 'offline',
+    st_research: '1. 4-Platform Research', st_dissect: '2. Docker Dissect', st_blueprint: '3. Neon Blueprint',
+    sb_none: 'Empty',
   },
   ko: {
-    nav_research: '리서치', nav_dissect: '영상 해부', nav_blueprint: '블루프린트',
-    h_research: '딥리서치 & 이상치', h_trends: '트렌드 레이더', h_blueprint: '훅 & 파쿠리 블루프린트',
-    f_product: '제품명', f_promoting: '무엇을 홍보하나요?', f_summary: '한 줄 요약',
-    f_audience: '타겟 오디언스', f_goal: '홍보 목표', f_tone: '톤 & 미감',
-    f_keywords: '시드 키워드', f_refs: '참고 URL', f_platforms: '플랫폼',
-    f_format: '포맷', f_window: '기간', f_rounds: '탐색 라운드', f_run: '리서치 실행',
-    f_region: '지역', f_niche: '분야 / 주제 (선택)',
-    ph_name: '제품/프로젝트명', ph_promoting: '핵심 기능과 사람들이 멈춰 볼 이유를 한 줄로',
-    ph_audience: '인디 해커, 개발자, 크리에이터', ph_goal: '바이럴 인지도 및 가입 전환',
-    ph_tone: '날카롭고 진정성 있는 빠른 컷', ph_keywords: '쉼표로 구분', ph_refs: '쉼표 또는 공백으로 구분',
-    ph_url: 'YouTube / Shorts / TikTok / Reels / X / Reddit URL 붙여넣기...', ph_summary: '한 줄 요약',
-    ph_niche: '비우면 전체 유행 수집, 또는 AI·SaaS·뷰티 등 입력',
-    ph_batch: '영상 URL 여러 개를 줄바꿈으로 붙여넣으면 격리 컨테이너에서 순차 해부합니다...',
-    btn_research: '딥리서치 실행', btn_auto: '원클릭 파쿠리', btn_trends: '실시간 트렌드 수집',
-    btn_dissect: '해부하기', btn_blueprint: '블루프린트 생성', btn_hooks_only: '훅만 생성', btn_batch: '전체 URL 해부 →',
-    lbl_options: '상세 옵션', lbl_upload: '영상 파일 업로드', lbl_cv_only: 'CV 계측만', lbl_batch: '다중 URL 직접 주입',
-    saved_runs: '저장된 리서치', saved_trends: '저장된 트렌드', saved_dis: '저장된 해부', saved_bp: '저장된 블루프린트', none: '없음', def: '기본값',
-    no_dis_chips: '해부된 영상이 없습니다. 먼저 영상을 해부하면 연출 문법을 가져옵니다.',
-    empty_research: '홍보할 제품을 적고 딥리서치를 실행하면 이상치와 상위권 레퍼런스를 찾습니다.',
-    empty_trends: '유튜브 쇼츠·틱톡·구글 트렌드·HN에서 지금 뜨는 유행을 수집합니다.',
-    empty_filter: '이 필터에 해당하는 항목이 없습니다.',
-    empty_dissect: 'URL을 붙여넣거나 영상 파일을 올려 샷별 구도·색감·훅을 해부하세요.',
-    empty_bp: '제품명과 소스를 고르고 촬영 가능한 훅·스토리보드를 생성하세요.',
+    nav_research: '이상치 탐색', nav_trends: '트렌드', nav_dissect: '영상 해부', nav_blueprint: '블루프린트',
+    lib_runs: '리서치 기록', lib_dissections: '해부된 영상', lib_blueprints: '블루프린트',
+    h_research: '바이럴 이상치 탐색', sub_research: 'YouTube · Reddit · X · TikTok에서 저팔로워 폭주 영상과 검증된 연출 포맷을 발굴합니다.',
+    h_trends: '실시간 트렌드 레이더', sub_trends: '유튜브 쇼츠(7일) · 틱톡 트렌딩 · 구글 트렌드 · Hacker News 급상승 피드를 한 번에 스캔합니다.',
+    h_dissect: 'X-Ray 영상 해부기', sub_dissect: '실제 영상 재생과 동기화된 카메라 무브, 인물 배치, 색감 팔레트, 0–3초 훅, 공식 VIDEO.md 추출.',
+    h_blueprint: '파쿠리 블루프린트', sub_blueprint: '계측된 이상치 문법을 0–3초 촬영용 훅, 9:16 타이밍 프리뷰, 샷별 스토리보드로 변환합니다.',
+    f_audience: '타겟 오디언스', f_goal: '홍보 목표', f_tone: '시각 톤', f_keywords: '시드 키워드',
+    f_refs: '참고 URL', f_platforms: '플랫폼', f_format: '포맷', f_window: '기간', f_rounds: '탐색 라운드',
+    ph_name: '제품명', ph_promoting: '무엇을 홍보하고 누구의 어떤 문제를 해결하는지 한 줄로…',
+    ph_audience: '인디 파운더, 크리에이터', ph_goal: '바이럴 인지도 및 가입', ph_tone: '날카롭고 진정성 있는 컷',
+    ph_keywords: '쉼표로 구분', ph_refs: '참고 영상 URL (선택)',
+    ph_url: 'YouTube · Shorts · TikTok · Reels · X · Reddit 영상 URL 붙여넣기…',
+    ph_summary: '한 줄 핵심 가치…',
+    ph_niche: '분야/주제 (예: AI, SaaS, 뷰티) 또는 비워두고 전체 유행 스캔…',
+    ph_batch: '영상 URL 여러 개를 줄바꿈으로 붙여넣으면 격리 Docker에서 순차 해부합니다…',
+    btn_research: '탐색', btn_auto: '원클릭 파쿠리', btn_trends: '실시간 스캔',
+    btn_dissect: '해부하기', btn_blueprint: '블루프린트 생성', btn_hooks_only: '훅만 생성', btn_batch: '전체 URL 해부',
+    lbl_options: '필터 · 상세 설정', lbl_upload: 'MP4 업로드', lbl_cv_only: 'CV 계측만 (VLM 생략)', lbl_batch: '다중 URL 배치',
+    saved_trends: '저장된 스캔', none: '리서치 미연결', def: '기본값',
+    no_dis_chips: '해부된 영상이 없습니다. 먼저 영상을 해부하면 리듬과 색감을 자동으로 가져옵니다.',
+    empty_research: '위 커맨드바에 제품을 적고 탐색을 누르면 이상치 레퍼런스를 찾아줍니다.',
+    empty_trends: '유튜브 쇼츠·틱톡·구글 트렌드·HN에서 지금 뜨는 유행을 스캔하세요.',
+    empty_filter: '조건에 맞는 항목이 없습니다.',
+    empty_dissect: 'URL을 붙여넣거나 MP4를 올려 라이브 X-Ray 영상 해부를 시작하세요.',
+    empty_bp: '해부된 레퍼런스를 고르고 바로 촬영할 수 있는 훅과 스토리보드를 만드세요.',
     lbl_read: '요약', lbl_pains: '페인포인트', lbl_angles: '연출 각도', lbl_note: '참고',
     research_details: n => `리서치 분해 · 실행 쿼리 ${n}개 펼치기`,
     chart_radar: '이상치 레이더 · 조회수(log) 대비 채널 중앙값 배수(×)',
     lg_outlier: '이상치', lg_top: '상위권', lg_base: '일반',
-    chart_tip_default: '점에 마우스를 올리면 썸네일 프리뷰 카드가 뜹니다 · 클릭 시 아래 행 이동',
+    chart_tip_default: '점에 마우스를 올리면 썸네일 카드가 뜹니다 · 클릭 시 아래로 이동',
     barcode_title: '컬러 바코드 타임라인 · 클릭/드래그하면 영상과 X-Ray HUD가 실시간 동기화됩니다',
     chart_rhythm: '샷 리듬 · 밝기/모션 곡선',
-    lg_dur: '샷 막대', lg_luma: '밝기 곡선', lg_motion: '모션 에너지',
-    chart_rhythm_tip: '막대를 클릭하면 해당 샷으로 영상이 이동합니다',
+    lg_dur: '샷 막대', lg_luma: '밝기', lg_motion: '모션',
+    chart_rhythm_tip: '막대를 클릭하면 해당 샷으로 이동합니다',
     flt_all: '전체', flt_outliers: '이상치', flt_top: '상위권', all_platforms: '전체 플랫폼', all_sources: '전체 소스',
-    view_table: '리스트', view_wall: '비주얼 월',
-    th_title: '콘텐츠', th_views: '조회수', th_outlier: '이상치 배수', th_modz: 'Mod-Z', th_fit: '적합도', th_signal: '지표',
+    view_table: '리스트', view_wall: '갤러리',
+    th_title: '콘텐츠', th_views: '조회수', th_outlier: '배수', th_modz: 'Mod-Z', th_fit: '적합도', th_signal: '지표',
     act_dissect: '해부 →',
     shots_unit: n => `${n}샷`,
-    ov_thirds: '삼분할', ov_subject: '인물 박스', ov_safe: '자막 영역', ov_hud: 'X-Ray HUD',
-    btn_play: '▶ 재생', btn_pause: '❚❚ 정지', mode_video: '영상 재생', mode_frame: '키프레임',
+    ov_thirds: '삼분할', ov_subject: '인물 박스', ov_safe: '자막 영역', ov_hud: 'HUD',
+    btn_play: '▶ 재생', btn_pause: '❚❚ 정지', mode_video: '영상', mode_frame: '프레임',
     sub_hook: '0–3초 훅', sub_grammar: '연출 문법 & 파쿠리', sub_videomd: 'VIDEO.md',
     k_timecode: '타임코드', k_role: '역할', k_seen: '화면 요약', k_scale: '샷 스케일', k_person: '인물 배치',
-    k_thirds: '삼분할 점수', k_camera: '카메라', k_light: '조명/색온도', k_palette: '색감', k_line: '대사',
+    k_thirds: '삼분할', k_camera: '카메라', k_light: '조명/색온도', k_palette: '색감', k_line: '대사',
     people_faces: (p, f) => `인물 ${p} · 얼굴 ${f}`,
     k_archetype: '훅 유형', k_scroll: '스크롤 정지', k_vis03: '0–3초 화면', k_aud03: '0–3초 대사', k_delta: '시청각 델타', k_cuts: '컷 수',
-    first_at: (c, t) => `${c}회 · 첫 컷 ${t}s`,
+    first_at: (c, t) => `${c}컷 · 첫 컷 ${t}s`,
     hook_details: '0–3초 세부 텍스트 펼치기', grammar_notes: n => `시각 문법 메모 (${n}건)`,
-    h_constants: '복사할 상수 (Constants)', h_variables: '바꿀 변수 (Variables)', use_in_bp: '블루프린트에 적용 →',
-    none_recorded: '기록된 항목 없음.', loading: '불러오는 중…',
+    h_constants: '복사할 상수', h_variables: '내 제품으로 바꿀 변수', use_in_bp: '블루프린트에 적용 →',
+    none_recorded: '기록 없음.', loading: '불러오는 중…',
     first_cut: t => `첫 컷 ${t}s`, avg_shot: t => `평균 샷 ${t}s`, captions: z => `자막 ${z}`,
-    formula_constants: '공통 공식 상수 펼치기', h_hooks: '0–3초 촬영용 훅 (클릭 시 9:16 프리뷰)', copy_md: '마크다운 복사', copy: '복사', copied: '복사됨',
-    shooting_details: '촬영·구도·색감 디테일', beat_details: '화면·편집 디테일',
-    sim_title: '원본 vs 내 파쿠리 · 9:16 라이브 시뮬레이터', sim_play: '▶ 0–3초 타이밍 재생', sim_orig: '원본 이상치', sim_yours: '내 파쿠리',
+    formula_constants: '공통 공식 상수 펼치기', h_hooks: '0–3초 촬영용 훅 덱', copy_md: '마크다운 복사', copy: '복사', copied: '복사됨',
+    shooting_details: '촬영·구도·색감 스펙', beat_details: '화면·편집 메모',
+    sim_title: '원본 vs 내 파쿠리 · 9:16 프리뷰', sim_play: '▶ 0–3초 타이밍 재생', sim_orig: '원본 이상치', sim_yours: '내 파쿠리',
     h_storyboard: '샷별 스토리보드', h_platform_notes: '플랫폼별 컷 가이드 펼치기', h_markdown: '마크다운 내보내기',
     sp_visual: '화면 연출', sp_framing: '인물·구도', sp_camera: '카메라', sp_color: '색감·조명', sp_audio: '오디오', sp_trigger: '심리 트리거',
-    busy_research: '딥리서치 진행 중', busy_trends: '실시간 트렌드 수집 중', busy_dissect: '영상 해부 중', busy_upload: f => `${f} 업로드 및 해부 중`,
+    busy_research: '플랫폼 탐색 중', busy_trends: '실시간 트렌드 스캔 중', busy_dissect: '영상 해부 중', busy_upload: f => `${f} 업로드 중`,
     busy_batch: n => `URL ${n}개 격리 해부 중`, busy_hooks: '훅 변형 생성 중', busy_bp: '블루프린트 합성 중',
-    dis_running: '이미 영상 해부가 진행 중입니다', no_llm: 'LLM 미설정', offline: '오프라인', no_shots: '샷 없음', no_kf: '키프레임 없음',
+    dis_running: '이미 해부가 진행 중입니다', no_llm: 'LLM 미설정', offline: '오프라인',
     st_research: '1. 4플랫폼 딥리서치', st_dissect: '2. Docker 격리 해부', st_blueprint: '3. Neon 블루프린트',
+    sb_none: '없음',
   },
 };
 
@@ -164,7 +170,7 @@ function setLang(next) {
   LANG = next;
   localStorage.setItem('vp_lang', LANG);
   applyStaticI18n();
-  syncSelects();
+  syncLibrary();
   renderResearch();
   renderTrends();
   renderDissection();
@@ -172,7 +178,7 @@ function setLang(next) {
 }
 
 const S = {
-  run: null, rmode: 'deep', trend: null, tsource: '', filter: 'all', platform: '', viewMode: 'wall',
+  run: null, trend: null, tsource: '', filter: 'all', platform: '', viewMode: 'wall',
   dis: null, shot: 0, playerMode: 'video', overlay: { thirds: true, subject: true, safe: true, hud: true }, sub: 'hook', layer: 'VIDEO.md',
   bp: null, hooks: [], activeHook: 0, md: null, mdText: '', picked: new Set(),
   ws: { research: [], trends: [], dissections: [], blueprints: [] },
@@ -208,15 +214,9 @@ async function busy(view, label, controls, task) {
   controls.forEach(c => { if (c) c.disabled = true; });
   tick();
   const timer = setInterval(tick, 1000);
-  try {
-    await task();
-    say(view);
-  } catch (e) {
-    say(view, e.message, true);
-  } finally {
-    clearInterval(timer);
-    controls.forEach(c => { if (c) c.disabled = false; });
-  }
+  try { await task(); say(view); }
+  catch (e) { say(view, e.message, true); }
+  finally { clearInterval(timer); controls.forEach(c => { if (c) c.disabled = false; }); }
 }
 
 let toastTimer;
@@ -225,7 +225,7 @@ function toast(text) {
   el.textContent = text;
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 1400);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 1500);
 }
 
 async function copy(text) {
@@ -242,49 +242,65 @@ async function copy(text) {
 }
 
 function tab(name) {
-  $$('[data-tab]').forEach(b => b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  ['research', 'dissect', 'blueprint'].forEach(v => $(`#view-${v}`).hidden = v !== name);
+  $$('.sb-nav [data-tab]').forEach(b => b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  ['research', 'trends', 'dissect', 'blueprint'].forEach(v => {
+    const sec = $(`#view-${v}`);
+    if (sec) sec.hidden = v !== name;
+  });
   history.replaceState(null, '', `#${name}`);
   scrollTo(0, 0);
 }
 
-/* ---------- workspace ---------- */
+/* ---------- workspace & sidebar library ---------- */
 const idOf = x => typeof x === 'string' ? x : x.run_id || x.radar_id || x.blueprint_id || x.slug || x.id;
 const nameOf = x => typeof x === 'string' ? x : x.title || x.product_name || x.brief?.product_name || (x.region ? `${x.region}${x.niche ? ' · ' + x.niche : ''}` : idOf(x));
-const stamp = x => String(x?.created_at || x?.updated_at || x?.timestamp || '');
+const stamp = x => String(x?.created_at || x?.updated_at || '');
 const newest = list => [...arr(list)].sort((a, b) => stamp(b).localeCompare(stamp(a)));
-
-function fillSelect(el, list, placeholder, value) {
-  if (!el) return;
-  el.innerHTML = `<option value="">${esc(placeholder)}</option>` + list.map(x => {
-    const id = idOf(x), name = nameOf(x);
-    return `<option value="${esc(id)}">${esc(name === id ? id : `${name} · ${String(id).slice(-6)}`)}</option>`;
-  }).join('');
-  el.value = value || '';
-}
 
 async function refreshWorkspace() {
   const ws = await api('/api/workspace');
   for (const k of Object.keys(S.ws)) S.ws[k] = newest(ws[k]);
-  syncSelects();
+  syncLibrary();
 }
 
-function syncSelects() {
-  fillSelect($('#run-select'), S.ws.research, t('saved_runs'), S.run?.run_id);
-  fillSelect($('#trend-select'), S.ws.trends, t('saved_trends'), S.trend?.radar_id);
-  fillSelect($('#dis-select'), S.ws.dissections, t('saved_dis'), S.dis?.slug);
-  fillSelect($('#bp-select'), S.ws.blueprints, t('saved_bp'), S.bp?.blueprint_id);
-  const sel = $('#bp-form').elements.research_run_id;
-  fillSelect(sel, S.ws.research, t('none'), sel.value || S.run?.run_id);
+function syncLibrary() {
+  // Sidebar clickable library (zero ugly dropdowns!)
+  $('#sb-runs').innerHTML = S.ws.research.length
+    ? S.ws.research.slice(0, 6).map(r => `<button class="sb-item ${S.run?.run_id === r.run_id ? 'active' : ''}" data-open-run="${esc(r.run_id)}" title="${esc(r.run_id)}"><span>${esc(r.product_name || r.run_id)} (${r.outliers})</span></button>`).join('')
+    : `<div class="sb-empty">${esc(t('sb_none'))}</div>`;
+
+  $('#sb-dissections').innerHTML = S.ws.dissections.length
+    ? S.ws.dissections.slice(0, 8).map(d => {
+        const kf = `/api/dissections/${enc(d.slug)}/artifact/frames/shot_01.jpg`;
+        return `<button class="sb-item ${S.dis?.slug === d.slug ? 'active' : ''}" data-open-dis="${esc(d.slug)}" title="${esc(d.title || d.slug)}"><img src="${kf}" alt="" loading="lazy" onerror="this.remove()"><span>${esc(d.title || d.slug)}</span></button>`;
+      }).join('')
+    : `<div class="sb-empty">${esc(t('sb_none'))}</div>`;
+
+  $('#sb-blueprints').innerHTML = S.ws.blueprints.length
+    ? S.ws.blueprints.slice(0, 6).map(b => `<button class="sb-item ${S.bp?.blueprint_id === b.blueprint_id ? 'active' : ''}" data-open-bp="${esc(b.blueprint_id)}"><span>${esc(b.product_name || b.blueprint_id)}</span></button>`).join('')
+    : `<div class="sb-empty">${esc(t('sb_none'))}</div>`;
+
+  // Trend selector & Blueprint run selector
+  const trSel = $('#trend-select');
+  if (trSel) {
+    trSel.innerHTML = `<option value="">${esc(t('saved_trends'))}</option>` + S.ws.trends.map(x => `<option value="${esc(x.radar_id)}">${esc(nameOf(x))} (${x.signal_count})</option>`).join('');
+    trSel.value = S.trend?.radar_id || '';
+  }
+  const runSel = $('#bp-form').elements.research_run_id;
+  if (runSel) {
+    const prev = runSel.value || S.run?.run_id || '';
+    runSel.innerHTML = `<option value="">${esc(t('none'))}</option>` + S.ws.research.map(r => `<option value="${esc(r.run_id)}">${esc(r.product_name || r.run_id)}</option>`).join('');
+    runSel.value = prev;
+  }
   renderChips();
 }
 
 function renderChips() {
   $('#chips').innerHTML = S.ws.dissections.length
     ? S.ws.dissections.map(d => {
-        const slug = idOf(d);
+        const slug = d.slug;
         const kf = `/api/dissections/${enc(slug)}/artifact/frames/shot_01.jpg`;
-        return `<button type="button" data-chip="${esc(slug)}" aria-pressed="${S.picked.has(slug)}" title="${esc(nameOf(d))}"><img src="${kf}" alt="" loading="lazy" onerror="this.remove()"><span>${esc(nameOf(d))}</span></button>`;
+        return `<button type="button" data-chip="${esc(slug)}" aria-pressed="${S.picked.has(slug)}" title="${esc(d.title || slug)}"><img src="${kf}" alt="" loading="lazy" onerror="this.remove()"><span>${esc(d.title || slug)}</span></button>`;
       }).join('')
     : `<span class="mute">${esc(t('no_dis_chips'))}</span>`;
 }
@@ -292,22 +308,14 @@ function renderChips() {
 /* ---------- schema ---------- */
 const OPT = {
   tone: ['tone_and_aesthetic', 'tone'],
-  keywords: ['keywords', 'seed_keywords', 'custom_keywords'],
-  refs: ['reference_urls', 'reference_links', 'references', 'seed_urls'],
-  platforms: ['platforms', 'target_platforms'],
-  format: ['content_format', 'video_format', 'format_preference', 'format_filter', 'format'],
-  window: ['upload_window', 'time_window', 'window', 'timeframe', 'time_range'],
-  rounds: ['deep_rounds', 'snowball_rounds', 'rounds', 'max_rounds'],
+  keywords: ['keywords'],
+  refs: ['reference_urls'],
+  platforms: ['platforms'],
+  format: ['content_format'],
+  window: ['upload_window'],
+  rounds: ['deep_rounds'],
 };
 let spec = {};
-const fieldName = key => spec.props ? OPT[key].find(n => n in spec.props) : OPT[key][0];
-
-function resolveSchema(s) {
-  if (!s) return {};
-  if (s.$ref) return resolveSchema(spec.all[s.$ref.split('/').pop()]);
-  const alt = s.anyOf?.find(x => x.type !== 'null') || s.allOf?.[0];
-  return alt ? resolveSchema(alt) : s;
-}
 
 async function loadSchema() {
   try {
@@ -316,9 +324,7 @@ async function loadSchema() {
   } catch { spec = {}; }
   const fallback = { format: ['all', 'shorts', 'longform', 'video', 'post'], window: ['week', 'month', 'year', 'all'] };
   for (const key of ['format', 'window']) {
-    const s = resolveSchema(spec.props?.[fieldName(key)]);
-    const values = s.enum || fallback[key];
-    $(`[name=${key}]`).innerHTML = `<option value="">${esc(t('def'))}</option>` + values.map(v => `<option value="${esc(v)}">${esc(human(v))}</option>`).join('');
+    $(`[name=${key}]`).innerHTML = `<option value="">${esc(t('def'))}</option>` + fallback[key].map(v => `<option value="${esc(v)}">${esc(human(v))}</option>`).join('');
   }
 }
 
@@ -326,25 +332,20 @@ function buildBrief(form) {
   const f = new FormData(form);
   const body = {};
   for (const k of ['product_name', 'product_summary', 'target_audience', 'promo_goal']) {
-    const v = f.get(k).trim();
+    const v = (f.get(k) || '').trim();
     if (v) body[k] = v;
   }
-  const put = (key, value, fallbackType) => {
-    const name = fieldName(key);
-    if (!name || !has(value) || (Array.isArray(value) && !value.length)) return;
-    const type = resolveSchema(spec.props?.[name]).type || fallbackType;
-    if (type === 'array' && !Array.isArray(value)) value = [value];
-    if (type === 'string' && Array.isArray(value)) value = value.join(', ');
-    if (type === 'integer' || type === 'number') value = Number(value);
-    body[name] = value;
-  };
-  put('tone', f.get('tone').trim());
-  put('keywords', f.get('keywords').split(',').map(s => s.trim()).filter(Boolean), 'array');
-  put('refs', f.get('refs').split(/[\s,]+/).filter(Boolean), 'array');
-  put('platforms', f.getAll('platforms'), 'array');
-  put('format', f.get('format'));
-  put('window', f.get('window'));
-  put('rounds', f.get('rounds'), 'integer');
+  const tone = (f.get('tone') || '').trim();
+  if (tone) body.tone_and_aesthetic = tone;
+  const kws = (f.get('keywords') || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (kws.length) body.keywords = kws;
+  const refs = (f.get('refs') || '').split(/[\s,]+/).filter(Boolean);
+  if (refs.length) body.reference_urls = refs;
+  const plats = f.getAll('platforms');
+  if (plats.length) body.platforms = plats;
+  if (f.get('format')) body.content_format = f.get('format');
+  if (f.get('window')) body.upload_window = f.get('window');
+  if (f.get('rounds')) body.deep_rounds = Number(f.get('rounds'));
   return body;
 }
 
@@ -386,9 +387,8 @@ async function runAutoPakuri(form) {
       const blocks = buf.split('\n\n');
       buf = blocks.pop() || '';
       for (const blk of blocks) {
-        const lines = blk.split('\n');
         let ev = 'message', dataStr = '';
-        for (const ln of lines) {
+        for (const ln of blk.split('\n')) {
           if (ln.startsWith('event:')) ev = ln.slice(6).trim();
           else if (ln.startsWith('data:')) dataStr += ln.slice(5).trim();
         }
@@ -404,11 +404,9 @@ async function runAutoPakuri(form) {
           if (payload.blueprint_id) {
             await loadBp(payload.blueprint_id);
             tab('blueprint');
-            toast('Auto Pakuri complete');
+            toast('Auto Pakuri ready');
           }
-        } else if (ev === 'error') {
-          throw new Error(payload.message || 'Pipeline failed');
-        }
+        } else if (ev === 'error') throw new Error(payload.message || 'Pipeline error');
       }
     }
   } catch (e) {
@@ -448,7 +446,7 @@ function renderRadarCard(item) {
   if (!card || !item) return;
   const m = item.metrics || {};
   const src = resolveThumbUrl(item);
-  const liftPct = Math.min(100, Math.max(8, Math.log2(Math.max(1, m.outlier_ratio || 1)) * 18));
+  const liftPct = Math.min(100, Math.max(10, Math.log2(Math.max(1, m.outlier_ratio || 1)) * 18));
   card.hidden = false;
   card.innerHTML = `
     <div class="radar-card-img">
@@ -458,10 +456,10 @@ function renderRadarCard(item) {
     <div class="radar-card-body">
       <div class="radar-card-title">${esc(item.title)}</div>
       <div class="radar-card-meta"><span>${esc(item.platform)} · ${esc(item.author || '—')}</span><span>${compact(item.views)} views</span></div>
-      <div class="lift-bar" title="Outlier lift vs baseline"><i style="width:${liftPct.toFixed(0)}%"></i></div>
+      <div class="lift-bar"><i style="width:${liftPct.toFixed(0)}%"></i></div>
       <div class="radar-card-foot">
         <span class="mono mute">Mod-Z ${fx(m.modified_z_score)} · Fit ${Math.round(item.intent_fit_score || 0)}</span>
-        ${item.has_video && /^https?:/i.test(item.url) ? `<button class="link" data-dissect="${esc(item.url)}">${esc(t('act_dissect'))}</button>` : ''}
+        ${item.has_video && /^https?:/i.test(item.url) ? `<button class="act-pill" data-dissect="${esc(item.url)}">${esc(t('act_dissect'))}</button>` : ''}
       </div>
     </div>`;
 }
@@ -471,7 +469,7 @@ function renderOutlierScatter(items) {
   if (pts.length < 2) return '';
   RADAR_BY_ID = Object.fromEntries(pts.map(i => [i.id, i]));
 
-  const W = 900, H = 186, PL = 46, PR = 18, PT = 14, PB = 26;
+  const W = 900, H = 178, PL = 46, PR = 18, PT = 14, PB = 26;
   const xs = pts.map(i => Math.log10(Math.max(10, i.views)));
   const ys = pts.map(i => Math.log10(Math.max(0.25, i.metrics.outlier_ratio)));
   const minX = Math.floor(Math.min(...xs)), maxX = Math.ceil(Math.max(...xs) + 0.1);
@@ -501,19 +499,19 @@ function renderOutlierScatter(items) {
     const x = sx(Math.log10(Math.max(10, i.views))).toFixed(1);
     const y = sy(Math.log10(Math.max(0.25, m.outlier_ratio))).toFixed(1);
     const fit = i.intent_fit_score ?? 50;
-    const r = (4 + (Math.min(100, Math.max(0, fit)) / 100) * 5).toFixed(1);
-    const fill = m.is_statistical_outlier ? '#e55336' : (m.is_top_performer ? '#eef0f4' : '#5c6370');
-    const op = m.is_statistical_outlier ? '0.9' : '0.55';
+    const r = (4.5 + (Math.min(100, Math.max(0, fit)) / 100) * 5).toFixed(1);
+    const fill = m.is_statistical_outlier ? '#e11d48' : (m.is_top_performer ? '#4f46e5' : '#94a3b8');
+    const op = m.is_statistical_outlier ? '0.88' : '0.55';
     return `<circle class="dot-pt" data-jump="${esc(i.id)}" cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="${op}"/>`;
   }).join('');
 
-  return `<div class="chart-box" id="radar-box">
+  return `<div class="chart-card" id="radar-box">
     <div class="chart-head">
       <span>${esc(t('chart_radar'))}</span>
       <div class="chart-legend">
-        <span><i style="background:#e55336"></i>${esc(t('lg_outlier'))}</span>
-        <span><i style="background:#eef0f4"></i>${esc(t('lg_top'))}</span>
-        <span><i style="background:#5c6370"></i>${esc(t('lg_base'))}</span>
+        <span><i style="background:#e11d48"></i>${esc(t('lg_outlier'))}</span>
+        <span><i style="background:#4f46e5"></i>${esc(t('lg_top'))}</span>
+        <span><i style="background:#94a3b8"></i>${esc(t('lg_base'))}</span>
       </div>
     </div>
     <svg class="chart-svg" viewBox="0 0 ${W} ${H}">${yGrid}${xGrid}${circles}</svg>
@@ -529,10 +527,10 @@ function renderColorBarcode(d) {
   const hookPct = Math.min(100, (3.0 / total) * 100).toFixed(2);
   const segs = shots.map((s, idx) => {
     const w = Math.max(0.8, (s.duration_s / total) * 100).toFixed(3);
-    const c = hex(s.look?.palette?.[0]?.hex) || '#2d3340';
+    const c = hex(s.look?.palette?.[0]?.hex) || '#cbd5e1';
     return `<div class="barcode-seg ${idx === S.shot ? 'active' : ''}" data-shot-bar="${idx}" style="width:${w}%;background:${c}" title="#${s.shot_number} · ${fx(s.start_s)}–${fx(s.end_s)}s · ${c}"></div>`;
   }).join('');
-  return `<div class="barcode-wrap">
+  return `<div class="barcode-card">
     <div class="barcode-head">
       <span>${esc(t('barcode_title'))}</span>
       <span id="barcode-time" class="mono">00.0s / ${fx(total)}s</span>
@@ -558,10 +556,10 @@ function renderRhythmChart(d) {
     const bw = Math.max(2, ((s.duration_s / totalDur) * W) - 1.5).toFixed(2);
     const bh = Math.max(5, ((s.duration_s / maxShotDur) * (innerH * 0.7))).toFixed(1);
     const y = (PT + innerH - bh).toFixed(1);
-    const c = hex(s.look?.palette?.[0]?.hex) || '#3d4452';
+    const c = hex(s.look?.palette?.[0]?.hex) || '#94a3b8';
     const active = idx === S.shot;
     const tip = `#${s.shot_number} (${fx(s.start_s)}–${fx(s.end_s)}s) · ${human(s.camera?.move)} · ${human(s.framing?.shot_scale)}`;
-    return `<rect class="shot-bar" data-shot-bar="${idx}" data-rtip="${esc(tip)}" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="1.5" fill="${c}" opacity="${active ? '1' : '0.58'}" ${active ? 'stroke="#e55336" stroke-width="1.5"' : ''}/>`;
+    return `<rect class="shot-bar" data-shot-bar="${idx}" data-rtip="${esc(tip)}" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2" fill="${c}" stroke="rgba(15,23,42,0.18)" stroke-width="${active ? '1.8' : '0.6'}" opacity="${active ? '1' : '0.75'}"/>`;
   }).join('');
 
   const curve = arr(d.brightness_curve?.mean);
@@ -569,7 +567,7 @@ function renderRhythmChart(d) {
   if (curve.length > 1) {
     const maxL = Math.max(...curve, 255);
     const pts = curve.map((v, i) => `${((i / (curve.length - 1)) * W).toFixed(1)},${(PT + (1 - v / maxL) * innerH).toFixed(1)}`).join(' ');
-    lumaLine = `<polyline points="${pts}" fill="none" stroke="rgba(238,240,244,0.75)" stroke-width="1.2" pointer-events="none"/>`;
+    lumaLine = `<polyline points="${pts}" fill="none" stroke="#16181d" stroke-width="1.3" opacity="0.7" pointer-events="none"/>`;
   }
 
   let motionLine = '';
@@ -580,7 +578,7 @@ function renderRhythmChart(d) {
       const my = PT + (1 - (s.camera?.motion_energy || 0) / maxM) * innerH;
       return `${mx.toFixed(1)},${my.toFixed(1)}`;
     }).join(' ');
-    motionLine = `<polyline points="${mpts}" fill="none" stroke="#e55336" stroke-width="1.3" stroke-dasharray="3 2" pointer-events="none"/>`;
+    motionLine = `<polyline points="${mpts}" fill="none" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="3 2" pointer-events="none"/>`;
   }
 
   const ticks = [0, 0.25, 0.5, 0.75, 1].map(p => {
@@ -589,14 +587,14 @@ function renderRhythmChart(d) {
     return `<text class="axis-txt" x="${tx}" y="${H - 2}" text-anchor="${anchor}">${fx(p * totalDur)}s</text>`;
   }).join('');
 
-  return `<details class="fold"><summary>${esc(t('chart_rhythm'))}</summary>
-    <div class="chart-box" style="margin-top:8px">
+  return `<details style="margin-top:14px"><summary>${esc(t('chart_rhythm'))}</summary>
+    <div class="chart-card" style="margin-top:8px">
       <div class="chart-head">
         <span id="rhythm-tip">${esc(t('chart_rhythm_tip'))}</span>
         <div class="chart-legend">
-          <span><i style="background:#8b92a2"></i>${esc(t('lg_dur'))}</span>
-          <span><i style="background:#eef0f4"></i>${esc(t('lg_luma'))}</span>
-          <span><i style="background:#e55336"></i>${esc(t('lg_motion'))}</span>
+          <span><i style="background:#94a3b8"></i>${esc(t('lg_dur'))}</span>
+          <span><i style="background:#16181d"></i>${esc(t('lg_luma'))}</span>
+          <span><i style="background:#e11d48"></i>${esc(t('lg_motion'))}</span>
         </div>
       </div>
       <svg class="chart-svg" viewBox="0 0 ${W} ${H}">${bars}${lumaLine}${motionLine}${ticks}</svg>
@@ -604,7 +602,7 @@ function renderRhythmChart(d) {
   </details>`;
 }
 
-/* ---------- research & trends view ---------- */
+/* ---------- discover view ---------- */
 function prefill(form, data) {
   for (const [k, v] of Object.entries(data)) {
     if (form.elements[k] && has(v)) form.elements[k].value = v;
@@ -618,8 +616,8 @@ function setRun(run) {
   const b = run.brief || {};
   prefill($('#research-form'), { ...b, tone: b.tone_and_aesthetic });
   prefill($('#bp-form'), { product_name: b.product_name, product_summary: b.product_summary });
-  syncSelects();
-  $('#bp-form').elements.research_run_id.value = run.run_id;
+  syncLibrary();
+  if ($('#bp-form').elements.research_run_id) $('#bp-form').elements.research_run_id.value = run.run_id;
   renderResearch();
 }
 
@@ -631,33 +629,31 @@ function renderResearch() {
   }
   const p = r.plan || {};
   const queries = [...arr(p.queries), ...arr(r.snowball_queries)];
-  const line = (label, list) => arr(list).length ? `<div class="row"><b>${esc(label)}</b><span>${list.map(esc).join(' <span class="mute">/</span> ')}</span></div>` : '';
+  const line = (label, list) => arr(list).length ? `<div class="row"><b>${esc(label)}</b><span>${list.map(esc).join(' · ')}</span></div>` : '';
   const platforms = [...new Set(arr(r.items).map(i => i.platform))];
   out.innerHTML = `
-    <div class="thesis">
+    <div class="thesis-card">
       <p>${esc(p.intent_thesis || r.synthesis_summary)}</p>
-      <details class="fold">
+      <details style="margin-top:8px">
         <summary>${esc(t('research_details', queries.length))}</summary>
         ${p.intent_thesis && r.synthesis_summary ? `<div class="row"><b>${esc(t('lbl_read'))}</b><span>${esc(r.synthesis_summary)}</span></div>` : ''}
         ${line(t('lbl_pains'), p.audience_pains)}${line(t('lbl_angles'), p.visual_angles)}
-        ${queries.map(q => typeof q === 'string'
-          ? `<div class="row"><b></b><span class="mono">${esc(q)}</span></div>`
-          : `<div class="row"><b>${esc(q.platform)}</b><span><span class="mono">${esc(q.query)}</span> <span class="mute">${q.subreddit ? `r/${esc(q.subreddit)} · ` : ''}${esc(q.angle)}</span></span></div>`).join('')}
+        ${queries.map(q => `<div class="row"><b>${esc(q.platform || '')}</b><span class="mono">${esc(q.query || q)} <span class="mute">${q.angle || ''}</span></span></div>`).join('')}
         ${arr(r.adapter_notes).map(n => `<div class="row"><b>${esc(t('lbl_note'))}</b><span>${esc(n)}</span></div>`).join('')}
       </details>
     </div>
     ${renderOutlierScatter(r.items)}
     <div class="filters">
-      ${[['all', t('flt_all')], ['outliers', t('flt_outliers')], ['top', t('flt_top')]].map(([k, l]) => `<button data-filter="${k}" aria-pressed="${S.filter === k}">${esc(l)}</button>`).join('')}
+      ${[['all', t('flt_all')], ['outliers', t('flt_outliers')], ['top', t('flt_top')]].map(([k, l]) => `<button class="seg-tab" data-filter="${k}" aria-pressed="${S.filter === k}">${esc(l)}</button>`).join('')}
       <div class="right-tools">
-        <select id="platform" class="quiet" aria-label="Platform"><option value="">${esc(t('all_platforms'))}</option>${platforms.map(x => `<option ${x === S.platform ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
+        <select id="platform" class="pill-select" aria-label="Platform"><option value="">${esc(t('all_platforms'))}</option>${platforms.map(x => `<option ${x === S.platform ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>
         <div class="view-seg">
           <button data-vmode="wall" aria-pressed="${S.viewMode === 'wall'}">${esc(t('view_wall'))}</button>
           <button data-vmode="table" aria-pressed="${S.viewMode === 'table'}">${esc(t('view_table'))}</button>
         </div>
       </div>
     </div>
-    <div class="scroll" id="table"></div>`;
+    <div id="table"></div>`;
   renderTable();
 }
 
@@ -683,6 +679,8 @@ function renderTable() {
       const dur = fmtDur(i.duration_s);
       const mono = i.platform === 'youtube' ? 'YT' : i.platform === 'reddit' ? 'RD' : i.platform === 'tiktok' ? 'TT' : 'X';
       const hot = m.is_statistical_outlier ? 'hot' : '';
+      const liftPct = Math.min(100, Math.max(8, Math.log2(Math.max(1, m.outlier_ratio || 1)) * 18));
+      const fitPct = Math.min(100, Math.max(5, Math.round(i.intent_fit_score || 0)));
       return `<article class="wall-card" data-item-id="${esc(i.id)}">
         <a class="wall-thumb" href="${safeUrl(i.url)}" target="_blank" rel="noopener">
           ${src ? `<img loading="${idx < 12 ? 'eager' : 'lazy'}" decoding="sync" referrerpolicy="no-referrer" src="${esc(src)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb-ph',textContent:'${mono}'}))">` : `<span class="thumb-ph">${mono}</span>`}
@@ -691,10 +689,20 @@ function renderTable() {
         </a>
         <div class="wall-body">
           <a class="wall-title" href="${safeUrl(i.url)}" target="_blank" rel="noopener">${esc(i.title || i.url)}</a>
-          <span class="kicker">${esc(i.platform)} · ${esc(i.author || '—')}${i.is_short ? ' · short' : ''}</span>
+          <div class="wall-author">${esc(i.author || '—')} · ${compact(i.views)} views</div>
+          <div class="wall-metrics">
+            <div class="wm-item">
+              <div class="wm-top"><span>Lift</span><b>${fx(m.outlier_ratio)}×</b></div>
+              <div class="wm-bar"><i style="width:${liftPct.toFixed(0)}%"></i></div>
+            </div>
+            <div class="wm-item">
+              <div class="wm-top"><span>Fit</span><b>${fitPct}</b></div>
+              <div class="wm-bar fit"><i style="width:${fitPct}%"></i></div>
+            </div>
+          </div>
           <div class="wall-foot">
-            <span>${compact(i.views)} · Fit ${Math.round(i.intent_fit_score || 0)}</span>
-            ${i.has_video && /^https?:/i.test(i.url) ? `<button class="link" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}
+            <span class="plat-tag">${esc(i.platform)}${i.is_short ? ' · short' : ''}</span>
+            ${i.has_video && /^https?:/i.test(i.url) ? `<button class="act-pill" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}
           </div>
         </div>
       </article>`;
@@ -702,34 +710,26 @@ function renderTable() {
     return;
   }
 
-  $('#table').innerHTML = `<table>
+  $('#table').innerHTML = `<div class="table-card"><table>
     <thead><tr><th>${esc(t('th_title'))}</th><th class="num">${esc(t('th_views'))}</th><th class="num">${esc(t('th_outlier'))}</th><th class="num">${esc(t('th_modz'))}</th><th class="num">${esc(t('th_fit'))}</th><th></th></tr></thead>
     <tbody>${rows.map((i, idx) => {
       const m = i.metrics || {}, fit = i.intent_fit_score;
       return `<tr data-item-id="${esc(i.id)}">
         <td><div class="title-cell">${renderThumb(i, idx)}<div class="title-meta"><a href="${safeUrl(i.url)}" target="_blank" rel="noopener">${esc(i.title || i.url)}</a><span class="kicker">${esc(i.platform)} · ${esc(i.author || '—')}${i.is_short ? ' · short' : ''}</span></div></div></td>
         <td class="num mono">${compact(i.views)}</td>
-        <td class="num mono" title="${esc(m.baseline_source)}"><b>${has(m.outlier_ratio) ? fx(m.outlier_ratio) + '×' : '—'}</b></td>
+        <td class="num mono"><b>${has(m.outlier_ratio) ? fx(m.outlier_ratio) + '×' : '—'}</b></td>
         <td class="num mono dim">${fx(m.modified_z_score)}</td>
-        <td class="num mono dim" title="${esc(i.intent_fit_reason)}">${has(fit) ? Math.round(fit) : '—'}</td>
-        <td class="num">${i.has_video && /^https?:/i.test(i.url) ? `<button class="link" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}</td>
+        <td class="num mono dim">${has(fit) ? Math.round(fit) : '—'}</td>
+        <td class="num">${i.has_video && /^https?:/i.test(i.url) ? `<button class="act-pill" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}</td>
       </tr>`;
-    }).join('')}</tbody></table>`;
+    }).join('')}</tbody></table></div>`;
 }
 
-function setRmode(mode) {
-  S.rmode = mode;
-  $$('[data-rmode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rmode === mode));
-  $('#pane-deep').hidden = mode !== 'deep';
-  $('#pane-trends').hidden = mode !== 'trends';
-  $('#run-select').hidden = mode !== 'deep';
-  $('#trend-select').hidden = mode !== 'trends';
-}
-
+/* ---------- trends view ---------- */
 function setTrend(tr) {
   S.trend = tr;
   S.tsource = '';
-  syncSelects();
+  syncLibrary();
   renderTrends();
 }
 
@@ -744,23 +744,23 @@ function renderTrends() {
   const rows = arr(tr.signals).filter(s => !S.tsource || s.source === S.tsource);
   out.innerHTML = `
     <div class="filters">
-      <button data-tsrc="" aria-pressed="${!S.tsource}">${esc(t('all_sources'))} (${arr(tr.signals).length})</button>
-      ${sources.map(src => `<button data-tsrc="${esc(src)}" aria-pressed="${S.tsource === src}">${esc(human(src))} (${tr.source_counts?.[src] ?? 0})</button>`).join('')}
+      <button class="seg-tab" data-tsrc="" aria-pressed="${!S.tsource}">${esc(t('all_sources'))} (${arr(tr.signals).length})</button>
+      ${sources.map(src => `<button class="seg-tab" data-tsrc="${esc(src)}" aria-pressed="${S.tsource === src}">${esc(human(src))} (${tr.source_counts?.[src] ?? 0})</button>`).join('')}
     </div>
-    <div class="scroll"><table>
+    <div class="table-card"><table>
       <thead><tr><th>${esc(t('th_title'))}</th><th class="num">${esc(t('th_signal'))}</th><th></th></tr></thead>
       <tbody>${rows.map((s, idx) => {
         const fakeItem = { platform: s.source.includes('youtube') ? 'youtube' : (s.source.includes('tiktok') ? 'tiktok' : 'x'), id: s.id.replace(/^yts:/, ''), url: s.url, thumbnail_url: s.thumbnail_url, duration_s: s.duration_s };
         return `<tr>
           <td><div class="title-cell">${renderThumb(fakeItem, idx)}<div class="title-meta"><a href="${safeUrl(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a><span class="kicker">${esc(human(s.source))} · ${esc(s.author || s.region)}${s.promo_angle ? ` — ${esc(s.promo_angle)}` : ''}</span></div></div></td>
           <td class="num mono dim">${esc(s.traffic_label || compact(s.views))}</td>
-          <td class="num">${s.has_video && /^https?:/i.test(s.url) ? `<button class="link" data-dissect="${esc(s.url)}">${esc(t('act_dissect'))}</button>` : ''}</td>
+          <td class="num">${s.has_video && /^https?:/i.test(s.url) ? `<button class="act-pill" data-dissect="${esc(s.url)}">${esc(t('act_dissect'))}</button>` : ''}</td>
         </tr>`;
       }).join('')}</tbody>
     </table></div>`;
 }
 
-/* ---------- dissect view (Live X-Ray Video HUD + MovieBarcode) ---------- */
+/* ---------- dissect view ---------- */
 function artifact(path) {
   if (!path || !S.dis) return '';
   const slug = S.dis.slug;
@@ -782,7 +782,7 @@ function setDissection(d) {
   S.shot = 0;
   S.layer = 'VIDEO.md';
   S.picked.add(d.slug);
-  syncSelects();
+  syncLibrary();
   renderDissection();
 }
 
@@ -792,26 +792,27 @@ function renderDissection() {
     out.innerHTML = `<p class="empty">${esc(t('empty_dissect'))}</p>`;
     return;
   }
-  const stats = [
-    `${fx(d.duration_s)}s · ${esc(d.aspect)}`,
-    esc(t('shots_unit', d.shot_count)),
-    `${fx(d.cuts_per_minute)} CPM`,
-    `${d.bpm ? Math.round(d.bpm) : '—'} BPM`,
-    `${esc(human(d.dominant_lighting))} · ${esc(human(d.dominant_color_temp))}`,
-    `VIDEO.md ${d.videomd_valid ? '✓' : '✕'}`,
-    d.sandbox_used ? `sandbox:${d.sandbox_used}` : '',
-  ].filter(Boolean);
-
   const firstKf = d.shots?.[0]?.keyframe_path ? artifact(d.shots[0].keyframe_path) : '';
   const videoSrc = artifact('source.mp4');
 
   out.innerHTML = `
-    <h2 style="margin:0">${esc(d.title)} <span class="kicker">${esc(d.platform)}</span></h2>
-    <div class="ribbon">${stats.map(s => `<span>${s}</span>`).join('')}</div>
-    <div class="palette">${arr(d.dominant_palette).filter(c => hex(c.hex)).map(c => `<button data-copy="${c.hex}" title="${c.hex}" aria-label="${c.hex}" style="background:${c.hex};flex-grow:${+c.share || 0}"></button>`).join('')}</div>
+    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:19px">${esc(d.title)}</h2>
+      <span class="plat-tag">${esc(d.platform)}</span>
+    </div>
+    <div class="kpi-strip">
+      <span class="kpi-chip">${fx(d.duration_s)}s · ${esc(d.aspect)}</span>
+      <span class="kpi-chip">${esc(t('shots_unit', d.shot_count))}</span>
+      <span class="kpi-chip">${fx(d.cuts_per_minute)} CPM</span>
+      <span class="kpi-chip">${d.bpm ? Math.round(d.bpm) : '—'} BPM</span>
+      <span class="kpi-chip">${esc(human(d.dominant_lighting))} · ${esc(human(d.dominant_color_temp))}</span>
+      <span class="kpi-chip ${d.videomd_valid ? 'ok' : ''}">VIDEO.md ${d.videomd_valid ? '✓' : '✕'}</span>
+      ${d.sandbox_used ? `<span class="kpi-chip ok">sandbox:${esc(d.sandbox_used)}</span>` : ''}
+    </div>
+    <div class="palette-bar">${arr(d.dominant_palette).filter(c => hex(c.hex)).map(c => `<button data-copy="${c.hex}" title="Copy ${c.hex}" aria-label="${c.hex}" style="background:${c.hex};flex-grow:${+c.share || 0}"></button>`).join('')}</div>
     ${renderColorBarcode(d)}
     <div class="stage">
-      <div>
+      <div class="cinema-box">
         <div class="viewer" id="viewer">
           <div class="frame">
             ${S.playerMode === 'video'
@@ -823,7 +824,7 @@ function renderDissection() {
         </div>
         <div class="player-bar">
           ${S.playerMode === 'video' ? `<button class="play-btn" id="btn-play">${esc(t('btn_play'))}</button>` : ''}
-          <div class="view-seg">
+          <div class="cinema-seg">
             <button data-pmode="video" aria-pressed="${S.playerMode === 'video'}">${esc(t('mode_video'))}</button>
             <button data-pmode="frame" aria-pressed="${S.playerMode === 'frame'}">${esc(t('mode_frame'))}</button>
           </div>
@@ -833,12 +834,12 @@ function renderDissection() {
           <span class="mono counter" id="counter"></span>
         </div>
       </div>
-      <div id="telemetry"></div>
+      <div class="inspector-card" id="telemetry"></div>
     </div>
     <div class="strip" id="strip">${arr(d.shots).map((s, i) => `<button data-shot="${i}">${s.keyframe_path ? `<img loading="lazy" src="${esc(artifact(s.keyframe_path))}" alt="Shot ${esc(s.shot_number)}">` : '<span class="ph"></span>'}<span class="mono">${fx(s.start_s)}s</span></button>`).join('')}</div>
     <div id="rhythm-wrap">${renderRhythmChart(d)}</div>
     <div class="subtabs">${[['hook', t('sub_hook')], ['grammar', t('sub_grammar')], ['videomd', t('sub_videomd')]].map(([k, l]) => `<button data-sub="${k}" aria-pressed="${S.sub === k}">${esc(l)}</button>`).join('')}</div>
-    <div id="sub"></div>`;
+    <div class="sub-card" id="sub"></div>`;
 
   bindVideoSync();
   renderShot(false);
@@ -850,22 +851,15 @@ function bindVideoSync() {
   const playBtn = $('#btn-play');
   if (vid) {
     vid.addEventListener('error', () => {
-      // Fallback cleanly to keyframe mode if source.mp4 is unavailable
-      if (S.playerMode === 'video') {
-        S.playerMode = 'frame';
-        renderDissection();
-      }
+      if (S.playerMode === 'video') { S.playerMode = 'frame'; renderDissection(); }
     });
     vid.addEventListener('loadedmetadata', () => drawOverlay());
     vid.addEventListener('play', () => { if (playBtn) playBtn.textContent = t('btn_pause'); });
     vid.addEventListener('pause', () => { if (playBtn) playBtn.textContent = t('btn_play'); });
     vid.addEventListener('timeupdate', () => syncFromVideoTime(vid.currentTime));
   }
-  if (playBtn && vid) {
-    playBtn.addEventListener('click', () => vid.paused ? vid.play() : vid.pause());
-  }
+  if (playBtn && vid) playBtn.addEventListener('click', () => vid.paused ? vid.play() : vid.pause());
 
-  // Scrubbable Color Barcode click/drag
   const track = $('#barcode-track');
   if (track) {
     let dragging = false;
@@ -888,10 +882,8 @@ function syncFromVideoTime(sec, forceRender = false) {
   if (!d) return;
   const total = Math.max(0.5, d.duration_s || 1);
   const pct = Math.max(0, Math.min(100, (sec / total) * 100));
-  const ph = $('#barcode-playhead');
-  if (ph) ph.style.left = `${pct.toFixed(2)}%`;
-  const bt = $('#barcode-time');
-  if (bt) bt.textContent = `${fx(sec)}s / ${fx(total)}s`;
+  if ($('#barcode-playhead')) $('#barcode-playhead').style.left = `${pct.toFixed(2)}%`;
+  if ($('#barcode-time')) $('#barcode-time').textContent = `${fx(sec)}s / ${fx(total)}s`;
 
   const shots = arr(d.shots);
   const idx = shots.findIndex(s => sec >= s.start_s && sec < s.end_s);
@@ -930,28 +922,21 @@ function renderShot(seekVideo = true) {
 
   if (S.playerMode === 'frame') {
     const img = $('#xray-img');
-    if (img && s.keyframe_path) {
-      img.src = artifact(s.keyframe_path);
-      img.onload = drawOverlay;
-    }
+    if (img && s.keyframe_path) { img.src = artifact(s.keyframe_path); img.onload = drawOverlay; }
   } else if (seekVideo) {
     const vid = $('#xray-video');
-    if (vid) {
-      try { vid.currentTime = s.start_s + 0.05; } catch {}
-    }
-    const ph = $('#barcode-playhead');
-    if (ph) ph.style.left = `${((s.start_s / Math.max(0.5, S.dis.duration_s || 1)) * 100).toFixed(2)}%`;
+    if (vid) { try { vid.currentTime = s.start_s + 0.05; } catch {} }
+    if ($('#barcode-playhead')) $('#barcode-playhead').style.left = `${((s.start_s / Math.max(0.5, S.dis.duration_s || 1)) * 100).toFixed(2)}%`;
   }
 
   drawOverlay();
   updateHud(S.playerMode === 'video' && $('#xray-video') ? $('#xray-video').currentTime : s.start_s);
   if ($('#counter')) $('#counter').textContent = `${S.shot + 1} / ${shots.length}  ← →`;
-
   $$('.barcode-seg').forEach((el, i) => el.classList.toggle('active', i === S.shot));
 
   const rows = [
     [t('k_timecode'), `<span class="mono">${fx(s.start_s).padStart(4, '0')}–${fx(s.end_s).padStart(4, '0')}s · ${fx(s.duration_s)}s</span>`],
-    [t('k_role'), esc(human(s.narrative_role))],
+    [t('k_role'), `<span class="plat-tag">${esc(human(s.narrative_role))}</span>`],
     [t('k_scale'), esc(human(f.shot_scale))],
     [t('k_person'), `${esc(human(f.primary_zone))} <span class="mute">${esc(t('people_faces', f.person_count ?? 0, f.face_count ?? 0))}</span>`],
     [t('k_camera'), `${esc(human(c.move))} <span class="mono mute">energy ${fx(c.motion_energy, 2)}</span>`],
@@ -959,10 +944,7 @@ function renderShot(seekVideo = true) {
     [t('k_palette'), dots(l.palette)],
     [t('k_line'), s.transcript_segment ? `“${esc(s.transcript_segment)}”` : '<span class="mute">—</span>'],
   ];
-  const extra = s.seen_summary
-    ? `<details class="fold"><summary>${esc(t('k_seen'))} / ${esc(t('k_thirds'))}</summary><dl><dt>${esc(t('k_seen'))}</dt><dd>${esc(s.seen_summary)}</dd><dt>${esc(t('k_thirds'))}</dt><dd class="mono">${fx(f.rule_of_thirds_score, 2)}</dd></dl></details>`
-    : '';
-  $('#telemetry').innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v || '—'}</dd>`).join('')}</dl>${extra}`;
+  $('#telemetry').innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v || '—'}</dd>`).join('')}</dl>`;
 
   const strip = $('#strip');
   if (strip) {
@@ -977,8 +959,7 @@ function renderShot(seekVideo = true) {
 function toRect(b, media) {
   if (!b) return null;
   let [x, y, w, h] = Array.isArray(b) ? b : [b.x ?? b.x1, b.y ?? b.y1, b.w ?? b.width, b.h ?? b.height];
-  const corners = !Array.isArray(b) && has(b.x2);
-  if (corners) { w = b.x2 - x; h = b.y2 - y; }
+  if (!Array.isArray(b) && has(b.x2)) { w = b.x2 - x; h = b.y2 - y; }
   if (![x, y, w, h].every(Number.isFinite)) return null;
   const unit = Math.max(x, y, w, h) <= 1.01;
   const W = unit ? 1 : (media.videoWidth || media.naturalWidth || 1);
@@ -989,23 +970,19 @@ function toRect(b, media) {
 }
 
 function drawOverlay() {
-  const svg = $('#ov');
-  const media = $('#xray-video') || $('#xray-img');
+  const svg = $('#ov'), media = $('#xray-video') || $('#xray-img');
   if (!svg || !media || !S.dis) return;
   const s = S.dis.shots[S.shot];
   if (!s) return;
   const f = s.framing || {};
   const rect = ([x, y, w, h], extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" ${extra}/>`;
   let g = '';
-  if (S.overlay.thirds) g += '<path d="M33.33 0V100M66.67 0V100M0 33.33H100M0 66.67H100" stroke="rgba(255,255,255,0.4)" stroke-dasharray="2 2"/>';
+  if (S.overlay.thirds) g += '<path d="M33.33 0V100M66.67 0V100M0 33.33H100M0 66.67H100" stroke="rgba(255,255,255,0.42)" stroke-dasharray="2 2"/>';
   if (S.overlay.subject) g += arr(f.boxes).map(b => { const r = toRect(b.bbox, media); return r ? rect(r, 'stroke="#34d399" stroke-width="1.6"') : ''; }).join('');
   if (S.overlay.safe) {
-    const mw = media.videoWidth || media.naturalWidth || S.dis.width || 16;
-    const mh = media.videoHeight || media.naturalHeight || S.dis.height || 9;
-    const vertical = mh > mw;
     const zone = f.caption_safe_zone || 'bottom-third';
     const y = /top|upper/i.test(zone) ? 10 : /cent|mid/i.test(zone) ? 42 : 72;
-    g += rect([8, y, vertical ? 84 : 84, 18], 'stroke="rgba(229,83,54,0.75)" stroke-dasharray="3 2" style="fill:rgba(229,83,54,.08)"');
+    g += rect([8, y, 84, 18], 'stroke="rgba(225,29,72,0.8)" stroke-dasharray="3 2" style="fill:rgba(225,29,72,.1)"');
   }
   svg.innerHTML = g;
 }
@@ -1026,9 +1003,9 @@ function renderSub() {
   if (S.sub === 'hook') {
     const h = d.hook || {};
     el.innerHTML = `
-      <p style="font-size:14px"><b>${esc(human(h.archetype))}</b> <span class="mono mute">· ${has(h.hook_cuts) ? esc(t('first_at', h.hook_cuts, fx(h.first_cut_s))) : ''}</span></p>
+      <p style="font-size:14.5px;font-weight:600">${esc(human(h.archetype))} <span class="mono mute" style="font-weight:400">· ${has(h.hook_cuts) ? esc(t('first_at', h.hook_cuts, fx(h.first_cut_s))) : ''}</span></p>
       ${h.hook_sheet_path ? `<img class="sheet" src="${esc(artifact(h.hook_sheet_path))}" alt="Hook contact sheet">` : ''}
-      <details class="fold">
+      <details style="margin-top:12px">
         <summary>${esc(t('hook_details'))}</summary>
         ${defs([
           [t('k_scroll'), h.scroll_stop_mechanism],
@@ -1039,13 +1016,13 @@ function renderSub() {
       </details>`;
   } else if (S.sub === 'grammar') {
     el.innerHTML = `
-      ${d.one_line_format ? `<p style="font-size:14px;margin-bottom:10px">${esc(d.one_line_format)}</p>` : ''}
+      ${d.one_line_format ? `<p style="font-size:14.5px;font-weight:500;margin-bottom:14px">${esc(d.one_line_format)}</p>` : ''}
       <div class="two">
-        <div><h2 style="margin-top:8px">${esc(t('h_constants'))}</h2>${listHtml(d.pakuri_constants)}</div>
-        <div><h2 style="margin-top:8px">${esc(t('h_variables'))}</h2>${listHtml(d.pakuri_variables)}</div>
+        <div><h3 style="margin-bottom:6px">${esc(t('h_constants'))}</h3>${listHtml(d.pakuri_constants)}</div>
+        <div><h3 style="margin-bottom:6px">${esc(t('h_variables'))}</h3>${listHtml(d.pakuri_variables)}</div>
       </div>
-      ${arr(d.visual_grammar_notes).length ? `<details class="fold"><summary>${esc(t('grammar_notes', d.visual_grammar_notes.length))}</summary>${listHtml(d.visual_grammar_notes)}</details>` : ''}
-      <p style="margin-top:18px"><button class="link" data-act="use">${esc(t('use_in_bp'))}</button></p>`;
+      ${arr(d.visual_grammar_notes).length ? `<details style="margin-top:14px"><summary>${esc(t('grammar_notes', d.visual_grammar_notes.length))}</summary>${listHtml(d.visual_grammar_notes)}</details>` : ''}
+      <p style="margin-top:18px"><button class="act-pill" data-act="use">${esc(t('use_in_bp'))}</button></p>`;
   } else {
     const layers = ['VIDEO.md', 'timeline', 'content', 'look', 'sound', 'pakuri'];
     const raw = (label, path) => path ? `<a href="${esc(artifact(path))}" target="_blank" rel="noopener">${label}</a>` : '';
@@ -1074,21 +1051,17 @@ function dissect(source) {
   });
 }
 
-/* ---------- blueprint view + 9:16 Side-by-Side Pakuri Simulator ---------- */
+/* ---------- blueprint view + 9:16 iPhone Simulator ---------- */
 function setBlueprint(bp) {
   S.bp = bp;
   S.hooks = arr(bp.hook_variants);
   S.activeHook = 0;
   S.md = null;
-  const form = $('#bp-form');
-  prefill(form, { product_name: bp.product_name });
+  prefill($('#bp-form'), { product_name: bp.product_name });
   if (arr(bp.source_dissections).length) {
-    S.picked = new Set(bp.source_dissections.map(x => {
-      const found = S.ws.dissections.find(d => idOf(d) === x || nameOf(d) === x);
-      return found ? idOf(found) : x;
-    }));
+    S.picked = new Set(bp.source_dissections);
   }
-  syncSelects();
+  syncLibrary();
   renderBlueprint();
 }
 
@@ -1117,8 +1090,7 @@ function loose(v) {
 let simTimer = null;
 function playSim() {
   clearInterval(simTimer);
-  const bp = S.bp;
-  const cutAt = Math.min(2.8, Math.max(0.8, Number(bp?.recommended_pacing?.first_cut_s || 1.8)));
+  const cutAt = Math.min(2.8, Math.max(0.8, Number(S.bp?.recommended_pacing?.first_cut_s || 1.8)));
   const t0 = performance.now();
   const bar1 = $('#sim-bar-orig'), bar2 = $('#sim-bar-yours');
   const flash = $('#sim-flash'), clock = $('#sim-clock');
@@ -1131,10 +1103,7 @@ function playSim() {
     if (clock) clock.textContent = `${elap.toFixed(1)}s / 3.0s`;
     if (!flashed && elap >= cutAt) {
       flashed = true;
-      if (flash) {
-        flash.classList.add('on');
-        setTimeout(() => flash.classList.remove('on'), 280);
-      }
+      if (flash) { flash.classList.add('on'); setTimeout(() => flash.classList.remove('on'), 280); }
     }
     if (elap >= 3.0) {
       clearInterval(simTimer);
@@ -1152,40 +1121,42 @@ function renderSimulator() {
   const cutS = bp?.recommended_pacing?.first_cut_s ?? 1.8;
   const pal = arr(bp?.recommended_visual_system?.palette);
   const gradBg = pal.length >= 2
-    ? `linear-gradient(155deg, ${hex(pal[0]) || '#141824'} 0%, ${hex(pal[1]) || '#0b0d12'} 100%)`
-    : 'linear-gradient(155deg, #1b1f2b 0%, #0a0b0d 100%)';
+    ? `linear-gradient(155deg, ${hex(pal[0]) || '#1e293b'} 0%, ${hex(pal[1]) || '#0f172a'} 100%)`
+    : 'linear-gradient(155deg, #1e293b 0%, #0f172a 100%)';
 
   return `<div class="sim-stage">
     <div class="phones">
       <div class="phone">
+        <div class="phone-notch"></div>
         <div class="phone-top"><span>${esc(t('sim_orig'))}</span><span>${fx(cutS)}s</span></div>
         <div class="phone-screen">
-          ${origImg ? `<img src="${origImg}" alt="Original outlier shot 1" onerror="this.remove()">` : ''}
+          ${origImg ? `<img src="${origImg}" alt="Original shot" onerror="this.remove()">` : ''}
           <div class="phone-grid"></div>
           <div></div>
-          <div class="phone-osd orig">${esc(refSlug || 'Outlier Ref')}</div>
+          <div class="phone-osd orig">${esc(refSlug || 'Outlier')}</div>
         </div>
         <div class="phone-bar"><i id="sim-bar-orig"></i></div>
       </div>
       <span class="phone-arrow">→</span>
       <div class="phone pakuri">
+        <div class="phone-notch"></div>
         <div class="phone-top"><span>${esc(t('sim_yours'))}</span><span id="sim-clock">Cut @ ${fx(cutS)}s</span></div>
         <div class="phone-screen" style="background:${gradBg}">
           <div class="phone-grid"></div>
           <div class="phone-flash" id="sim-flash">CUT!</div>
-          <div class="phone-subject">${esc(bp?.product_name || 'YOUR PRODUCT')}<br><span style="color:#34d399">${esc(human(bp?.recommended_visual_system?.dominant_shot_scale || 'MCU'))}</span></div>
+          <div class="phone-subject">${esc(bp?.product_name || 'PRODUCT')}<br><span style="color:#34d399">${esc(human(bp?.recommended_visual_system?.dominant_shot_scale || 'MCU'))}</span></div>
           <div class="phone-osd">${esc(h.on_screen_text || h.hook_title)}</div>
         </div>
         <div class="phone-bar"><i id="sim-bar-yours"></i></div>
       </div>
     </div>
     <div class="sim-info">
-      <span class="kicker">${esc(t('sim_title'))} · ${esc(human(h.archetype))}</span>
+      <span class="sim-kicker">${esc(t('sim_title'))} · ${esc(human(h.archetype))}</span>
       <blockquote>“${esc(h.spoken_line)}”</blockquote>
       <p class="dim">${esc(h.visual_direction)}</p>
       <p class="mute mono">${esc(h.person_placement)}</p>
       <div class="sim-controls">
-        <button class="primary" type="button" data-act="play-sim">${esc(t('sim_play'))}</button>
+        <button class="btn-dark" type="button" data-act="play-sim">${esc(t('sim_play'))}</button>
         <span class="mono mute">${dots(pal)}</span>
       </div>
     </div>
@@ -1201,27 +1172,24 @@ function renderBlueprint() {
   let html = '';
   if (bp) {
     const p = bp.recommended_pacing || {}, v = bp.recommended_visual_system || {};
-    const stats = [
+    const chips = [
       has(p.target_cpm) && `${fx(p.target_cpm)} CPM`,
       has(p.first_cut_s) && esc(t('first_cut', fx(p.first_cut_s))),
       has(p.avg_shot_length_s) && esc(t('avg_shot', fx(p.avg_shot_length_s))),
       ...['dominant_shot_scale', 'primary_person_zone', 'lighting_style', 'color_temp'].map(k => v[k] && esc(human(v[k]))),
-      v.caption_safe_zone && esc(t('captions', human(loose(v.caption_safe_zone)))),
-      arr(v.palette).length && dots(v.palette),
     ].filter(Boolean);
-    html += `<div class="ribbon">${stats.map(s => `<span>${s}</span>`).join('')}</div>
-      ${arr(bp.formula_constants).length ? `<details class="fold"><summary>${esc(t('formula_constants'))}</summary>${listHtml(bp.formula_constants)}</details>` : ''}`;
+    html += `<div class="kpi-strip">${chips.map(c => `<span class="kpi-chip">${c}</span>`).join('')}</div>`;
   }
 
   html += renderSimulator();
 
   html += `<div class="sect"><h2>${esc(t('h_hooks'))}</h2><button class="link" data-act="copy-hooks">${esc(t('copy_md'))}</button></div>
     <div class="deck">${S.hooks.map((h, idx) => `<article class="hook ${idx === S.activeHook ? 'selected' : ''}" data-hook-idx="${idx}">
-      <div class="kicker">${esc(human(h.archetype))} · <span class="mono">${esc(h.time_window)}</span></div>
+      <span class="kicker">${esc(human(h.archetype))} · <span class="mono">${esc(h.time_window)}</span></span>
       <h3>${esc(h.hook_title)}</h3>
       <blockquote>“${esc(h.spoken_line)}”</blockquote>
       <span class="osd mono">${esc(h.on_screen_text)}</span>
-      <details class="fold">
+      <details style="margin-top:6px">
         <summary>${esc(t('shooting_details'))}</summary>
         <div class="specs">${HOOK_SPEC_KEYS.filter(([, k]) => has(h[k])).map(([lk, k]) => `<div><small>${esc(t(lk))}</small>${esc(h[k])}</div>`).join('')}</div>
       </details>
@@ -1238,9 +1206,9 @@ function renderBlueprint() {
     html += `<h2>${esc(t('h_storyboard'))}</h2>${barHtml}<div class="board">${beats.map(b => `<div>
       <div><span class="mono">${esc(b.time_range)}</span><p class="dim">${esc(human(b.narrative_role))}</p></div>
       <div>
-        <p>${b.spoken_script ? `“${esc(b.spoken_script)}”` : ''}</p>
+        <p style="font-weight:500">${b.spoken_script ? `“${esc(b.spoken_script)}”` : ''}</p>
         <p class="mono dim">${esc(b.on_screen_text)}</p>
-        <details class="fold">
+        <details style="margin-top:6px">
           <summary>${esc(t('beat_details'))}</summary>
           <p class="dim" style="margin-top:6px">${esc(b.visual_action)}</p>
           <p class="mute">${[b.editing_note, b.audio_and_sfx].filter(Boolean).map(esc).join(' · ')}</p>
@@ -1248,9 +1216,9 @@ function renderBlueprint() {
       </div>
       <div class="dim"><p>${esc(human(b.shot_scale))}</p><p class="mute">${esc(human(b.camera_move))}</p><p>${dots(b.color_tokens)}</p></div>
     </div>`).join('')}</div>
-    <details class="fold" style="margin-top:24px">
+    <details style="margin-top:20px">
       <summary>${esc(t('h_platform_notes'))}</summary>
-      <dl style="margin-top:8px">${Object.entries(bp.platform_adaptations || {}).map(([k, v]) => `<dt>${esc(human(k))}</dt><dd>${esc(loose(v))}</dd>`).join('')}</dl>
+      <div class="sub-card" style="margin-top:8px"><dl>${Object.entries(bp.platform_adaptations || {}).map(([k, v]) => `<dt>${esc(human(k))}</dt><dd>${esc(loose(v))}</dd>`).join('')}</dl></div>
     </details>
     <h2>${esc(t('h_markdown'))}</h2>
     <div class="layers">${[['formula', 'formula.md'], ['blueprint', 'promo-blueprint.md']].map(([k, l]) => `<button data-md="${k}" aria-pressed="${S.md === k}">${l}</button>`).join('')}
@@ -1263,10 +1231,8 @@ function renderBlueprint() {
 async function toggleMd(kind) {
   if (S.md === kind) S.md = null;
   else {
-    try {
-      S.mdText = await api(`/api/blueprints/${enc(S.bp.blueprint_id)}/md/${kind}`);
-      S.md = kind;
-    } catch (e) { return say('bp', e.message, true); }
+    try { S.mdText = await api(`/api/blueprints/${enc(S.bp.blueprint_id)}/md/${kind}`); S.md = kind; }
+    catch (e) { return say('bp', e.message, true); }
   }
   const y = scrollY;
   renderBlueprint();
@@ -1284,10 +1250,9 @@ document.addEventListener('mouseover', e => {
     }
     return;
   }
+  if ($('#radar-card') && !$('#radar-card').hidden && !e.target.closest('#radar-box')) $('#radar-card').hidden = true;
   const bar = e.target.closest('.shot-bar');
-  if (bar && $('#rhythm-tip')) {
-    $('#rhythm-tip').textContent = bar.dataset.rtip || '';
-  }
+  if (bar && $('#rhythm-tip')) $('#rhythm-tip').textContent = bar.dataset.rtip || '';
 });
 
 document.addEventListener('click', e => {
@@ -1303,6 +1268,7 @@ document.addEventListener('click', e => {
     }
     return;
   }
+  if ($('#radar-card') && !$('#radar-card').hidden && !e.target.closest('#radar-box')) $('#radar-card').hidden = true;
   const bar = e.target.closest('.shot-bar');
   if (bar) { step(+bar.dataset.shotBar); return; }
 
@@ -1318,22 +1284,22 @@ document.addEventListener('click', e => {
   if (b.id === 'lang-toggle') { setLang(LANG === 'ko' ? 'en' : 'ko'); return; }
   const d = b.dataset;
   if (d.tab) tab(d.tab);
-  else if (d.rmode) setRmode(d.rmode);
+  else if (d.openRun) { loadRun(d.openRun); tab('research'); }
+  else if (d.openDis) { loadDis(d.openDis); tab('dissect'); }
+  else if (d.openBp) { loadBp(d.openBp); tab('blueprint'); }
   else if (d.vmode) {
     S.viewMode = d.vmode;
     $$('[data-vmode]').forEach(x => x.setAttribute('aria-pressed', x === b));
     renderTable();
-  } else if (d.pmode) {
-    S.playerMode = d.pmode;
-    renderDissection();
-  } else if (d.tsrc !== undefined) { S.tsource = d.tsrc; renderTrends(); }
+  } else if (d.pmode) { S.playerMode = d.pmode; renderDissection(); }
+  else if (d.tsrc !== undefined) { S.tsource = d.tsrc; renderTrends(); }
   else if (d.filter) {
     S.filter = d.filter;
     $$('[data-filter]').forEach(x => x.setAttribute('aria-pressed', x === b));
     renderTable();
   } else if (d.dissect) {
     tab('dissect');
-    if ($('#dissect-form button').disabled) toast(t('dis_running'));
+    if ($('#dissect-form button[type="submit"], #dissect-form .btn-dark').disabled) toast(t('dis_running'));
     else dissect(d.dissect);
   } else if (d.copy) copy(d.copy);
   else if (d.shot) step(+d.shot);
@@ -1383,19 +1349,13 @@ const loadBp = id => load('bp', `/api/blueprints/${enc(id)}`, setBlueprint);
 document.addEventListener('change', e => {
   const target = e.target;
   if (target.id === 'platform') { S.platform = target.value; renderTable(); }
-  else if (target.id === 'run-select' && target.value) loadRun(target.value);
   else if (target.id === 'trend-select' && target.value) loadTrend(target.value);
-  else if (target.id === 'dis-select' && target.value) loadDis(target.value);
-  else if (target.id === 'bp-select' && target.value) loadBp(target.value);
 });
 
 $('#research-form').addEventListener('submit', e => {
   e.preventDefault();
   const form = e.target;
-  if (e.submitter?.value === 'auto') {
-    runAutoPakuri(form);
-    return;
-  }
+  if (e.submitter?.value === 'auto') { runAutoPakuri(form); return; }
   busy('research', t('busy_research'), $$('button', form), async () => {
     setRun(await api('/api/research', { json: buildBrief(form) }));
     await refreshWorkspace();
@@ -1407,7 +1367,7 @@ $('#trend-form').addEventListener('submit', e => {
   const f = new FormData(e.target);
   const prod = $('#research-form').elements.product_name.value.trim() || null;
   const summ = $('#research-form').elements.product_summary.value.trim() || null;
-  busy('trend', t('busy_trends'), [$('.primary', e.target)], async () => {
+  busy('trend', t('busy_trends'), [$('.btn-dark', e.target)], async () => {
     setTrend(await api('/api/trends', { json: { region: f.get('region'), niche: f.get('niche').trim(), product_name: prod, product_summary: summ } }));
     await refreshWorkspace();
   });
@@ -1418,7 +1378,7 @@ $('#batch-form').addEventListener('submit', e => {
   const raw = new FormData(e.target).get('sources');
   const urls = raw.split(/[\s,]+/).map(u => u.trim()).filter(u => /^https?:\/\//i.test(u));
   if (!urls.length) return;
-  busy('dissect', t('busy_batch', urls.length), [$('button', e.target), $('#dissect-form button')], async () => {
+  busy('dissect', t('busy_batch', urls.length), [$('button', e.target), $('#dissect-form .btn-dark')], async () => {
     const res = await api('/api/dissect/batch', { json: { sources: urls, skip_vlm: $('#skip-vlm').checked } });
     if (arr(res.succeeded).length) setDissection(res.succeeded[res.succeeded.length - 1]);
     await refreshWorkspace();
@@ -1437,7 +1397,7 @@ $('#upload').addEventListener('change', e => {
   const body = new FormData();
   body.append('file', file);
   body.append('skip_vlm', $('#skip-vlm').checked);
-  busy('dissect', t('busy_upload', file.name), [$('#dissect-form button'), input], async () => {
+  busy('dissect', t('busy_upload', file.name), [$('#dissect-form .btn-dark'), input], async () => {
     setDissection(await api('/api/dissect/upload', { method: 'POST', body }));
     await refreshWorkspace();
   }).finally(() => input.value = '');
@@ -1448,12 +1408,12 @@ $('#bp-form').addEventListener('submit', e => {
   const form = e.target, hooksOnly = e.submitter?.value === 'hooks';
   const f = new FormData(form);
   const runId = f.get('research_run_id') || null;
-  busy('bp', hooksOnly ? t('busy_hooks') : t('busy_bp'), $$('.actions button', form), async () => {
+  busy('bp', hooksOnly ? t('busy_hooks') : t('busy_bp'), $$('button', form), async () => {
     const body = {
       product_name: f.get('product_name').trim(),
       product_summary: f.get('product_summary').trim(),
       research_run_id: runId,
-      dissection_slugs: [...S.picked].filter(s => S.ws.dissections.some(d => idOf(d) === s)),
+      dissection_slugs: [...S.picked].filter(s => S.ws.dissections.some(d => d.slug === s)),
     };
     if (runId) {
       const brief = (S.run?.run_id === runId ? S.run : await api(`/api/research/${enc(runId)}`)).brief || {};
@@ -1465,7 +1425,6 @@ $('#bp-form').addEventListener('submit', e => {
       S.hooks = arr((await api('/api/hooks', { json: { ...body, count: 6 } })).hook_variants);
       S.activeHook = 0;
       S.bp = null;
-      $('#bp-select').value = '';
       renderBlueprint();
     } else {
       setBlueprint(await api('/api/blueprints', { json: body }));
@@ -1478,7 +1437,7 @@ $('#bp-form').addEventListener('submit', e => {
 (async function init() {
   applyStaticI18n();
   const hash = location.hash.slice(1);
-  if (['dissect', 'blueprint'].includes(hash)) tab(hash);
+  if (['trends', 'dissect', 'blueprint'].includes(hash)) tab(hash);
   renderResearch();
   renderTrends();
   renderDissection();
@@ -1487,15 +1446,14 @@ $('#bp-form').addEventListener('submit', e => {
   api('/api/health').then(h => {
     const el = $('#status');
     el.classList.add('ok');
-    $('span', el).textContent = h.llm_configured ? h.llm_model : t('no_llm');
+    const shortModel = (h.llm_model || '').split('/').pop() || t('no_llm');
+    $('span', el).textContent = `${shortModel} · ${h.sandbox_active}`;
     const sp = $('#sandbox-pill');
-    if (sp) sp.textContent = h.sandbox_active === 'docker' ? 'sandbox: docker' : 'sandbox: local';
+    if (sp) sp.textContent = h.sandbox_active === 'docker' ? 'Docker Sandbox Active' : 'Local Mode';
     el.title = [
+      `model: ${h.llm_model}`,
+      `sandbox: ${h.sandbox_active}`,
       ...Object.entries(h.adapters || {}).map(([k, v]) => `${k}: ${v}`),
-      `vlm: ${h.vlm_model}`,
-      `sandbox: ${h.sandbox_active} (docker ${h.sandbox_docker_ready ? 'ready' : 'not built'})`,
-      `rea video: ${h.rea_video_installed ? 'installed' : 'missing'}`,
-      `v${h.version} · ${h.workspace}`,
     ].join('\n');
   }).catch(() => $('#status span').textContent = t('offline'));
 
@@ -1506,6 +1464,7 @@ $('#bp-form').addEventListener('submit', e => {
   const { research, trends, dissections, blueprints } = S.ws;
   if (research[0]) await loadRun(idOf(research[0]));
   if (trends && trends[0]) await loadTrend(idOf(trends[0]));
-  if (dissections[0]) await loadDis(idOf(dissections[0]));
+  const preferredDis = dissections.find(d => d.slug === 'sandbox-e2e-short') || dissections[0];
+  if (preferredDis) await loadDis(preferredDis.slug);
   if (blueprints[0]) await loadBp(idOf(blueprints[0]));
 })();
