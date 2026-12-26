@@ -8,7 +8,9 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, PlainTextResponse
+import json
+from typing import AsyncGenerator
+from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -135,6 +137,103 @@ def get_research(run_id: str) -> dict[str, Any]:
         return store.load_research(run_id).model_dump()
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Research run '{run_id}' not found")
+
+
+
+
+def _sse(event: str, payload: dict[str, Any]) -> str:
+    return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+
+@app.post("/api/pipeline/stream")
+async def stream_full_pipeline(brief: ResearchBrief) -> StreamingResponse:
+    """One-click end-to-end streaming theater: Research -> Pick Top Video Outlier -> Sandbox Dissect -> Pakuri Blueprint."""
+
+    async def gen() -> AsyncGenerator[str, None]:
+        store = WorkspaceStore()
+        try:
+            yield _sse("step", {"stage": "research", "status": "running", "message": f"Hunting outliers across {", ".join(brief.platforms)}..."})
+            engine = DeepResearchEngine(store=store)
+            run = await engine.run(brief)
+            yield _sse(
+                "step",
+                {
+                    "stage": "research",
+                    "status": "done",
+                    "run_id": run.run_id,
+                    "total": len(run.items),
+                    "outliers": len(run.outliers),
+                    "platform_counts": run.platform_counts,
+                    "message": f"Found {len(run.items)} items ({len(run.outliers)} statistical outliers).",
+                },
+            )
+
+            # Pick the best dissectable video outlier (prefer short/under 180s for fast turnaround)
+            candidates = [
+                it for it in (run.outliers + run.top_performers + run.items)
+                if it.has_video and it.url.startswith("http")
+            ]
+            short_cands = [it for it in candidates if (it.duration_s or 999) <= 180]
+            target = (short_cands or candidates)[0] if candidates else None
+
+            dissections = []
+            if target:
+                sb = SandboxRunner()
+                mode = sb.resolve_mode()
+                yield _sse(
+                    "step",
+                    {
+                        "stage": "dissect",
+                        "status": "running",
+                        "url": target.url,
+                        "title": target.title,
+                        "ratio": target.metrics.outlier_ratio,
+                        "sandbox": mode,
+                        "message": f"Dissecting {target.metrics.outlier_ratio:.1f}x outlier in {mode} sandbox: {target.title[:60]}",
+                    },
+                )
+                dissector = VideoDissector(store=store)
+                dis = await dissector.dissect(source=target.url, title_override=target.title[:50])
+                dissections.append(dis)
+                yield _sse(
+                    "step",
+                    {
+                        "stage": "dissect",
+                        "status": "done",
+                        "slug": dis.slug,
+                        "shots": dis.shot_count,
+                        "cpm": dis.cuts_per_minute,
+                        "sandbox": dis.sandbox_used,
+                        "message": f"Dissected {dis.shot_count} shots ({dis.cuts_per_minute} CPM, VIDEO.md valid={dis.videomd_valid}).",
+                    },
+                )
+            else:
+                yield _sse("step", {"stage": "dissect", "status": "skipped", "message": "No downloadable video URL found; synthesizing from text/thread signals."})
+
+            yield _sse("step", {"stage": "blueprint", "status": "running", "message": "Synthesizing 0–3s Hook Lab & Promo Blueprint with Neon..."})
+            synth = PakuriSynthesizer(store=store)
+            bp = await synth.synthesize_blueprint(
+                product_name=brief.product_name,
+                product_summary=brief.product_summary,
+                target_audience=brief.target_audience,
+                promo_goal=brief.promo_goal,
+                tone=brief.tone_and_aesthetic,
+                research_run=run,
+                dissections=dissections,
+            )
+            yield _sse(
+                "done",
+                {
+                    "run_id": run.run_id,
+                    "dissection_slug": dissections[0].slug if dissections else None,
+                    "blueprint_id": bp.blueprint_id,
+                    "message": "Full Pakuri pipeline complete.",
+                },
+            )
+        except Exception as exc:
+            yield _sse("error", {"message": str(exc)})
+
+    return StreamingResponse(gen(), media_type="text/event-stream")
 
 
 # --- Live Trend Radar ---

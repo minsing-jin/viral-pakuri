@@ -21,3 +21,5 @@ web/dist/
 *.mov
 *.wav
 *.mp3
+
+!demo/viral-pakuri-launch-40s.mp4
