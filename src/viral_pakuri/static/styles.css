@@ -525,3 +525,27 @@ pre { background: #101218; color: #e2e8f0; border-radius: 10px; padding: 16px; m
   .span2 { grid-column: auto; }
   .radar-card { position: static; width: 100%; margin-top: 10px; }
 }
+
+.sb-project { display: grid; gap: 6px; padding: 0 2px; }
+.sb-proj-row { display: flex; gap: 5px; align-items: center; }
+.sb-proj-select {
+  flex: 1; min-width: 0; height: 32px; padding: 0 8px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  font-size: 12.5px; font-weight: 600; color: var(--ink); box-shadow: var(--shadow-sm);
+}
+.sb-proj-add {
+  width: 32px; height: 32px; border-radius: 8px; background: var(--surface);
+  border: 1px solid var(--line-strong); font-size: 17px; line-height: 1; color: var(--ink2);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.sb-proj-add:hover { border-color: var(--obsidian); color: var(--obsidian); }
+.sb-proj-form {
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px;
+  padding: 9px; display: grid; gap: 6px; box-shadow: var(--shadow-md);
+}
+.sb-proj-form input {
+  height: 30px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line-strong);
+  background: var(--bg); font-size: 12px;
+}
+.sb-proj-actions { display: flex; gap: 10px; align-items: center; margin-top: 2px; }
+.btn-xs { height: 26px !important; padding: 0 11px !important; font-size: 11.5px !important; border-radius: 6px !important; }

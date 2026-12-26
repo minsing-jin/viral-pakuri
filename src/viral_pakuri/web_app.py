@@ -1,15 +1,14 @@
-"""FastAPI backend for the Viral Pakuri Web Dissection Studio, Trend Radar & Hook Builder."""
+"""FastAPI backend for the Viral Pakuri Project-Scoped Web Studio, Trend Radar & Hook Builder."""
 
 from __future__ import annotations
 
+import json
 import shutil
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, AsyncGenerator, Literal
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-import json
-from typing import AsyncGenerator
 from fastapi.responses import FileResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -20,7 +19,7 @@ from viral_pakuri.dissector import VideoDissector
 from viral_pakuri.models import ResearchBrief
 from viral_pakuri.research import DeepResearchEngine
 from viral_pakuri.sandbox import SandboxRunner
-from viral_pakuri.storage import WorkspaceStore, slugify
+from viral_pakuri.storage import DEFAULT_PROJECT_ID, WorkspaceStore, slugify
 from viral_pakuri.synthesizer import PakuriSynthesizer
 from viral_pakuri.trends import TrendRadarEngine
 
@@ -29,7 +28,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 app = FastAPI(
     title="viral-pakuri Web Studio",
     version=__version__,
-    description="Deep viral research, live Trend Radar, outlier detection, sandboxed video dissection, and Hook/Pakuri Blueprint builder.",
+    description="Project-scoped deep viral research, live Trend Radar, outlier detection, sandboxed video dissection, and Hook/Pakuri Blueprint studio.",
 )
 
 app.add_middleware(
@@ -38,6 +37,24 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+class ProjectCreateRequest(BaseModel):
+    name: str
+    product_name: str = ""
+    product_summary: str = ""
+    target_audience: str = "tech builders, creators, and indie founders"
+    promo_goal: str = "viral awareness and product signups"
+    tone_and_aesthetic: str = "sharp, authentic, high-retention visual storytelling"
+
+
+class ProjectUpdateRequest(BaseModel):
+    name: str | None = None
+    product_name: str | None = None
+    product_summary: str | None = None
+    target_audience: str | None = None
+    promo_goal: str | None = None
+    tone_and_aesthetic: str | None = None
 
 
 class DissectUrlRequest(BaseModel):
@@ -81,6 +98,10 @@ class BlueprintRequest(BaseModel):
     dissection_slugs: list[str] = Field(default_factory=list)
 
 
+def _store(project_id: str | None = None) -> WorkspaceStore:
+    return WorkspaceStore(project_id=project_id or DEFAULT_PROJECT_ID)
+
+
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     s = get_settings()
@@ -90,7 +111,8 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "version": __version__,
-        "workspace": str(store.root),
+        "workspace": str(store.base_root),
+        "project_count": len(store.list_projects()),
         "llm_configured": s.has_llm(),
         "llm_model": s.llm_model,
         "vlm_model": s.vlm_model,
@@ -111,10 +133,55 @@ def health() -> dict[str, Any]:
     }
 
 
+# --- Projects ---
+@app.get("/api/projects")
+def list_projects() -> dict[str, Any]:
+    store = _store()
+    return {"projects": store.list_projects()}
+
+
+@app.post("/api/projects")
+def create_project(req: ProjectCreateRequest) -> dict[str, Any]:
+    store = _store()
+    proj = store.create_project(
+        name=req.name,
+        product_name=req.product_name,
+        product_summary=req.product_summary,
+        target_audience=req.target_audience,
+        promo_goal=req.promo_goal,
+        tone_and_aesthetic=req.tone_and_aesthetic,
+    )
+    return proj.model_dump()
+
+
+@app.patch("/api/projects/{project_id}")
+def update_project(project_id: str, req: ProjectUpdateRequest) -> dict[str, Any]:
+    store = _store()
+    try:
+        proj = store.update_project(project_id, **req.model_dump())
+        return proj.model_dump()
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
+
+
+@app.delete("/api/projects/{project_id}")
+def delete_project(project_id: str) -> dict[str, Any]:
+    store = _store()
+    try:
+        store.delete_project(project_id)
+        return {"deleted": project_id}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Project '{project_id}' not found")
+
+
 @app.get("/api/workspace")
-def list_workspace() -> dict[str, Any]:
-    store = WorkspaceStore()
+def list_workspace(project_id: str = Query(default=DEFAULT_PROJECT_ID)) -> dict[str, Any]:
+    store = _store(project_id)
     return {
+        "project": store.get_project().model_dump(),
+        "projects": store.list_projects(),
         "research": store.list_research(),
         "trends": store.list_trends(),
         "dissections": store.list_dissections(),
@@ -124,21 +191,38 @@ def list_workspace() -> dict[str, Any]:
 
 # --- Deep Research ---
 @app.post("/api/research")
-async def run_research(brief: ResearchBrief) -> dict[str, Any]:
-    engine = DeepResearchEngine()
+async def run_research(
+    brief: ResearchBrief,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
+    # Keep project metadata synced with the latest product brief
+    try:
+        store.update_project(
+            store.project_id,
+            product_name=brief.product_name,
+            product_summary=brief.product_summary,
+            target_audience=brief.target_audience,
+            promo_goal=brief.promo_goal,
+            tone_and_aesthetic=brief.tone_and_aesthetic,
+        )
+    except Exception:
+        pass
+    engine = DeepResearchEngine(store=store)
     run = await engine.run(brief)
     return run.model_dump()
 
 
 @app.get("/api/research/{run_id}")
-def get_research(run_id: str) -> dict[str, Any]:
-    store = WorkspaceStore()
+def get_research(
+    run_id: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
     try:
         return store.load_research(run_id).model_dump()
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"Research run '{run_id}' not found")
-
-
 
 
 def _sse(event: str, payload: dict[str, Any]) -> str:
@@ -146,13 +230,31 @@ def _sse(event: str, payload: dict[str, Any]) -> str:
 
 
 @app.post("/api/pipeline/stream")
-async def stream_full_pipeline(brief: ResearchBrief) -> StreamingResponse:
-    """One-click end-to-end streaming theater: Research -> Pick Top Video Outlier -> Sandbox Dissect -> Pakuri Blueprint."""
+async def stream_full_pipeline(
+    brief: ResearchBrief,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> StreamingResponse:
+    """One-click end-to-end streaming theater scoped to the active project."""
 
     async def gen() -> AsyncGenerator[str, None]:
-        store = WorkspaceStore()
+        store = _store(project_id)
         try:
-            yield _sse("step", {"stage": "research", "status": "running", "message": f"Hunting outliers across {", ".join(brief.platforms)}..."})
+            store.update_project(
+                store.project_id,
+                product_name=brief.product_name,
+                product_summary=brief.product_summary,
+                target_audience=brief.target_audience,
+                promo_goal=brief.promo_goal,
+                tone_and_aesthetic=brief.tone_and_aesthetic,
+            )
+            yield _sse(
+                "step",
+                {
+                    "stage": "research",
+                    "status": "running",
+                    "message": f"Hunting outliers across {', '.join(brief.platforms)}...",
+                },
+            )
             engine = DeepResearchEngine(store=store)
             run = await engine.run(brief)
             yield _sse(
@@ -168,9 +270,9 @@ async def stream_full_pipeline(brief: ResearchBrief) -> StreamingResponse:
                 },
             )
 
-            # Pick the best dissectable video outlier (prefer short/under 180s for fast turnaround)
             candidates = [
-                it for it in (run.outliers + run.top_performers + run.items)
+                it
+                for it in (run.outliers + run.top_performers + run.items)
                 if it.has_video and it.url.startswith("http")
             ]
             short_cands = [it for it in candidates if (it.duration_s or 999) <= 180]
@@ -208,9 +310,23 @@ async def stream_full_pipeline(brief: ResearchBrief) -> StreamingResponse:
                     },
                 )
             else:
-                yield _sse("step", {"stage": "dissect", "status": "skipped", "message": "No downloadable video URL found; synthesizing from text/thread signals."})
+                yield _sse(
+                    "step",
+                    {
+                        "stage": "dissect",
+                        "status": "skipped",
+                        "message": "No downloadable video URL found; synthesizing from text/thread signals.",
+                    },
+                )
 
-            yield _sse("step", {"stage": "blueprint", "status": "running", "message": "Synthesizing 0–3s Hook Lab & Promo Blueprint with Neon..."})
+            yield _sse(
+                "step",
+                {
+                    "stage": "blueprint",
+                    "status": "running",
+                    "message": "Synthesizing 0–3s Hook Lab & Promo Blueprint with Neon...",
+                },
+            )
             synth = PakuriSynthesizer(store=store)
             bp = await synth.synthesize_blueprint(
                 product_name=brief.product_name,
@@ -224,6 +340,7 @@ async def stream_full_pipeline(brief: ResearchBrief) -> StreamingResponse:
             yield _sse(
                 "done",
                 {
+                    "project_id": store.project_id,
                     "run_id": run.run_id,
                     "dissection_slug": dissections[0].slug if dissections else None,
                     "blueprint_id": bp.blueprint_id,
@@ -238,8 +355,11 @@ async def stream_full_pipeline(brief: ResearchBrief) -> StreamingResponse:
 
 # --- Live Trend Radar ---
 @app.post("/api/trends")
-async def run_trends(req: TrendRadarRequest) -> dict[str, Any]:
-    engine = TrendRadarEngine()
+async def run_trends(
+    req: TrendRadarRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    engine = TrendRadarEngine(store=_store(project_id))
     res = await engine.run(
         region=req.region,
         niche=req.niche,
@@ -250,8 +370,11 @@ async def run_trends(req: TrendRadarRequest) -> dict[str, Any]:
 
 
 @app.get("/api/trends/{radar_id}")
-def get_trends(radar_id: str) -> dict[str, Any]:
-    store = WorkspaceStore()
+def get_trends(
+    radar_id: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
     try:
         return store.load_trend_radar(radar_id).model_dump()
     except FileNotFoundError:
@@ -260,8 +383,11 @@ def get_trends(radar_id: str) -> dict[str, Any]:
 
 # --- Video Dissection (Single + Batch + Upload) ---
 @app.post("/api/dissect")
-async def dissect_url(req: DissectUrlRequest) -> dict[str, Any]:
-    dissector = VideoDissector()
+async def dissect_url(
+    req: DissectUrlRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    dissector = VideoDissector(store=_store(project_id))
     try:
         res = await dissector.dissect(
             source=req.source,
@@ -275,8 +401,11 @@ async def dissect_url(req: DissectUrlRequest) -> dict[str, Any]:
 
 
 @app.post("/api/dissect/batch")
-async def dissect_batch(req: BatchDissectRequest) -> dict[str, Any]:
-    dissector = VideoDissector()
+async def dissect_batch(
+    req: BatchDissectRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    dissector = VideoDissector(store=_store(project_id))
     succeeded: list[dict[str, Any]] = []
     failed: list[dict[str, str]] = []
     for raw in req.sources[:10]:
@@ -301,8 +430,9 @@ async def dissect_upload(
     title: str | None = Form(default=None),
     skip_vlm: bool = Form(default=False),
     sandbox_mode: str | None = Form(default=None),
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
 ) -> dict[str, Any]:
-    store = WorkspaceStore()
+    store = _store(project_id)
     filename = file.filename or "upload.mp4"
     slug = slugify(title or Path(filename).stem, max_len=40)
     pkg_dir = store.dissection_dir(slug)
@@ -325,8 +455,11 @@ async def dissect_upload(
 
 
 @app.get("/api/dissections/{slug}")
-def get_dissection(slug: str) -> dict[str, Any]:
-    store = WorkspaceStore()
+def get_dissection(
+    slug: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
     try:
         return store.load_dissection(slug).model_dump()
     except FileNotFoundError:
@@ -337,8 +470,9 @@ def get_dissection(slug: str) -> dict[str, Any]:
 def get_videomd_layer(
     slug: str,
     layer: Literal["VIDEO.md", "timeline", "content", "look", "sound", "pakuri"],
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
 ) -> PlainTextResponse:
-    store = WorkspaceStore()
+    store = _store(project_id)
     pkg = store.dissections_dir / slug
     mapping = {
         "VIDEO.md": pkg / "VIDEO.md",
@@ -355,8 +489,12 @@ def get_videomd_layer(
 
 
 @app.get("/api/dissections/{slug}/artifact/{rel_path:path}")
-def get_dissection_artifact(slug: str, rel_path: str) -> FileResponse:
-    store = WorkspaceStore()
+def get_dissection_artifact(
+    slug: str,
+    rel_path: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> FileResponse:
+    store = _store(project_id)
     pkg = (store.dissections_dir / slug).resolve()
     target = (pkg / rel_path).resolve()
     if not str(target).startswith(str(pkg)) or not target.exists() or not target.is_file():
@@ -366,8 +504,11 @@ def get_dissection_artifact(slug: str, rel_path: str) -> FileResponse:
 
 # --- Hook Lab & Pakuri Blueprint ---
 @app.post("/api/hooks")
-async def create_hooks(req: HookLabRequest) -> dict[str, Any]:
-    store = WorkspaceStore()
+async def create_hooks(
+    req: HookLabRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
     run = store.load_research(req.research_run_id) if req.research_run_id else None
     dis_objs = []
     for s in req.dissection_slugs:
@@ -390,8 +531,11 @@ async def create_hooks(req: HookLabRequest) -> dict[str, Any]:
 
 
 @app.post("/api/blueprints")
-async def create_blueprint(req: BlueprintRequest) -> dict[str, Any]:
-    store = WorkspaceStore()
+async def create_blueprint(
+    req: BlueprintRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
     run = store.load_research(req.research_run_id) if req.research_run_id else None
     dis_objs = []
     for s in req.dissection_slugs:
@@ -413,8 +557,11 @@ async def create_blueprint(req: BlueprintRequest) -> dict[str, Any]:
 
 
 @app.get("/api/blueprints/{blueprint_id}")
-def get_blueprint(blueprint_id: str) -> dict[str, Any]:
-    store = WorkspaceStore()
+def get_blueprint(
+    blueprint_id: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
     try:
         return store.load_blueprint(blueprint_id).model_dump()
     except FileNotFoundError:
@@ -422,8 +569,12 @@ def get_blueprint(blueprint_id: str) -> dict[str, Any]:
 
 
 @app.get("/api/blueprints/{blueprint_id}/md/{kind}")
-def get_blueprint_md(blueprint_id: str, kind: Literal["formula", "blueprint"]) -> PlainTextResponse:
-    store = WorkspaceStore()
+def get_blueprint_md(
+    blueprint_id: str,
+    kind: Literal["formula", "blueprint"],
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> PlainTextResponse:
+    store = _store(project_id)
     fname = "formula.md" if kind == "formula" else "promo-blueprint.md"
     target = store.blueprints_dir / blueprint_id / fname
     if not target.exists():

@@ -11,6 +11,20 @@ ContentFormat = Literal["shorts", "longform", "video", "post", "thread", "all"]
 Bucket = Literal["outlier", "top_performer", "both", "baseline"]
 
 
+
+class Project(BaseModel):
+    """Isolated campaign/product workspace holding research runs, trends, dissections, and blueprints."""
+
+    project_id: str
+    name: str
+    product_name: str = ""
+    product_summary: str = ""
+    target_audience: str = "tech builders, creators, and indie founders"
+    promo_goal: str = "viral awareness and product signups"
+    tone_and_aesthetic: str = "sharp, authentic, high-retention visual storytelling"
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
 class ResearchBrief(BaseModel):
     """User's promotional intent and target constraints driving deep research."""
 

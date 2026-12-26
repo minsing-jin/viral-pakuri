@@ -18,6 +18,21 @@
       <span class="sb-name">viral-pakuri</span>
     </div>
 
+    <div class="sb-project">
+      <div class="sb-proj-row">
+        <select id="project-select" class="sb-proj-select" aria-label="Active project"></select>
+        <button id="btn-new-proj" class="sb-proj-add" type="button" title="New project">+</button>
+      </div>
+      <form id="new-proj-form" class="sb-proj-form" hidden>
+        <input name="name" required autocomplete="off" data-i18n-ph="ph_proj_name" placeholder="Project / campaign name…">
+        <input name="product_summary" autocomplete="off" data-i18n-ph="ph_proj_sum" placeholder="One-line summary (optional)">
+        <div class="sb-proj-actions">
+          <button type="submit" class="btn-dark btn-xs" data-i18n="btn_create_proj">Create</button>
+          <button type="button" id="btn-cancel-proj" class="link" data-i18n="btn_cancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+
     <nav class="sb-nav" aria-label="Workspace">
       <button data-tab="research" aria-current="page">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>

@@ -136,3 +136,19 @@ async def test_local_video_dissection_produces_valid_videomd_and_blueprint(tmp_p
     assert len(bp.storyboard) >= 5
     assert bp.formula_md_path and Path(bp.formula_md_path).exists()
     assert bp.blueprint_md_path and Path(bp.blueprint_md_path).exists()
+
+
+def test_project_isolation(tmp_path: Path) -> None:
+    root = tmp_path / "ws"
+    s_default = WorkspaceStore(root)
+    p2 = s_default.create_project(name="App B", product_name="App B", product_summary="Second campaign")
+    assert p2.project_id == "app-b"
+    assert len(s_default.list_projects()) == 2
+
+    s_b = WorkspaceStore(root, project_id=p2.project_id)
+    assert s_b.root != s_default.root
+    assert s_b.list_research() == []
+    assert s_b.list_dissections() == []
+
+    s_default.delete_project(p2.project_id)
+    assert len(s_default.list_projects()) == 1

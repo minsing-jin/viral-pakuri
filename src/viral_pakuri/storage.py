@@ -1,15 +1,24 @@
-"""Workspace storage manager for research runs, video dissections, and pakuri blueprints."""
+"""Project-scoped workspace storage manager for research runs, trends, video dissections, and pakuri blueprints."""
 
 from __future__ import annotations
 
 import json
 import re
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from viral_pakuri.config import get_settings
-from viral_pakuri.models import PakuriBlueprint, ResearchRun, TrendRadarRun, VideoDissection
+from viral_pakuri.models import (
+    PakuriBlueprint,
+    Project,
+    ResearchRun,
+    TrendRadarRun,
+    VideoDissection,
+)
+
+DEFAULT_PROJECT_ID = "default"
 
 
 def slugify(value: str, max_len: int = 48) -> str:
@@ -27,14 +36,173 @@ def make_id(prefix: str, label: str = "") -> str:
 
 
 class WorkspaceStore:
-    def __init__(self, root: Path | None = None) -> None:
-        self.root = (root or get_settings().resolve_workspace()).resolve()
+    """Manages multiple isolated projects under `<workspace>/projects/<project_id>/`.
+
+    Automatically migrates any legacy flat `<workspace>/{research,dissections,blueprints,trends}`
+    directories into `projects/default/` on first access so no existing data is lost.
+    """
+
+    def __init__(
+        self,
+        root: Path | None = None,
+        project_id: str | None = None,
+    ) -> None:
+        self.base_root = (root or get_settings().resolve_workspace()).resolve()
+        self.base_root.mkdir(parents=True, exist_ok=True)
+        self.projects_root = self.base_root / "projects"
+        self.projects_root.mkdir(parents=True, exist_ok=True)
+
+        self._migrate_legacy_flat_workspace()
+        self.project_id = slugify(project_id or DEFAULT_PROJECT_ID, max_len=40)
+        self.root = self.projects_root / self.project_id
         self.research_dir = self.root / "research"
         self.dissections_dir = self.root / "dissections"
         self.blueprints_dir = self.root / "blueprints"
         self.trends_dir = self.root / "trends"
-        for d in (self.research_dir, self.dissections_dir, self.blueprints_dir, self.trends_dir):
-            d.mkdir(parents=True, exist_ok=True)
+        self._ensure_project_exists(self.project_id)
+
+    def _migrate_legacy_flat_workspace(self) -> None:
+        legacy_dirs = ("research", "dissections", "blueprints", "trends")
+        default_dir = self.projects_root / DEFAULT_PROJECT_ID
+        has_legacy = any(
+            (self.base_root / name).exists() and any((self.base_root / name).iterdir())
+            for name in legacy_dirs
+        )
+        if not has_legacy or (default_dir / "project.json").exists():
+            return
+        default_dir.mkdir(parents=True, exist_ok=True)
+        inferred_name = "Default Project"
+        inferred_prod = ""
+        inferred_summary = ""
+        for name in legacy_dirs:
+            src = self.base_root / name
+            dst = default_dir / name
+            if src.exists() and any(src.iterdir()):
+                if dst.exists():
+                    for child in src.iterdir():
+                        target = dst / child.name
+                        if not target.exists():
+                            shutil.move(str(child), str(target))
+                    shutil.rmtree(src, ignore_errors=True)
+                else:
+                    shutil.move(str(src), str(dst))
+        # Infer default project metadata from most recent migrated research run if present
+        for rj in sorted((default_dir / "research").glob("*/research.json"), reverse=True):
+            try:
+                data = json.loads(rj.read_text(encoding="utf-8"))
+                b = data.get("brief") or {}
+                if b.get("product_name"):
+                    inferred_name = b["product_name"]
+                    inferred_prod = b["product_name"]
+                    inferred_summary = b.get("product_summary", "")
+                    break
+            except Exception:
+                continue
+
+        proj = Project(
+            project_id=DEFAULT_PROJECT_ID,
+            name=inferred_name,
+            product_name=inferred_prod,
+            product_summary=inferred_summary,
+        )
+        (default_dir / "project.json").write_text(proj.model_dump_json(indent=2), encoding="utf-8")
+
+    def _ensure_project_exists(self, pid: str) -> Project:
+        pdir = self.projects_root / pid
+        for sub in ("research", "dissections", "blueprints", "trends"):
+            (pdir / sub).mkdir(parents=True, exist_ok=True)
+        meta_path = pdir / "project.json"
+        if not meta_path.exists():
+            proj = Project(
+                project_id=pid,
+                name="Default Project" if pid == DEFAULT_PROJECT_ID else pid,
+            )
+            meta_path.write_text(proj.model_dump_json(indent=2), encoding="utf-8")
+            return proj
+        return Project.model_validate_json(meta_path.read_text(encoding="utf-8"))
+
+    # --- Project Management ---
+    def list_projects(self) -> list[dict[str, Any]]:
+        self._ensure_project_exists(DEFAULT_PROJECT_ID)
+        out: list[dict[str, Any]] = []
+        for pjson in sorted(self.projects_root.glob("*/project.json")):
+            try:
+                proj = Project.model_validate_json(pjson.read_text(encoding="utf-8"))
+                pdir = pjson.parent
+                out.append(
+                    {
+                        **proj.model_dump(),
+                        "counts": {
+                            "research": len(list((pdir / "research").glob("*/research.json"))),
+                            "dissections": len(list((pdir / "dissections").glob("*/dissection.json"))),
+                            "blueprints": len(list((pdir / "blueprints").glob("*/blueprint.json"))),
+                            "trends": len(list((pdir / "trends").glob("*/trends.json"))),
+                        },
+                    }
+                )
+            except Exception:
+                continue
+        out.sort(key=lambda x: (0 if x["project_id"] == DEFAULT_PROJECT_ID else 1, x.get("created_at", "")))
+        return out
+
+    def get_project(self, project_id: str | None = None) -> Project:
+        pid = slugify(project_id or self.project_id, max_len=40)
+        pjson = self.projects_root / pid / "project.json"
+        if not pjson.exists():
+            raise FileNotFoundError(f"Project '{pid}' not found")
+        return Project.model_validate_json(pjson.read_text(encoding="utf-8"))
+
+    def create_project(
+        self,
+        name: str,
+        product_name: str = "",
+        product_summary: str = "",
+        target_audience: str = "tech builders, creators, and indie founders",
+        promo_goal: str = "viral awareness and product signups",
+        tone_and_aesthetic: str = "sharp, authentic, high-retention visual storytelling",
+        project_id: str | None = None,
+    ) -> Project:
+        base_slug = slugify(project_id or name, max_len=36)
+        pid = base_slug
+        suffix = 2
+        while (self.projects_root / pid / "project.json").exists():
+            pid = f"{base_slug}-{suffix}"
+            suffix += 1
+        pdir = self.projects_root / pid
+        for sub in ("research", "dissections", "blueprints", "trends"):
+            (pdir / sub).mkdir(parents=True, exist_ok=True)
+        proj = Project(
+            project_id=pid,
+            name=name.strip() or pid,
+            product_name=product_name.strip() or name.strip(),
+            product_summary=product_summary.strip(),
+            target_audience=target_audience.strip() or "tech builders, creators, and indie founders",
+            promo_goal=promo_goal.strip() or "viral awareness and product signups",
+            tone_and_aesthetic=tone_and_aesthetic.strip() or "sharp, authentic, high-retention visual storytelling",
+        )
+        (pdir / "project.json").write_text(proj.model_dump_json(indent=2), encoding="utf-8")
+        return proj
+
+    def update_project(self, project_id: str, **updates: Any) -> Project:
+        proj = self.get_project(project_id)
+        data = proj.model_dump()
+        for k, v in updates.items():
+            if k in data and k not in ("project_id", "created_at") and v is not None:
+                data[k] = v
+        updated = Project.model_validate(data)
+        (self.projects_root / proj.project_id / "project.json").write_text(
+            updated.model_dump_json(indent=2), encoding="utf-8"
+        )
+        return updated
+
+    def delete_project(self, project_id: str) -> None:
+        pid = slugify(project_id, max_len=40)
+        if pid == DEFAULT_PROJECT_ID:
+            raise ValueError("Cannot delete the default project.")
+        pdir = self.projects_root / pid
+        if not pdir.exists():
+            raise FileNotFoundError(f"Project '{pid}' not found")
+        shutil.rmtree(pdir)
 
     # --- Research ---
     def save_research(self, run: ResearchRun) -> Path:
@@ -42,7 +210,6 @@ class WorkspaceStore:
         run_dir.mkdir(parents=True, exist_ok=True)
         path = run_dir / "research.json"
         path.write_text(run.model_dump_json(indent=2), encoding="utf-8")
-        # Also write human/agent readable summary markdown
         md_path = run_dir / "RESEARCH.md"
         md_path.write_text(self._render_research_md(run), encoding="utf-8")
         return path
@@ -152,7 +319,6 @@ class WorkspaceStore:
                 continue
         return out
 
-
     # --- Trends ---
     def save_trend_radar(self, run: TrendRadarRun) -> Path:
         d = self.trends_dir / run.radar_id
@@ -188,6 +354,7 @@ class WorkspaceStore:
         lines = [
             f"# Deep Research Report: {run.brief.product_name}",
             "",
+            f"- **Project**: `{self.project_id}`",
             f"- **Run ID**: `{run.run_id}`",
             f"- **Product**: {run.brief.product_summary}",
             f"- **Audience**: {run.brief.target_audience}",

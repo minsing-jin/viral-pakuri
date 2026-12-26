@@ -1,6 +1,4 @@
-"""MCP server exposing viral-pakuri's deep research, live Trend Radar, outlier detection,
-isolated sandbox video dissection, VIDEO.md layered reading, and Hook/Pakuri Blueprint tools.
-"""
+"""MCP server exposing project-scoped viral-pakuri tools to any MCP-compatible agent."""
 
 from __future__ import annotations
 
@@ -14,24 +12,61 @@ except ImportError:
 from viral_pakuri.dissector import VideoDissector
 from viral_pakuri.models import ResearchBrief
 from viral_pakuri.research import DeepResearchEngine
-from viral_pakuri.storage import WorkspaceStore
+from viral_pakuri.storage import DEFAULT_PROJECT_ID, WorkspaceStore
 from viral_pakuri.synthesizer import PakuriSynthesizer
 from viral_pakuri.trends import TrendRadarEngine
 
 mcp = _MCPServer(
     "viral-pakuri",
     instructions=(
-        "Deep viral content research (YouTube, Reddit, X, TikTok), live Trend Radar, statistical outlier detection, "
-        "sandboxed shot-by-shot visual/framing/color video dissection (official VIDEO.md + editast + timeline.json), "
-        "and promotional Hook/Pakuri blueprint synthesis."
+        "Project-scoped viral content deep research (YouTube, Reddit, X, TikTok), live Trend Radar, "
+        "statistical outlier detection, Docker-sandboxed shot-by-shot visual/framing/color video dissection "
+        "(official VIDEO.md + editast + timeline.json), and promotional Hook/Pakuri blueprint synthesis."
     ),
 )
+
+
+@mcp.tool()
+def manage_projects(
+    action: Literal["list", "create", "get", "delete"] = "list",
+    project_id: str | None = None,
+    name: str | None = None,
+    product_name: str = "",
+    product_summary: str = "",
+    target_audience: str = "tech builders, creators, and indie founders",
+    promo_goal: str = "viral awareness and product signups",
+) -> dict[str, Any]:
+    """Create, list, inspect, or delete isolated campaign/product projects."""
+    store = WorkspaceStore()
+    if action == "list":
+        return {"projects": store.list_projects()}
+    if action == "create":
+        if not name:
+            return {"error": "Provide `name` when creating a project."}
+        proj = store.create_project(
+            name=name,
+            product_name=product_name or name,
+            product_summary=product_summary,
+            target_audience=target_audience,
+            promo_goal=promo_goal,
+            project_id=project_id,
+        )
+        return {"created": proj.model_dump()}
+    if action == "get":
+        return {"project": store.get_project(project_id or DEFAULT_PROJECT_ID).model_dump()}
+    if action == "delete":
+        if not project_id:
+            return {"error": "Provide `project_id` to delete."}
+        store.delete_project(project_id)
+        return {"deleted": project_id}
+    return {"error": f"Unknown action: {action}"}
 
 
 @mcp.tool()
 async def deep_research(
     product_name: str,
     product_summary: str,
+    project_id: str = DEFAULT_PROJECT_ID,
     target_audience: str = "tech builders, creators, and indie founders",
     promo_goal: str = "viral awareness and product signups",
     tone_and_aesthetic: str = "sharp, authentic, high-retention visual storytelling",
@@ -43,8 +78,8 @@ async def deep_research(
     deep_rounds: int = 2,
     max_results_per_platform: int = 20,
 ) -> dict[str, Any]:
-    """Run a user-tailored multi-round deep research sweep across YouTube, Reddit, X, and TikTok,
-    returning BOTH statistical low-follower outliers and proven top performers."""
+    """Run a user-tailored multi-round deep research sweep inside a project across YouTube, Reddit, X, and TikTok."""
+    store = WorkspaceStore(project_id=project_id)
     brief = ResearchBrief(
         product_name=product_name,
         product_summary=product_summary,
@@ -59,9 +94,10 @@ async def deep_research(
         deep_rounds=max(1, min(3, deep_rounds)),
         max_results_per_platform=max(5, min(60, max_results_per_platform)),
     )
-    engine = DeepResearchEngine()
+    engine = DeepResearchEngine(store=store)
     run = await engine.run(brief)
     return {
+        "project_id": store.project_id,
         "run_id": run.run_id,
         "intent_thesis": run.plan.intent_thesis,
         "audience_pains": run.plan.audience_pains,
@@ -109,33 +145,32 @@ async def deep_research(
 async def trend_radar(
     region: str = "US",
     niche: str = "",
+    project_id: str = DEFAULT_PROJECT_ID,
     product_name: str | None = None,
     product_summary: str | None = None,
 ) -> dict[str, Any]:
-    """Scan live viral trends right now across YouTube Shorts (7d), TikTok Trending, Google Trends RSS,
-    and Hacker News — optionally mapping each live trend to a promotional angle for your product."""
-    engine = TrendRadarEngine()
+    """Scan live viral trends across YouTube Shorts (7d), TikTok Trending, Google Trends RSS, and Hacker News."""
+    engine = TrendRadarEngine(store=WorkspaceStore(project_id=project_id))
     res = await engine.run(
         region=region,
         niche=niche,
         product_name=product_name,
         product_summary=product_summary,
     )
-    return res.model_dump()
+    return {"project_id": project_id, **res.model_dump()}
 
 
 @mcp.tool()
 async def dissect_video(
     source: str,
+    project_id: str = DEFAULT_PROJECT_ID,
     title: str | None = None,
     skip_vlm: bool = False,
     sandbox_mode: Literal["auto", "docker", "local"] = "auto",
 ) -> dict[str, Any]:
-    """Dissect any video URL (YouTube, Shorts, TikTok, Reels, X, Reddit) or local video file into
-    shot-by-shot framing/person-placement, camera motion, color palette, pacing, hook 0-3s breakdown,
-    editast AST, and an officially validated `VIDEO.md` (`videomd: 1`) package. Uses an isolated Docker
-    sandbox automatically when available."""
-    dissector = VideoDissector()
+    """Dissect any video URL or local video file inside a project into VIDEO.md + editast + timeline.json."""
+    store = WorkspaceStore(project_id=project_id)
+    dissector = VideoDissector(store=store)
     res = await dissector.dissect(
         source=source,
         title_override=title,
@@ -143,6 +178,7 @@ async def dissect_video(
         sandbox_mode=sandbox_mode,
     )
     return {
+        "project_id": store.project_id,
         "slug": res.slug,
         "title": res.title,
         "platform": res.platform,
@@ -171,12 +207,13 @@ async def dissect_video(
 @mcp.tool()
 async def batch_dissect(
     sources: list[str],
+    project_id: str = DEFAULT_PROJECT_ID,
     skip_vlm: bool = False,
     sandbox_mode: Literal["auto", "docker", "local"] = "auto",
 ) -> dict[str, Any]:
-    """Ingest and dissect multiple video URLs/files (up to 10) inside the isolated sandbox, returning
-    succeeded dissection slugs and any per-URL errors."""
-    dissector = VideoDissector()
+    """Ingest and dissect multiple video URLs/files (up to 10) inside a project's isolated sandbox."""
+    store = WorkspaceStore(project_id=project_id)
+    dissector = VideoDissector(store=store)
     succeeded: list[dict[str, Any]] = []
     failed: list[dict[str, str]] = []
     for src in sources[:10]:
@@ -200,7 +237,7 @@ async def batch_dissect(
             )
         except Exception as exc:
             failed.append({"source": src_clean, "error": str(exc)})
-    return {"succeeded": succeeded, "failed": failed}
+    return {"project_id": store.project_id, "succeeded": succeeded, "failed": failed}
 
 
 @mcp.tool()
@@ -208,12 +245,13 @@ def read_videomd_layer(
     slug: str,
     layer: Literal["VIDEO.md", "timeline", "content", "look", "sound", "pakuri", "shot"] = "VIDEO.md",
     shot_number: int | None = None,
+    project_id: str = DEFAULT_PROJECT_ID,
 ) -> str:
-    """Progressively read a specific layer of a dissected video's `VIDEO.md` package without wasting context tokens."""
-    store = WorkspaceStore()
+    """Progressively read a specific layer of a dissected video's `VIDEO.md` package."""
+    store = WorkspaceStore(project_id=project_id)
     pkg = store.dissections_dir / slug
     if not pkg.exists():
-        return f"Dissection '{slug}' not found."
+        return f"Dissection '{slug}' not found in project '{store.project_id}'."
     mapping = {
         "VIDEO.md": pkg / "VIDEO.md",
         "timeline": pkg / "video" / "timeline.md",
@@ -241,14 +279,15 @@ def read_videomd_layer(
 async def generate_hooks(
     product_name: str,
     product_summary: str,
+    project_id: str = DEFAULT_PROJECT_ID,
     target_audience: str = "tech builders and creators",
     promo_goal: str = "viral awareness and signups",
     research_run_id: str | None = None,
     dissection_slugs: list[str] | None = None,
     count: int = 6,
 ) -> dict[str, Any]:
-    """Generate shootable 0-3s promotional hook variants grounded in research outliers and video dissections."""
-    store = WorkspaceStore()
+    """Generate shootable 0-3s promotional hook variants grounded in project research & dissections."""
+    store = WorkspaceStore(project_id=project_id)
     run = store.load_research(research_run_id) if research_run_id else None
     dissections = [store.load_dissection(s) for s in (dissection_slugs or [])]
     synth = PakuriSynthesizer(store=store)
@@ -261,20 +300,25 @@ async def generate_hooks(
         dissections=dissections,
         count=max(2, min(10, count)),
     )
-    return {"product_name": product_name, "hook_variants": [h.model_dump() for h in hooks]}
+    return {
+        "project_id": store.project_id,
+        "product_name": product_name,
+        "hook_variants": [h.model_dump() for h in hooks],
+    }
 
 
 @mcp.tool()
 async def build_pakuri_blueprint(
     product_name: str,
     product_summary: str,
+    project_id: str = DEFAULT_PROJECT_ID,
     target_audience: str = "tech builders and creators",
     promo_goal: str = "viral awareness and product signups",
     research_run_id: str | None = None,
     dissection_slugs: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Synthesize a complete end-to-end promotional Pakuri Blueprint (`formula.md` + `promo-blueprint.md` + JSON)."""
-    store = WorkspaceStore()
+    """Synthesize a complete end-to-end promotional Pakuri Blueprint inside a project."""
+    store = WorkspaceStore(project_id=project_id)
     run = store.load_research(research_run_id) if research_run_id else None
     dissections = [store.load_dissection(s) for s in (dissection_slugs or [])]
     synth = PakuriSynthesizer(store=store)
@@ -286,14 +330,16 @@ async def build_pakuri_blueprint(
         research_run=run,
         dissections=dissections,
     )
-    return bp.model_dump()
+    return {"project_id": store.project_id, **bp.model_dump()}
 
 
 @mcp.tool()
-def list_workspace_artifacts() -> dict[str, Any]:
-    """List saved research runs, trend radars, video dissections, and pakuri blueprints."""
-    store = WorkspaceStore()
+def list_workspace_artifacts(project_id: str = DEFAULT_PROJECT_ID) -> dict[str, Any]:
+    """List projects and saved research runs, trend radars, video dissections, and blueprints in a project."""
+    store = WorkspaceStore(project_id=project_id)
     return {
+        "project": store.get_project().model_dump(),
+        "projects": store.list_projects(),
         "workspace": str(store.root),
         "research_runs": store.list_research(),
         "trends": store.list_trends(),

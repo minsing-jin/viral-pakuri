@@ -81,7 +81,7 @@ const I18N = {
     busy_batch: n => `Dissecting ${n} URLs`, busy_hooks: 'Generating hooks', busy_bp: 'Synthesizing blueprint',
     dis_running: 'A dissection is already running', no_llm: 'no LLM', offline: 'offline',
     st_research: '1. 4-Platform Research', st_dissect: '2. Docker Dissect', st_blueprint: '3. Neon Blueprint',
-    sb_none: 'Empty',
+    sb_none: 'Empty', ph_proj_name: 'Project / campaign name…', ph_proj_sum: 'One-line summary (optional)', btn_create_proj: 'Create', btn_cancel: 'Cancel', proj_created: 'Project created',
   },
   ko: {
     nav_research: '이상치 탐색', nav_trends: '트렌드', nav_dissect: '영상 해부', nav_blueprint: '블루프린트',
@@ -144,7 +144,7 @@ const I18N = {
     busy_batch: n => `URL ${n}개 격리 해부 중`, busy_hooks: '훅 변형 생성 중', busy_bp: '블루프린트 합성 중',
     dis_running: '이미 해부가 진행 중입니다', no_llm: 'LLM 미설정', offline: '오프라인',
     st_research: '1. 4플랫폼 딥리서치', st_dissect: '2. Docker 격리 해부', st_blueprint: '3. Neon 블루프린트',
-    sb_none: '없음',
+    sb_none: '없음', ph_proj_name: '새 프로젝트 / 캠페인명…', ph_proj_sum: '한 줄 요약 (선택)', btn_create_proj: '생성', btn_cancel: '취소', proj_created: '프로젝트 생성됨',
   },
 };
 
@@ -178,6 +178,7 @@ function setLang(next) {
 }
 
 const S = {
+  projectId: localStorage.getItem('vp_project') || 'default', project: null, projects: [],
   run: null, trend: null, tsource: '', filter: 'all', platform: '', viewMode: 'wall',
   dis: null, shot: 0, playerMode: 'video', overlay: { thirds: true, subject: true, safe: true, hud: true }, sub: 'hook', layer: 'VIDEO.md',
   bp: null, hooks: [], activeHook: 0, md: null, mdText: '', picked: new Set(),
@@ -188,6 +189,9 @@ const S = {
 async function api(path, opts = {}) {
   if (opts.json) {
     opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(opts.json) };
+  }
+  if (path.startsWith('/api/') && !path.startsWith('/api/health') && !path.startsWith('/api/projects') && !path.includes('project_id=')) {
+    path += (path.includes('?') ? '&' : '?') + `project_id=${enc(S.projectId)}`;
   }
   const r = await fetch(path, opts);
   if (!r.ok) {
@@ -259,11 +263,44 @@ const newest = list => [...arr(list)].sort((a, b) => stamp(b).localeCompare(stam
 
 async function refreshWorkspace() {
   const ws = await api('/api/workspace');
+  S.project = ws.project || null;
+  S.projects = arr(ws.projects);
+  if (S.project?.project_id) {
+    S.projectId = S.project.project_id;
+    localStorage.setItem('vp_project', S.projectId);
+  }
   for (const k of Object.keys(S.ws)) S.ws[k] = newest(ws[k]);
   syncLibrary();
 }
 
+async function switchProject(pid) {
+  S.projectId = pid || 'default';
+  localStorage.setItem('vp_project', S.projectId);
+  S.run = null; S.trend = null; S.dis = null; S.bp = null; S.hooks = []; S.picked = new Set(); S.md = null;
+  await refreshWorkspace();
+  // Prefill project defaults into forms when project has no runs yet
+  if (S.project) {
+    const rf = $('#research-form'), bf = $('#bp-form');
+    rf.elements.product_name.value = S.project.product_name || '';
+    rf.elements.product_summary.value = S.project.product_summary || '';
+    bf.elements.product_name.value = S.project.product_name || '';
+    bf.elements.product_summary.value = S.project.product_summary || '';
+  }
+  renderResearch(); renderTrends(); renderDissection(); renderBlueprint();
+  const { research, trends, dissections, blueprints } = S.ws;
+  if (research[0]) await loadRun(idOf(research[0]));
+  if (trends && trends[0]) await loadTrend(idOf(trends[0]));
+  const preferredDis = dissections.find(d => d.slug === 'sandbox-e2e-short') || dissections[0];
+  if (preferredDis) await loadDis(preferredDis.slug);
+  if (blueprints[0]) await loadBp(idOf(blueprints[0]));
+}
+
 function syncLibrary() {
+  const ps = $('#project-select');
+  if (ps && S.projects.length) {
+    ps.innerHTML = S.projects.map(p => `<option value="${esc(p.project_id)}">${esc(p.name)} (${p.counts?.dissections ?? 0})</option>`).join('');
+    ps.value = S.projectId;
+  }
   // Sidebar clickable library (zero ugly dropdowns!)
   $('#sb-runs').innerHTML = S.ws.research.length
     ? S.ws.research.slice(0, 6).map(r => `<button class="sb-item ${S.run?.run_id === r.run_id ? 'active' : ''}" data-open-run="${esc(r.run_id)}" title="${esc(r.run_id)}"><span>${esc(r.product_name || r.run_id)} (${r.outliers})</span></button>`).join('')
@@ -271,7 +308,7 @@ function syncLibrary() {
 
   $('#sb-dissections').innerHTML = S.ws.dissections.length
     ? S.ws.dissections.slice(0, 8).map(d => {
-        const kf = `/api/dissections/${enc(d.slug)}/artifact/frames/shot_01.jpg`;
+        const kf = `/api/dissections/${enc(d.slug)}/artifact/frames/shot_01.jpg?project_id=${enc(S.projectId)}`;
         return `<button class="sb-item ${S.dis?.slug === d.slug ? 'active' : ''}" data-open-dis="${esc(d.slug)}" title="${esc(d.title || d.slug)}"><img src="${kf}" alt="" loading="lazy" onerror="this.remove()"><span>${esc(d.title || d.slug)}</span></button>`;
       }).join('')
     : `<div class="sb-empty">${esc(t('sb_none'))}</div>`;
@@ -299,7 +336,7 @@ function renderChips() {
   $('#chips').innerHTML = S.ws.dissections.length
     ? S.ws.dissections.map(d => {
         const slug = d.slug;
-        const kf = `/api/dissections/${enc(slug)}/artifact/frames/shot_01.jpg`;
+        const kf = `/api/dissections/${enc(slug)}/artifact/frames/shot_01.jpg?project_id=${enc(S.projectId)}`;
         return `<button type="button" data-chip="${esc(slug)}" aria-pressed="${S.picked.has(slug)}" title="${esc(d.title || slug)}"><img src="${kf}" alt="" loading="lazy" onerror="this.remove()"><span>${esc(d.title || slug)}</span></button>`;
       }).join('')
     : `<span class="mute">${esc(t('no_dis_chips'))}</span>`;
@@ -371,7 +408,7 @@ async function runAutoPakuri(form) {
   renderTheater(stages);
   say('research');
   try {
-    const resp = await fetch('/api/pipeline/stream', {
+    const resp = await fetch(`/api/pipeline/stream?project_id=${enc(S.projectId)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(buildBrief(form)),
@@ -769,7 +806,7 @@ function artifact(path) {
   if (at >= 0) p = p.slice(at + slug.length + 2);
   else if (p.startsWith(`${slug}/`)) p = p.slice(slug.length + 1);
   else if (p.startsWith('/')) p = p.split('/').slice(-2).join('/');
-  return `/api/dissections/${enc(slug)}/artifact/${p.split('/').map(enc).join('/')}`;
+  return `/api/dissections/${enc(slug)}/artifact/${p.split('/').map(enc).join('/')}?project_id=${enc(S.projectId)}`;
 }
 
 const dots = list => `<span class="dots">${arr(list).map(c => {
@@ -1117,7 +1154,7 @@ function renderSimulator() {
   if (!hooks.length) return '';
   const h = hooks[S.activeHook] || hooks[0];
   const refSlug = arr(bp?.source_dissections)[0] || S.dis?.slug;
-  const origImg = refSlug ? `/api/dissections/${enc(refSlug)}/artifact/frames/shot_01.jpg` : '';
+  const origImg = refSlug ? `/api/dissections/${enc(refSlug)}/artifact/frames/shot_01.jpg?project_id=${enc(S.projectId)}` : '';
   const cutS = bp?.recommended_pacing?.first_cut_s ?? 1.8;
   const pal = arr(bp?.recommended_visual_system?.palette);
   const gradBg = pal.length >= 2
@@ -1350,6 +1387,7 @@ document.addEventListener('change', e => {
   const target = e.target;
   if (target.id === 'platform') { S.platform = target.value; renderTable(); }
   else if (target.id === 'trend-select' && target.value) loadTrend(target.value);
+  else if (target.id === 'project-select' && target.value) switchProject(target.value);
 });
 
 $('#research-form').addEventListener('submit', e => {
@@ -1431,6 +1469,30 @@ $('#bp-form').addEventListener('submit', e => {
       await refreshWorkspace();
     }
   });
+});
+
+
+$('#btn-new-proj').addEventListener('click', () => {
+  const f = $('#new-proj-form');
+  f.hidden = !f.hidden;
+  if (!f.hidden) f.elements.name.focus();
+});
+$('#btn-cancel-proj').addEventListener('click', () => { $('#new-proj-form').hidden = true; });
+$('#new-proj-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const name = (fd.get('name') || '').trim();
+  const product_summary = (fd.get('product_summary') || '').trim();
+  if (!name) return;
+  try {
+    const created = await api('/api/projects', { json: { name, product_name: name, product_summary } });
+    e.target.reset();
+    e.target.hidden = true;
+    await switchProject(created.project_id);
+    toast(t('proj_created'));
+  } catch (err) {
+    toast(err.message);
+  }
 });
 
 /* ---------- init ---------- */
