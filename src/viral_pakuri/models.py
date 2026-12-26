@@ -308,6 +308,20 @@ class VideoDissection(BaseModel):
 # --- Hook Lab & Pakuri Promo Blueprint Models ---
 
 
+
+class ReferenceSummary(BaseModel):
+    slug: str
+    title: str
+    platform: str = "youtube"
+    duration_s: float = 0.0
+    cuts_per_minute: float = 0.0
+    hook_archetype: str = ""
+    dominant_shot_scale: str = ""
+    lighting: str = ""
+    palette: list[str] = Field(default_factory=list)
+    key_strength: str = ""
+
+
 class HookVariant(BaseModel):
     id: str
     archetype: str
@@ -322,6 +336,9 @@ class HookVariant(BaseModel):
     audio_cue: str
     psychological_trigger: str
     inspired_by: str = ""
+    source_slug: str = ""
+    source_shot: int = 1
+    borrowed_element: str = ""
 
 
 class StoryboardBeat(BaseModel):
@@ -338,6 +355,11 @@ class StoryboardBeat(BaseModel):
     color_tokens: list[str] = Field(default_factory=list)
     audio_and_sfx: str = ""
     editing_note: str = ""
+    source_slug: str = ""
+    source_shot: int = 1
+    borrowed_element: str = ""
+    image_prompt: str = ""
+    generated_image_path: str | None = None
 
 
 class PakuriBlueprint(BaseModel):
@@ -349,6 +371,9 @@ class PakuriBlueprint(BaseModel):
     promo_goal: str
     source_run_id: str | None = None
     source_dissections: list[str] = Field(default_factory=list)
+    language: str = "en"
+    reference_summaries: list[ReferenceSummary] = Field(default_factory=list)
+    adaptation_strategy: list[str] = Field(default_factory=list)
 
     formula_constants: list[str] = Field(default_factory=list)
     formula_variables: list[str] = Field(default_factory=list)

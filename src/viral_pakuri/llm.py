@@ -151,3 +151,60 @@ class LLMClient:
         )
         cleaned = _strip_json_fences(raw)
         return json.loads(cleaned)
+
+    async def generate_image(
+        self,
+        prompt: str,
+        out_path: Path,
+        reference_image: Path | None = None,
+    ) -> Path:
+        """Generate a storyboard frame via OpenRouter multimodal image output model."""
+        provider, endpoint, api_key = self._provider()
+        if provider != "openrouter":
+            raise RuntimeError("Storyboard image generation currently requires OPENROUTER_API_KEY.")
+
+        model = self.settings.image_model
+        if reference_image and reference_image.exists():
+            user_content: Any = [
+                {"type": "text", "text": prompt},
+                {"type": "image_url", "image_url": {"url": _encode_image_data_uri(reference_image)}},
+            ]
+        else:
+            user_content = prompt
+
+        payload = {
+            "model": model,
+            "modalities": ["image", "text"],
+            "messages": [{"role": "user", "content": user_content}],
+        }
+        headers = {
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://github.com/minsing-jin/viral-pakuri",
+            "X-Title": "viral-pakuri-storyboard",
+        }
+        async with httpx.AsyncClient(timeout=90.0) as client:
+            resp = await client.post(endpoint, headers=headers, json=payload)
+            resp.raise_for_status()
+            data = resp.json()
+
+        msg = (data.get("choices") or [{}])[0].get("message", {})
+        images = msg.get("images") or []
+        data_url = None
+        if images and isinstance(images[0], dict):
+            data_url = (images[0].get("image_url") or {}).get("url")
+        if not data_url:
+            raise RuntimeError(f"Image model {model} returned no image payload.")
+
+        if data_url.startswith("data:image/"):
+            _, b64 = data_url.split(",", 1)
+            raw_bytes = base64.b64decode(b64)
+        else:
+            async with httpx.AsyncClient(timeout=30.0) as dl:
+                r2 = await dl.get(data_url)
+                r2.raise_for_status()
+                raw_bytes = r2.content
+
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(raw_bytes)
+        return out_path

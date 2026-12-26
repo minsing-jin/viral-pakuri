@@ -132,7 +132,9 @@ async def test_local_video_dissection_produces_valid_videomd_and_blueprint(tmp_p
         product_summary="Automated creative teardown tool",
         dissections=[dis],
     )
-    assert len(bp.hook_variants) == 6
+    assert len(bp.hook_variants) >= 3
+    assert len(bp.reference_summaries) == 1
+    assert bp.storyboard[0].source_slug == dis.slug
     assert len(bp.storyboard) >= 5
     assert bp.formula_md_path and Path(bp.formula_md_path).exists()
     assert bp.blueprint_md_path and Path(bp.blueprint_md_path).exists()

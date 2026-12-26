@@ -20,7 +20,7 @@ function fmtDur(sec) {
 /* ---------- i18n (KO / EN) ---------- */
 const I18N = {
   en: {
-    step_find: 'Find', step_analyze: 'Analyze', step_script: 'Script',
+    step_find: 'Find', step_analyze: 'Analyze', step_script: 'Storyboard',
     pm_title: 'Project Brief', pm_edit: 'Current project', pm_new: 'New project',
     f_proj_name: 'Product / Campaign name', f_proj_summary: 'What are you promoting? (1 line)',
     f_audience: 'Target audience', f_goal: 'Goal', btn_save: 'Save',
@@ -34,8 +34,8 @@ const I18N = {
     hover_analyze: 'Analyze video →', hover_open: 'Open link ↗',
     empty_find: 'Search your topic above, paste a video URL, or click Trending Shorts to explore breakout hits.',
     empty_analyze: 'Pick any video from Step 1 (Find) or paste a URL to dissect its hook, pacing, framing, and color.',
-    h_script: 'Your Pakuri Script', sub_script: 'Steal the winning rhythm, framing, and hook structure — rewritten for your product.',
-    btn_copy_all: 'Copy script', btn_gen: 'Generate script', k_refs: 'Reference videos to model after',
+    h_script: 'Your Pakuri Storyboard', sub_script: 'See what each best case did, what we borrowed per shot, edit freely, and generate storyboard frames.',
+    btn_copy_all: 'Copy Markdown', btn_gen: 'Generate storyboard', k_refs: 'Reference videos to model after',
     empty_script: 'Analyze at least one reference video, then click Generate script.',
     no_refs: 'Analyze a video in Step 1 or 2 first.',
     btn_use_formula: 'Use this formula →', btn_export: 'Export ▾',
@@ -53,10 +53,10 @@ const I18N = {
     cue_sheet: 'Shot-by-Shot Cue Sheet', platform_tips: 'Platform adaptations (Shorts · X · Reddit)',
     busy_search: 'Finding breakout videos', busy_trends: 'Loading live trending shorts',
     busy_dissect: 'Analyzing video in isolated sandbox', busy_script: 'Writing your Pakuri script',
-    copied: 'Copied', saved_proj: 'Project saved', created_proj: 'New project created',
+    copied: 'Copied', saved_proj: 'Project saved', created_proj: 'New project created', cmp_title: 'Selected Best Cases & Adaptation Map', sb_title: 'Editable Visual Storyboard', btn_add_scene: '+ Add scene', btn_gen_all_img: 'Generate all frames', btn_save_sb: 'Save edits', saved_sb: 'Storyboard saved', btn_gen_img: 'Generate frame', btn_regen_img: 'Regenerate', lbl_say: 'Spoken line', lbl_osd: 'On-screen text', lbl_vis: 'Visual direction', lbl_prompt: 'Image prompt & camera', busy_img: n => `Generating image for Scene #${n}`, busy_all_img: 'Generating storyboard frames',
   },
   ko: {
-    step_find: '찾기', step_analyze: '분석', step_script: '대본',
+    step_find: '찾기', step_analyze: '분석', step_script: '스토리보드',
     pm_title: '프로젝트 브리프', pm_edit: '현재 프로젝트 수정', pm_new: '새 프로젝트 만들기',
     f_proj_name: '제품 / 캠페인 이름', f_proj_summary: '무엇을 홍보하나요? (한 줄)',
     f_audience: '타겟 오디언스', f_goal: '홍보 목표', btn_save: '저장',
@@ -70,8 +70,8 @@ const I18N = {
     hover_analyze: '영상 뜯어보기 →', hover_open: '원문 열기 ↗',
     empty_find: '위 검색창에 주제를 입력하거나 영상 URL을 바로 붙여넣으세요.',
     empty_analyze: '1단계(찾기)에서 영상을 클릭하거나 URL을 붙여넣으면 훅·리듬·구도·색감을 뜯어봅니다.',
-    h_script: '내 파쿠리 대본', sub_script: '잘된 영상의 컷 리듬·구도·훅 공식 그대로 내 제품용 촬영 큐시트를 만듭니다.',
-    btn_copy_all: '대본 복사', btn_gen: '대본 만들기', k_refs: '공식을 가져올 참고 영상',
+    h_script: '내 파쿠리 스토리보드', sub_script: '베스트케이스에서 어디서 무엇을 가져왔는지 확인하고, 직접 수정·이미지 생성까지 한 번에 끝냅니다.',
+    btn_copy_all: '마크다운 복사', btn_gen: '스토리보드 생성', k_refs: '공식을 가져올 참고 영상',
     empty_script: '참고 영상을 1개 이상 분석한 뒤 [대본 만들기]를 눌러주세요.',
     no_refs: '먼저 1~2단계에서 참고 영상을 1개 분석하세요.',
     btn_use_formula: '이 공식으로 대본 만들기 →', btn_export: '내보내기 ▾',
@@ -89,7 +89,7 @@ const I18N = {
     cue_sheet: '초 단위 촬영 큐시트', platform_tips: '플랫폼별 편집 팁 (쇼츠 · X · 레딧)',
     busy_search: '터진 영상 찾는 중', busy_trends: '실시간 급상승 쇼츠 불러오는 중',
     busy_dissect: '격리 샌드박스에서 영상 해부 중', busy_script: '내 파쿠리 대본 작성 중',
-    copied: '복사됨', saved_proj: '프로젝트 저장됨', created_proj: '새 프로젝트 생성됨',
+    copied: '복사됨', saved_proj: '프로젝트 저장됨', created_proj: '새 프로젝트 생성됨', cmp_title: '선택한 베스트케이스 비교 · 어디서 뭘 가져왔나', sb_title: '편집 가능한 비주얼 스토리보드', btn_add_scene: '+ 씬 추가', btn_gen_all_img: '전체 이미지 생성', btn_save_sb: '수정 저장', saved_sb: '스토리보드 저장됨', btn_gen_img: '이미지 생성', btn_regen_img: '재생성', lbl_say: '대사 (내레이션)', lbl_osd: '화면 자막', lbl_vis: '화면 연출', lbl_prompt: '이미지 프롬프트 · 카메라', busy_img: n => `씬 #${n} 스토리보드 이미지 생성 중`, busy_all_img: '전체 스토리보드 이미지 생성 중',
   },
 };
 
@@ -123,6 +123,7 @@ const S = {
   shot: 0,
   overlay: { thirds: true, subject: true, safe: true, hud: true },
   bp: null,
+  sbDirty: false,
   picked: new Set(),
   pmode: 'edit',
   ws: { research: [], trends: [], dissections: [], blueprints: [] },
@@ -619,6 +620,17 @@ function renderRefPicker() {
     </button>`).join('');
 }
 
+function bpArtifactUrl(bpId, rel) {
+  if (!bpId || !rel) return '';
+  return `/api/blueprints/${enc(bpId)}/artifact/${rel.split('/').map(enc).join('/')}?project_id=${enc(S.projectId)}&t=${Date.now()}`;
+}
+
+function shotFrameUrl(slug, shotNum = 1) {
+  if (!slug) return '';
+  const n = Math.max(1, Number(shotNum) || 1);
+  return artifactUrl(slug, `frames/shot_${String(n).padStart(2, '0')}.jpg`);
+}
+
 function renderScript() {
   const bp = S.bp, out = $('#script-out');
   $('#btn-copy-script').hidden = !bp;
@@ -626,22 +638,56 @@ function renderScript() {
     out.innerHTML = `<div class="empty-box">${esc(t('empty_script'))}</div>`;
     return;
   }
-  const refSlug = arr(bp.source_dissections)[0] || S.dis?.slug;
-  const origThumb = refSlug ? artifactUrl(refSlug, 'frames/shot_01.jpg') : '';
+
+  // 1. Best-Case Comparison & Adaptation Map
+  const refs = arr(bp.reference_summaries).length
+    ? arr(bp.reference_summaries)
+    : arr(bp.source_dissections).map(slug => {
+        const d = S.ws.dissections.find(x => x.slug === slug);
+        return d ? {
+          slug: d.slug, title: d.title || d.slug, duration_s: d.duration_s,
+          cuts_per_minute: d.cuts_per_minute, hook_archetype: d.hook_archetype,
+          palette: arr(d.dominant_palette).map(c => c.hex || c),
+          key_strength: `${d.hook_archetype || 'Hook'} · ${fx(d.cuts_per_minute)} CPM`,
+        } : null;
+      }).filter(Boolean);
+
+  const cmpHtml = (refs.length || arr(bp.adaptation_strategy).length) ? `
+    <div class="cmp-wrap">
+      <span class="section-kicker" style="margin-bottom:4px">${esc(t('cmp_title'))}</span>
+      ${refs.length ? `<div class="cmp-cards">${refs.map(r => `
+        <div class="cmp-card">
+          <img src="${shotFrameUrl(r.slug, 1)}" alt="" onerror="this.style.display='none'">
+          <div style="min-width:0;flex:1">
+            <b>${esc(r.title)}</b>
+            <span>${esc(r.key_strength || `${fx(r.cuts_per_minute)} CPM`)}</span>
+            <div class="dots">${arr(r.palette).slice(0, 5).filter(hex).map(c => `<i style="background:${c}"></i>`).join('')}</div>
+          </div>
+        </div>`).join('')}</div>` : ''}
+      ${arr(bp.adaptation_strategy).length ? `<ul class="adapt-list">${bp.adaptation_strategy.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    </div>` : '';
+
+  // 2. Provenance-Backed 0-3s Hook Cards (top 3 + expandable rest)
   const hooks = arr(bp.hook_variants);
   const top3 = hooks.slice(0, 3);
   const rest = hooks.slice(3);
+  const fallbackSlug = arr(bp.source_dissections)[0] || S.dis?.slug || '';
 
-  const hookCard = h => `
-    <article class="h-card">
+  const hookCard = (h, idx) => {
+    const srcSlug = h.source_slug || fallbackSlug;
+    const srcShot = h.source_shot || 1;
+    const refImg = shotFrameUrl(srcSlug, srcShot);
+    const provText = h.borrowed_element || h.inspired_by || (srcSlug ? `${srcSlug} #${String(srcShot).padStart(2, '0')}` : '');
+    return `<article class="h-card">
       <div class="h-ref">
-        ${origThumb ? `<img src="${origThumb}" alt="Original reference">` : ''}
-        <span>${esc(t('orig_ref'))}</span>
+        ${refImg ? `<img src="${refImg}" alt="Borrowed reference shot" onerror="this.src='${shotFrameUrl(srcSlug, 1)}'">` : ''}
+        <span>${srcSlug ? `${esc(srcSlug.slice(0, 18))} #${String(srcShot).padStart(2, '0')}` : esc(t('orig_ref'))}</span>
       </div>
       <div>
+        ${provText ? `<div class="prov-pill">← <b>${esc(srcSlug || 'Ref')} #${String(srcShot).padStart(2, '0')}</b> · ${esc(provText)}</div>` : ''}
         <div class="h-kicker">${esc(human(h.archetype))} · ${esc(h.time_window)}</div>
-        <div class="h-quote">“${esc(h.spoken_line)}”</div>
-        <div class="h-caption">${esc(h.on_screen_text)}</div>
+        <div class="h-quote" contenteditable="true" data-edit-hook="${idx}" data-hfield="spoken_line">${esc(h.spoken_line)}</div>
+        <div class="h-caption" contenteditable="true" data-edit-hook="${idx}" data-hfield="on_screen_text">${esc(h.on_screen_text)}</div>
         <p class="h-dir">${esc(h.visual_direction)}</p>
         <details class="h-more">
           <summary>${esc(t('more_cues'))}</summary>
@@ -654,33 +700,86 @@ function renderScript() {
         </details>
       </div>
     </article>`;
+  };
 
+  // 3. Editable Visual Storyboard Grid with AI Frame Generation
   const beats = arr(bp.storyboard);
   const bar = beats.length ? `<div class="t-bar">${beats.map(b => {
     const role = String(b.narrative_role || '').toLowerCase();
     return `<div class="t-seg ${role === 'hook' ? 'hook' : ''}" style="flex:${Math.max(1, +b.duration_s || 3)}">${esc(role.toUpperCase())} ${fx(b.duration_s)}s</div>`;
   }).join('')}</div>` : '';
 
-  out.innerHTML = `
-    <div class="hook-cards">${top3.map(hookCard).join('')}</div>
-    ${rest.length ? `<details class="deep-fold"><summary>${esc(t('show_more_hooks', rest.length))}</summary><div class="hook-cards" style="margin-top:14px">${rest.map(hookCard).join('')}</div></details>` : ''}
-
-    <h2 class="cue-title">${esc(t('cue_sheet'))}</h2>
-    ${bar}
-    <div class="cue-sheet">
-      ${beats.map(b => `<div class="cue-row">
-        <div><div class="cue-time">${esc(b.time_range)}</div><div class="cue-role">${esc(human(b.narrative_role))}</div></div>
-        <div>
-          <div class="cue-say">“${esc(b.spoken_script)}”</div>
-          <div class="cue-osd">${esc(b.on_screen_text)}</div>
+  const sceneCards = beats.map((b, idx) => {
+    const srcSlug = b.source_slug || fallbackSlug;
+    const srcShot = b.source_shot || 1;
+    const hasGen = Boolean(b.generated_image_path);
+    const imgSrc = hasGen ? bpArtifactUrl(bp.blueprint_id, b.generated_image_path) : shotFrameUrl(srcSlug, srcShot);
+    const isHook = String(b.narrative_role || '').toLowerCase() === 'hook';
+    return `<article class="sb-card" data-beat-idx="${idx}">
+      <div class="sb-frame">
+        ${imgSrc ? `<img class="${hasGen ? '' : 'ref-dim'}" src="${imgSrc}" alt="Scene ${b.beat_number}" onerror="this.style.display='none'">` : ''}
+        <div class="sb-frame-top">
+          <span class="sb-num ${isHook ? 'hook' : ''}">#${String(b.beat_number).padStart(2, '0')} · ${esc(b.time_range)} · ${esc(String(b.narrative_role || '').toUpperCase())}</span>
         </div>
-        <div class="cue-shoot">
-          <div>${esc(b.visual_action)}</div>
-          <div class="mono" style="color:var(--muted)">${esc(human(b.shot_scale))} · ${esc(human(b.camera_move))}</div>
+        <div class="sb-frame-btns">
+          <span class="sb-ref-badge">${hasGen ? 'AI STORYBOARD' : (srcSlug ? `REF: ${esc(srcSlug.slice(0, 14))} #${String(srcShot).padStart(2, '0')}` : 'NO IMAGE')}</span>
+          <button type="button" class="sb-gen-btn" data-gen-beat="${b.beat_number}">${esc(hasGen ? t('btn_regen_img') : t('btn_gen_img'))}</button>
+        </div>
+      </div>
+      <div class="sb-body">
+        ${b.borrowed_element ? `<div class="sb-borrowed">← <b>${esc(srcSlug || 'Ref')} #${String(srcShot).padStart(2, '0')}</b>: ${esc(b.borrowed_element)}</div>` : ''}
+        <div class="sb-field">
+          <label>${esc(t('lbl_say'))}</label>
+          <textarea rows="2" data-edit-beat="${idx}" data-bfield="spoken_script">${esc(b.spoken_script)}</textarea>
+        </div>
+        <div class="sb-field">
+          <label>${esc(t('lbl_osd'))}</label>
+          <input class="mono-in" data-edit-beat="${idx}" data-bfield="on_screen_text" value="${esc(b.on_screen_text)}">
+        </div>
+        <div class="sb-field">
+          <label>${esc(t('lbl_vis'))}</label>
+          <textarea rows="2" data-edit-beat="${idx}" data-bfield="visual_action">${esc(b.visual_action)}</textarea>
+        </div>
+        <details class="h-more">
+          <summary>${esc(t('lbl_prompt'))}</summary>
+          <div style="display:grid;gap:6px;margin-top:8px">
+            <div class="sb-field">
+              <label>Image Prompt</label>
+              <textarea rows="2" data-edit-beat="${idx}" data-bfield="image_prompt">${esc(b.image_prompt || '')}</textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div class="sb-field"><label>Scale</label><input data-edit-beat="${idx}" data-bfield="shot_scale" value="${esc(b.shot_scale)}"></div>
+              <div class="sb-field"><label>Camera</label><input data-edit-beat="${idx}" data-bfield="camera_move" value="${esc(b.camera_move)}"></div>
+            </div>
+          </div>
+        </details>
+        <div class="sb-foot">
           <div class="dots">${arr(b.color_tokens).filter(hex).map(c => `<i style="background:${c}" title="${c}"></i>`).join('')}</div>
+          <div class="sb-mini-acts">
+            <button type="button" data-move-beat="${idx}" data-dir="-1" title="Move left">←</button>
+            <button type="button" data-move-beat="${idx}" data-dir="1" title="Move right">→</button>
+            <button type="button" class="del" data-del-beat="${idx}" title="Delete scene">×</button>
+          </div>
         </div>
-      </div>`).join('')}
+      </div>
+    </article>`;
+  }).join('');
+
+  out.innerHTML = `
+    ${cmpHtml}
+    <div class="hook-cards">${top3.map((h, i) => hookCard(h, i)).join('')}</div>
+    ${rest.length ? `<details class="deep-fold"><summary>${esc(t('show_more_hooks', rest.length))}</summary><div class="hook-cards" style="margin-top:14px">${rest.map((h, i) => hookCard(h, i + 3)).join('')}</div></details>` : ''}
+
+    <div class="sb-toolbar">
+      <h2>${esc(t('sb_title'))} (${beats.length})</h2>
+      <div class="sb-tools">
+        <button type="button" class="btn-secondary btn-sm" data-act="add-scene">${esc(t('btn_add_scene'))}</button>
+        <button type="button" class="btn-secondary btn-sm" data-act="gen-all-img">${esc(t('btn_gen_all_img'))}</button>
+        <button type="button" id="btn-save-sb" class="btn-primary btn-sm ${S.sbDirty ? 'btn-save-dirty' : ''}" data-act="save-sb">${esc(t('btn_save_sb'))}</button>
+      </div>
     </div>
+    ${bar}
+    <div class="sb-grid">${sceneCards}</div>
 
     <details class="deep-fold">
       <summary>${esc(t('platform_tips'))}</summary>
@@ -688,6 +787,29 @@ function renderScript() {
         ${Object.entries(bp.platform_adaptations || {}).map(([k, v]) => `<li><b>${esc(human(k).toUpperCase())}:</b> ${esc(v)}</li>`).join('')}
       </ul>
     </details>`;
+}
+
+function markDirty() {
+  S.sbDirty = true;
+  const btn = $('#btn-save-sb');
+  if (btn) btn.classList.add('btn-save-dirty');
+}
+
+async function saveStoryboardEdits(silent = false) {
+  if (!S.bp) return;
+  const updated = await api(`/api/blueprints/${enc(S.bp.blueprint_id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      hook_variants: S.bp.hook_variants,
+      storyboard: S.bp.storyboard,
+    }),
+  });
+  S.bp = updated;
+  S.sbDirty = false;
+  const btn = $('#btn-save-sb');
+  if (btn) btn.classList.remove('btn-save-dirty');
+  if (!silent) toast(t('saved_sb'));
 }
 
 async function generateScript() {
@@ -704,9 +826,32 @@ async function generateScript() {
         promo_goal: p.promo_goal || 'viral awareness and signups',
         research_run_id: S.run?.run_id || null,
         dissection_slugs: disSlugs,
+        language: LANG,
       },
     });
+    S.sbDirty = false;
     await refreshWorkspace();
+    renderScript();
+  });
+}
+
+async function genSingleBeatImage(beatNum) {
+  if (!S.bp) return;
+  if (S.sbDirty) await saveStoryboardEdits(true);
+  const beat = arr(S.bp.storyboard).find(b => b.beat_number === beatNum);
+  await busy('script', t('busy_img', beatNum), $$(`[data-gen-beat="${beatNum}"]`), async () => {
+    S.bp = await api(`/api/blueprints/${enc(S.bp.blueprint_id)}/beats/${beatNum}/image`, {
+      json: { prompt: beat?.image_prompt || null, use_reference_style: true },
+    });
+    renderScript();
+  });
+}
+
+async function genAllBeatImages() {
+  if (!S.bp) return;
+  if (S.sbDirty) await saveStoryboardEdits(true);
+  await busy('script', t('busy_all_img'), $$('[data-act="gen-all-img"], [data-gen-beat]'), async () => {
+    S.bp = await api(`/api/blueprints/${enc(S.bp.blueprint_id)}/images`, { json: {} });
     renderScript();
   });
 }
@@ -855,6 +1000,18 @@ document.addEventListener('keydown', e => {
   } else if (e.key === ' ') {
     const v = $('#xray-video');
     if (v) { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  }
+});
+
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset?.editBeat !== undefined && S.bp) {
+    const b = S.bp.storyboard[+el.dataset.editBeat];
+    if (b) { b[el.dataset.bfield] = el.value; markDirty(); }
+  } else if (el.dataset?.editHook !== undefined && S.bp) {
+    const h = S.bp.hook_variants[+el.dataset.editHook];
+    if (h) { h[el.dataset.hfield] = el.textContent.trim(); markDirty(); }
   }
 });
 

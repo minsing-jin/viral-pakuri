@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     gemini_api_key: str | None = Field(default=None, alias="GEMINI_API_KEY")
     llm_model: str = Field(default="google/gemini-4-neon", alias="PAKURI_LLM_MODEL")
     vlm_model: str = Field(default="google/gemini-4-neon", alias="PAKURI_VLM_MODEL")
+    image_model: str = Field(default="google/gemini-3.1-flash-image", alias="PAKURI_IMAGE_MODEL")
 
     # Optional platform API keys (keyless direct adapters work without these)
     youtube_api_key: str | None = Field(default=None, alias="YOUTUBE_API_KEY")

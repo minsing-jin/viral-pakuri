@@ -86,6 +86,7 @@ class HookLabRequest(BaseModel):
     research_run_id: str | None = None
     dissection_slugs: list[str] = Field(default_factory=list)
     count: int = Field(default=6, ge=2, le=10)
+    language: str = "en"
 
 
 class BlueprintRequest(BaseModel):
@@ -96,6 +97,12 @@ class BlueprintRequest(BaseModel):
     tone: str = "sharp, authentic, high-retention"
     research_run_id: str | None = None
     dissection_slugs: list[str] = Field(default_factory=list)
+    language: str = "en"
+
+
+class BeatImageRequest(BaseModel):
+    prompt: str | None = None
+    use_reference_style: bool = True
 
 
 def _store(project_id: str | None = None) -> WorkspaceStore:
@@ -605,6 +612,7 @@ async def create_hooks(
         research_run=run,
         dissections=dis_objs,
         count=req.count,
+        language=req.language,
     )
     return {"hook_variants": [v.model_dump() for v in variants]}
 
@@ -631,6 +639,7 @@ async def create_blueprint(
         tone=req.tone,
         research_run=run,
         dissections=dis_objs,
+        language=req.language,
     )
     return bp.model_dump()
 
@@ -659,6 +668,76 @@ def get_blueprint_md(
     if not target.exists():
         raise HTTPException(status_code=404, detail="Markdown file not found")
     return PlainTextResponse(target.read_text(encoding="utf-8"))
+
+
+
+
+@app.patch("/api/blueprints/{blueprint_id}")
+def update_blueprint(
+    blueprint_id: str,
+    payload: dict[str, Any],
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    from viral_pakuri.models import PakuriBlueprint
+
+    store = _store(project_id)
+    try:
+        current = store.load_blueprint(blueprint_id).model_dump()
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Blueprint not found")
+    for k in ("hook_variants", "storyboard", "adaptation_strategy", "product_name", "product_summary"):
+        if k in payload and payload[k] is not None:
+            current[k] = payload[k]
+    updated = PakuriBlueprint.model_validate(current)
+    synth = PakuriSynthesizer(store=store)
+    return synth.save_edited_blueprint(updated).model_dump()
+
+
+@app.post("/api/blueprints/{blueprint_id}/beats/{beat_number}/image")
+async def generate_beat_image_route(
+    blueprint_id: str,
+    beat_number: int,
+    req: BeatImageRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    synth = PakuriSynthesizer(store=_store(project_id))
+    try:
+        bp = await synth.generate_beat_image(
+            blueprint_id=blueprint_id,
+            beat_number=beat_number,
+            custom_prompt=req.prompt,
+            use_reference_style=req.use_reference_style,
+        )
+        return bp.model_dump()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/blueprints/{blueprint_id}/images")
+async def generate_all_beat_images_route(
+    blueprint_id: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    synth = PakuriSynthesizer(store=_store(project_id))
+    try:
+        bp = await synth.generate_all_beat_images(blueprint_id)
+        return bp.model_dump()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/blueprints/{blueprint_id}/artifact/{rel_path:path}")
+def get_blueprint_artifact(
+    blueprint_id: str,
+    rel_path: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> FileResponse:
+    store = _store(project_id)
+    pkg = (store.blueprints_dir / blueprint_id).resolve()
+    target = (pkg / rel_path).resolve()
+    if not str(target).startswith(str(pkg)) or not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="Blueprint artifact not found")
+    return FileResponse(target)
 
 
 if STATIC_DIR.exists():
