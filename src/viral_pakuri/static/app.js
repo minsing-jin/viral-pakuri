@@ -21,7 +21,7 @@ function fmtDur(sec) {
 /* ---------- i18n (EN / KO) ---------- */
 const I18N = {
   en: {
-    nav_research: 'Discover', nav_trends: 'Trends', nav_dissect: 'Dissect', nav_blueprint: 'Blueprint',
+    nav_research: 'Discover', nav_trends: 'Trends', nav_dissect: 'Dissect', nav_board: 'Remix Board', nav_blueprint: 'Blueprint',
     lib_runs: 'Research Runs', lib_dissections: 'Dissected Films', lib_blueprints: 'Blueprints',
     h_research: 'Discover Outliers', sub_research: 'Find low-follower breakout videos and high-lift creative formats across YouTube, Reddit, X, and TikTok.',
     h_trends: 'Live Trend Radar', sub_trends: 'Real-time momentum across YouTube Shorts (7d), TikTok Trending, Google Trends, and Hacker News.',
@@ -81,10 +81,10 @@ const I18N = {
     busy_batch: n => `Dissecting ${n} URLs`, busy_hooks: 'Generating hooks', busy_bp: 'Synthesizing blueprint',
     dis_running: 'A dissection is already running', no_llm: 'no LLM', offline: 'offline',
     st_research: '1. 4-Platform Research', st_dissect: '2. Docker Dissect', st_blueprint: '3. Neon Blueprint',
-    sb_none: 'Empty', ph_proj_name: 'Project / campaign name…', ph_proj_sum: 'One-line summary (optional)', btn_create_proj: 'Create', btn_cancel: 'Cancel', proj_created: 'Project created',
+    sb_none: 'Empty', h_board: 'Remix Board', sub_board: 'Toggle outlier films and pinned pain threads to remix palette, cut rhythm, and hook DNA into your blueprint.', btn_add_note: '+ Quick Note', btn_board_synth: 'Synthesize Connected', ph_note: 'Add a creative insight, hook quote, or competitor URL to this board…', btn_pin: 'Pin', btn_pinned: 'Pinned ✓', col_sources: '1. Project Sources (click to connect)', col_dna: '2. Live Merged Pakuri DNA', col_output: '3. Active Promo Output', dna_pal: 'Color & Look DNA', dna_pace: 'Cut Rhythm & Framing DNA', dna_hooks: 'Hook & Pain DNA', out_kicker: 'PROJECT BLUEPRINT', open_sim: 'Open 9:16 Simulator →', compare_head: 'Connected Reference Comparison', pinned_toast: 'Pinned to Remix Board', ph_proj_name: 'Project / campaign name…', ph_proj_sum: 'One-line summary (optional)', btn_create_proj: 'Create', btn_cancel: 'Cancel', proj_created: 'Project created',
   },
   ko: {
-    nav_research: '이상치 탐색', nav_trends: '트렌드', nav_dissect: '영상 해부', nav_blueprint: '블루프린트',
+    nav_research: '이상치 탐색', nav_trends: '트렌드', nav_dissect: '영상 해부', nav_board: '리믹스 보드', nav_blueprint: '블루프린트',
     lib_runs: '리서치 기록', lib_dissections: '해부된 영상', lib_blueprints: '블루프린트',
     h_research: '바이럴 이상치 탐색', sub_research: 'YouTube · Reddit · X · TikTok에서 저팔로워 폭주 영상과 검증된 연출 포맷을 발굴합니다.',
     h_trends: '실시간 트렌드 레이더', sub_trends: '유튜브 쇼츠(7일) · 틱톡 트렌딩 · 구글 트렌드 · Hacker News 급상승 피드를 한 번에 스캔합니다.',
@@ -144,7 +144,7 @@ const I18N = {
     busy_batch: n => `URL ${n}개 격리 해부 중`, busy_hooks: '훅 변형 생성 중', busy_bp: '블루프린트 합성 중',
     dis_running: '이미 해부가 진행 중입니다', no_llm: 'LLM 미설정', offline: '오프라인',
     st_research: '1. 4플랫폼 딥리서치', st_dissect: '2. Docker 격리 해부', st_blueprint: '3. Neon 블루프린트',
-    sb_none: '없음', ph_proj_name: '새 프로젝트 / 캠페인명…', ph_proj_sum: '한 줄 요약 (선택)', btn_create_proj: '생성', btn_cancel: '취소', proj_created: '프로젝트 생성됨',
+    sb_none: '없음', h_board: '리믹스 보드', sub_board: '이상치 영상과 핀한 레딧/X 스레드를 켜고 끄면 색감·컷 리듬·훅 DNA가 실시간 재조합되어 블루프린트로 연결됩니다.', btn_add_note: '+ 메모 핀', btn_board_synth: '연결된 노드로 합성', ph_note: '아이디어, 후킹 문구, 참고 URL을 보드에 핀하세요…', btn_pin: '핀', btn_pinned: '핀됨 ✓', col_sources: '1. 프로젝트 소스 (클릭해 연결 ON/OFF)', col_dna: '2. 실시간 합성 파쿠리 DNA', col_output: '3. 최종 프로모션 출력', dna_pal: '색감 · 조명 DNA', dna_pace: '컷 리듬 · 구도 DNA', dna_hooks: '훅 · 오디언스 페인 DNA', out_kicker: '프로젝트 블루프린트', open_sim: '9:16 시뮬레이터 열기 →', compare_head: '연결된 레퍼런스 나란히 비교', pinned_toast: '리믹스 보드에 핀했습니다', ph_proj_name: '새 프로젝트 / 캠페인명…', ph_proj_sum: '한 줄 요약 (선택)', btn_create_proj: '생성', btn_cancel: '취소', proj_created: '프로젝트 생성됨',
   },
 };
 
@@ -174,6 +174,7 @@ function setLang(next) {
   renderResearch();
   renderTrends();
   renderDissection();
+  renderBoard();
   renderBlueprint();
 }
 
@@ -182,6 +183,7 @@ const S = {
   run: null, trend: null, tsource: '', filter: 'all', platform: '', viewMode: 'wall',
   dis: null, shot: 0, playerMode: 'video', overlay: { thirds: true, subject: true, safe: true, hud: true }, sub: 'hook', layer: 'VIDEO.md',
   bp: null, hooks: [], activeHook: 0, md: null, mdText: '', picked: new Set(),
+  board: { connected_runs: [], connected_dissections: [], pins: [] }, disCache: {},
   ws: { research: [], trends: [], dissections: [], blueprints: [] },
 };
 
@@ -247,12 +249,13 @@ async function copy(text) {
 
 function tab(name) {
   $$('.sb-nav [data-tab]').forEach(b => b.dataset.tab === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  ['research', 'trends', 'dissect', 'blueprint'].forEach(v => {
+  ['research', 'trends', 'dissect', 'board', 'blueprint'].forEach(v => {
     const sec = $(`#view-${v}`);
     if (sec) sec.hidden = v !== name;
   });
   history.replaceState(null, '', `#${name}`);
   scrollTo(0, 0);
+  if (name === 'board') { renderBoard(); requestAnimationFrame(drawBoardWires); }
 }
 
 /* ---------- workspace & sidebar library ---------- */
@@ -269,6 +272,7 @@ async function refreshWorkspace() {
     S.projectId = S.project.project_id;
     localStorage.setItem('vp_project', S.projectId);
   }
+  if (ws.board) S.board = ws.board;
   for (const k of Object.keys(S.ws)) S.ws[k] = newest(ws[k]);
   syncLibrary();
 }
@@ -276,7 +280,7 @@ async function refreshWorkspace() {
 async function switchProject(pid) {
   S.projectId = pid || 'default';
   localStorage.setItem('vp_project', S.projectId);
-  S.run = null; S.trend = null; S.dis = null; S.bp = null; S.hooks = []; S.picked = new Set(); S.md = null;
+  S.run = null; S.trend = null; S.dis = null; S.bp = null; S.hooks = []; S.picked = new Set(); S.md = null; S.disCache = {};
   await refreshWorkspace();
   // Prefill project defaults into forms when project has no runs yet
   if (S.project) {
@@ -739,7 +743,10 @@ function renderTable() {
           </div>
           <div class="wall-foot">
             <span class="plat-tag">${esc(i.platform)}${i.is_short ? ' · short' : ''}</span>
-            ${i.has_video && /^https?:/i.test(i.url) ? `<button class="act-pill" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="pin-btn ${isPinnedUrl(i.url) ? 'pinned' : ''}" data-pin-item="${esc(i.id)}">${esc(isPinnedUrl(i.url) ? t('btn_pinned') : t('btn_pin'))}</button>
+              ${i.has_video && /^https?:/i.test(i.url) ? `<button class="act-pill" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}
+            </div>
           </div>
         </div>
       </article>`;
@@ -757,7 +764,7 @@ function renderTable() {
         <td class="num mono"><b>${has(m.outlier_ratio) ? fx(m.outlier_ratio) + '×' : '—'}</b></td>
         <td class="num mono dim">${fx(m.modified_z_score)}</td>
         <td class="num mono dim">${has(fit) ? Math.round(fit) : '—'}</td>
-        <td class="num">${i.has_video && /^https?:/i.test(i.url) ? `<button class="act-pill" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}</td>
+        <td class="num"><div style="display:inline-flex;gap:6px;align-items:center"><button class="pin-btn ${isPinnedUrl(i.url) ? 'pinned' : ''}" data-pin-item="${esc(i.id)}">${esc(isPinnedUrl(i.url) ? t('btn_pinned') : t('btn_pin'))}</button>${i.has_video && /^https?:/i.test(i.url) ? `<button class="act-pill" data-dissect="${esc(i.url)}">${esc(t('act_dissect'))}</button>` : ''}</div></td>
       </tr>`;
     }).join('')}</tbody></table></div>`;
 }
@@ -816,6 +823,7 @@ const dots = list => `<span class="dots">${arr(list).map(c => {
 
 function setDissection(d) {
   S.dis = d;
+  S.disCache[d.slug] = d;
   S.shot = 0;
   S.layer = 'VIDEO.md';
   S.picked.add(d.slug);
@@ -1276,6 +1284,264 @@ async function toggleMd(kind) {
   scrollTo(0, y);
 }
 
+
+/* ---------- Remix Board (Poppy AI × FigJam × Motion) ---------- */
+function isPinnedUrl(url) {
+  return Boolean(url && arr(S.board?.pins).some(p => p.url === url));
+}
+
+function medianVal(nums) {
+  const a = nums.filter(Number.isFinite).sort((x, y) => x - y);
+  if (!a.length) return null;
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+
+function computeLiveDna() {
+  const conDisSlugs = new Set(arr(S.board?.connected_dissections));
+  const disList = S.ws.dissections.filter(d => conDisSlugs.has(d.slug));
+  const cpms = disList.map(d => +d.cuts_per_minute).filter(v => v > 0);
+  const durs = disList.map(d => +d.duration_s).filter(v => v > 0);
+  const shots = disList.map(d => +d.shot_count).filter(v => v > 0);
+  const palCounts = {};
+  for (const d of disList) {
+    for (const sw of arr(d.dominant_palette).slice(0, 4)) {
+      const h = hex(sw?.hex ?? sw);
+      if (h) palCounts[h] = (palCounts[h] || 0) + (Number(sw?.share) || 0.2);
+    }
+  }
+  const palette = Object.entries(palCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([h]) => h);
+  const hookTypes = [...new Set(disList.map(d => d.hook_archetype).filter(Boolean))];
+  const avgSl = disList.length && shots.length
+    ? medianVal(disList.map(d => d.shot_count > 0 ? d.duration_s / d.shot_count : 2.5))
+    : null;
+  const pinnedNotes = arr(S.board?.pins).filter(p => p.connected !== false).map(p => p.title);
+  const runPains = (S.run && arr(S.board?.connected_runs).includes(S.run.run_id))
+    ? arr(S.run.plan?.audience_pains).slice(0, 3)
+    : [];
+  return {
+    disList,
+    cpm: medianVal(cpms),
+    avgSl,
+    dur: medianVal(durs),
+    palette: palette.length ? palette : ['#16181d', '#4f46e5', '#059669', '#e11d48', '#f4f5f7'],
+    hookTypes,
+    pains: [...runPains, ...pinnedNotes].slice(0, 4),
+  };
+}
+
+function renderBoard() {
+  const out = $('#board-out');
+  if (!out) return;
+  const b = S.board || { connected_runs: [], connected_dissections: [], pins: [] };
+  const conDis = new Set(arr(b.connected_dissections));
+  const conRuns = new Set(arr(b.connected_runs));
+  const dna = computeLiveDna();
+  const bp = S.bp;
+  const h0 = arr(bp?.hook_variants)[0];
+
+  const disNodes = S.ws.dissections.map(d => {
+    const on = conDis.has(d.slug);
+    const kf = `/api/dissections/${enc(d.slug)}/artifact/frames/shot_01.jpg?project_id=${enc(S.projectId)}`;
+    return `<div class="b-node selectable ${on ? 'on' : 'off'}" data-board-dis="${esc(d.slug)}" data-src-node="1">
+      <div class="bn-top">
+        <img class="bn-thumb" src="${kf}" alt="" onerror="this.style.display='none'">
+        <div style="min-width:0;flex:1">
+          <div class="bn-title">${esc(d.title || d.slug)}</div>
+          <div class="bn-meta"><span>${fx(d.duration_s)}s · ${fx(d.cuts_per_minute)} CPM</span>${dots(d.dominant_palette)}</div>
+        </div>
+      </div>
+      <div class="bn-meta">
+        <span class="bn-badge ${on ? 'ok' : ''}">${on ? 'CONNECTED' : 'MUTED'}</span>
+        <span>${esc(d.hook_archetype || d.platform)}</span>
+      </div>
+      <span class="port port-r"></span>
+    </div>`;
+  }).join('');
+
+  const runNodes = S.ws.research.slice(0, 2).map(r => {
+    const on = conRuns.has(r.run_id);
+    return `<div class="b-node selectable ${on ? 'on' : 'off'}" data-board-run="${esc(r.run_id)}" data-src-node="1">
+      <div class="bn-title">${esc(r.product_name || r.run_id)} · Research</div>
+      <div class="bn-meta">
+        <span class="bn-badge ${on ? 'ok' : ''}">${on ? 'CONNECTED' : 'MUTED'}</span>
+        <span>${r.outliers} outliers / ${r.total_items} items</span>
+      </div>
+      <span class="port port-r"></span>
+    </div>`;
+  }).join('');
+
+  const pinNodes = arr(b.pins).map(p => {
+    const on = p.connected !== false;
+    const src = p.thumbnail_url && /^https?:\/\//i.test(p.thumbnail_url) ? p.thumbnail_url : '';
+    return `<div class="b-node selectable ${on ? 'on' : 'off'}" data-board-pin="${esc(p.pin_id)}" data-src-node="1">
+      <div class="bn-top">
+        ${src ? `<img class="bn-thumb" referrerpolicy="no-referrer" src="${esc(src)}" alt="" onerror="this.remove()">` : ''}
+        <div style="min-width:0;flex:1">
+          <div class="bn-title">${esc(p.title)}</div>
+          <div class="bn-meta">
+            <span>${esc(p.platform)}${p.outlier_ratio ? ` · ${fx(p.outlier_ratio)}×` : ''}</span>
+            <button type="button" class="bn-del" data-del-pin="${esc(p.pin_id)}" title="Remove pin">×</button>
+          </div>
+        </div>
+      </div>
+      <span class="port port-r"></span>
+    </div>`;
+  }).join('');
+
+  const cmpTable = dna.disList.length ? `
+    <h2>${esc(t('compare_head'))} (${dna.disList.length})</h2>
+    <div class="table-card"><table>
+      <thead><tr><th>Film</th><th class="num">Duration</th><th class="num">Shots</th><th class="num">CPM</th><th>Hook Archetype</th><th>Palette</th><th></th></tr></thead>
+      <tbody>${dna.disList.map(d => `<tr>
+        <td><b>${esc(d.title || d.slug)}</b><span class="kicker">${esc(d.platform)}</span></td>
+        <td class="num mono">${fx(d.duration_s)}s</td>
+        <td class="num mono">${d.shot_count}</td>
+        <td class="num mono"><b>${fx(d.cuts_per_minute)}</b></td>
+        <td class="dim">${esc(d.hook_archetype || '—')}</td>
+        <td>${dots(d.dominant_palette)}</td>
+        <td class="num"><button class="act-pill" data-open-dis="${esc(d.slug)}">X-Ray →</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>` : '';
+
+  out.innerHTML = `
+    <div class="remix-canvas" id="remix-canvas">
+      <svg class="board-wires" id="board-wires"></svg>
+      <div class="board-cols">
+        <div class="board-col" id="col-sources">
+          <div class="col-head"><span>${esc(t('col_sources'))}</span><span>${dna.disList.length + arr(b.pins).filter(p => p.connected !== false).length} active</span></div>
+          ${disNodes}${runNodes}${pinNodes}
+          ${(!disNodes && !runNodes && !pinNodes) ? '<p class="mute" style="padding:18px 6px">Run Discover or Dissect a video to populate nodes here.</p>' : ''}
+        </div>
+        <div class="board-col" id="col-dna">
+          <div class="col-head"><span>${esc(t('col_dna'))}</span><span>AUTO</span></div>
+          <div class="b-node dna" data-dna-node="pal">
+            <span class="port port-l"></span>
+            <div class="dna-kicker">${esc(t('dna_pal'))}</div>
+            <div class="dna-pal">${dna.palette.map(c => `<span style="background:${c}">${c}</span>`).join('')}</div>
+            <div class="bn-meta"><span>Blended from ${dna.disList.length} film(s)</span></div>
+            <span class="port port-r"></span>
+          </div>
+          <div class="b-node dna" data-dna-node="pace">
+            <span class="port port-l"></span>
+            <div class="dna-kicker">${esc(t('dna_pace'))}</div>
+            <div class="dna-big">${dna.cpm ? fx(dna.cpm) + ' CPM' : '—'} <span class="mute" style="font-size:13px;font-weight:500">· ${dna.avgSl ? fx(dna.avgSl) + 's avg shot' : 'no films'}</span></div>
+            <div class="bn-meta"><span>Median pacing target for your promo cut</span></div>
+            <span class="port port-r"></span>
+          </div>
+          <div class="b-node dna" data-dna-node="hooks">
+            <span class="port port-l"></span>
+            <div class="dna-kicker">${esc(t('dna_hooks'))}</div>
+            <ul class="dna-list">
+              ${dna.hookTypes.slice(0, 2).map(h => `<li><b>Hook:</b> ${esc(h)}</li>`).join('')}
+              ${dna.pains.slice(0, 3).map(x => `<li>• ${esc(x)}</li>`).join('')}
+              ${(!dna.hookTypes.length && !dna.pains.length) ? '<li class="mute">Connect a research run or pin Reddit/X threads</li>' : ''}
+            </ul>
+            <span class="port port-r"></span>
+          </div>
+        </div>
+        <div class="board-col" id="col-output">
+          <div class="col-head"><span>${esc(t('col_output'))}</span><span>${bp ? arr(bp.hook_variants).length + ' hooks' : 'READY'}</span></div>
+          <div class="b-node out-node" data-out-node="1">
+            <span class="port port-l"></span>
+            <div class="dna-kicker">${esc(t('out_kicker'))}</div>
+            <h3>${esc(bp?.product_name || S.project?.product_name || 'Your Product')}</h3>
+            ${h0
+              ? `<div class="out-quote">“${esc(h0.spoken_line)}”</div>
+                 <div class="bn-meta"><span class="bn-badge hot">${esc(h0.on_screen_text)}</span><span>${arr(bp.storyboard).length} beats</span></div>`
+              : '<p class="dim" style="margin-top:8px">Click Synthesize to generate 6 shootable 0–3s hooks & storyboard from the connected DNA.</p>'}
+            <div class="out-actions">
+              <button class="btn-dark btn-sm" type="button" data-act="board-synth">${esc(t('btn_board_synth'))}</button>
+              ${bp ? `<button class="act-pill" type="button" data-tab="blueprint">${esc(t('open_sim'))}</button>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    ${cmpTable}`;
+
+  requestAnimationFrame(drawBoardWires);
+}
+
+function drawBoardWires() {
+  const canvas = $('#remix-canvas'), svg = $('#board-wires');
+  if (!canvas || !svg || canvas.offsetWidth === 0) return;
+  const cr = canvas.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${cr.width} ${cr.height}`);
+  const srcs = $$('[data-src-node]', canvas);
+  const dnas = $$('[data-dna-node]', canvas);
+  const out = $('[data-out-node]', canvas);
+  const paths = [];
+
+  const bez = (x1, y1, x2, y2, stroke, width, dash = '', opacity = 0.7) => {
+    const dx = Math.max(36, Math.abs(x2 - x1) * 0.48);
+    return `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${width}" ${dash} opacity="${opacity}"/>`;
+  };
+
+  for (const sEl of srcs) {
+    const on = sEl.classList.contains('on');
+    const sr = sEl.getBoundingClientRect();
+    const x1 = sr.right - cr.left, y1 = sr.top + sr.height / 2 - cr.top;
+    const isDis = Boolean(sEl.dataset.boardDis);
+    const targets = isDis ? dnas : [dnas[2]].filter(Boolean);
+    for (const dEl of targets) {
+      const dr = dEl.getBoundingClientRect();
+      const x2 = dr.left - cr.left, y2 = dr.top + dr.height / 2 - cr.top;
+      paths.push(bez(x1, y1, x2, y2, on ? '#4f46e5' : '#cbd5e1', on ? 1.8 : 1.1, on ? '' : 'stroke-dasharray="4 4"', on ? 0.42 : 0.45));
+    }
+  }
+  if (out) {
+    const or = out.getBoundingClientRect();
+    const x2 = or.left - cr.left, y2 = or.top + or.height / 2 - cr.top;
+    for (const dEl of dnas) {
+      const dr = dEl.getBoundingClientRect();
+      const x1 = dr.right - cr.left, y1 = dr.top + dr.height / 2 - cr.top;
+      paths.push(bez(x1, y1, x2, y2, '#16181d', 2.0, '', 0.55));
+    }
+  }
+  svg.innerHTML = paths.join('');
+}
+
+async function saveBoardConnections() {
+  try {
+    S.board = await api('/api/board', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        connected_runs: arr(S.board.connected_runs),
+        connected_dissections: arr(S.board.connected_dissections),
+      }),
+    });
+  } catch {}
+}
+
+async function synthesizeFromBoard() {
+  const prod = ($('#bp-form').elements.product_name.value || S.project?.product_name || S.project?.name || 'Product').trim();
+  const summ = ($('#bp-form').elements.product_summary.value || S.project?.product_summary || 'Viral product promotion').trim();
+  const runId = arr(S.board.connected_runs)[0] || S.run?.run_id || null;
+  const disSlugs = arr(S.board.connected_dissections);
+  busy('board', t('busy_bp'), [$('#btn-board-synth')], async () => {
+    const bp = await api('/api/blueprints', {
+      json: {
+        product_name: prod,
+        product_summary: summ,
+        target_audience: S.project?.target_audience || 'tech builders, creators, and indie founders',
+        promo_goal: S.project?.promo_goal || 'viral awareness and signups',
+        research_run_id: runId,
+        dissection_slugs: disSlugs,
+      },
+    });
+    setBlueprint(bp);
+    await refreshWorkspace();
+    renderBoard();
+    toast('Blueprint synthesized from board');
+  });
+}
+
+window.addEventListener('resize', () => {
+  if (!$('#view-board')?.hidden) drawBoardWires();
+});
+
 /* ---------- events ---------- */
 document.addEventListener('mouseover', e => {
   const dot = e.target.closest('.dot-pt');
@@ -1313,6 +1579,59 @@ document.addEventListener('click', e => {
   if (hookCard && !e.target.closest('summary, details, button, a')) {
     S.activeHook = +hookCard.dataset.hookIdx;
     renderBlueprint();
+    return;
+  }
+
+  const delPin = e.target.closest('[data-del-pin]');
+  if (delPin) {
+    e.stopPropagation();
+    api(`/api/board/pins/${enc(delPin.dataset.delPin)}`, { method: 'DELETE' })
+      .then(nb => { S.board = nb; renderBoard(); renderTable(); });
+    return;
+  }
+  const bDis = e.target.closest('[data-board-dis]');
+  if (bDis) {
+    const slug = bDis.dataset.boardDis;
+    const set = new Set(arr(S.board.connected_dissections));
+    set.has(slug) ? set.delete(slug) : set.add(slug);
+    S.board.connected_dissections = [...set];
+    renderBoard();
+    saveBoardConnections();
+    return;
+  }
+  const bRun = e.target.closest('[data-board-run]');
+  if (bRun) {
+    const rid = bRun.dataset.boardRun;
+    const set = new Set(arr(S.board.connected_runs));
+    set.has(rid) ? set.delete(rid) : set.add(rid);
+    S.board.connected_runs = [...set];
+    renderBoard();
+    saveBoardConnections();
+    return;
+  }
+  const bPin = e.target.closest('[data-board-pin]');
+  if (bPin) {
+    api(`/api/board/pins/${enc(bPin.dataset.boardPin)}/toggle`, { method: 'POST' })
+      .then(nb => { S.board = nb; renderBoard(); });
+    return;
+  }
+  const pinBtn = e.target.closest('[data-pin-item]');
+  if (pinBtn) {
+    const it = arr(S.run?.items).find(x => x.id === pinBtn.dataset.pinItem);
+    if (it) {
+      api('/api/board/pins', {
+        json: {
+          kind: it.has_video ? 'video' : 'pain_thread',
+          platform: it.platform,
+          title: it.title,
+          url: it.url,
+          author: it.author || '',
+          thumbnail_url: resolveThumbUrl(it) || null,
+          outlier_ratio: it.metrics?.outlier_ratio ?? null,
+          views: it.views || 0,
+        },
+      }).then(nb => { S.board = nb; renderTable(); renderBoard(); toast(t('pinned_toast')); });
+    }
     return;
   }
 
@@ -1359,6 +1678,7 @@ document.addEventListener('click', e => {
   } else if (d.md) toggleMd(d.md);
   else if (d.act === 'use') { S.picked.add(S.dis.slug); renderChips(); tab('blueprint'); }
   else if (d.act === 'play-sim') playSim();
+  else if (d.act === 'board-synth') synthesizeFromBoard();
   else if (d.act === 'copy-hooks') copy(hooksMarkdown());
   else if (d.act === 'copy-md') copy(S.mdText);
 });
@@ -1495,14 +1815,36 @@ $('#new-proj-form').addEventListener('submit', async e => {
   }
 });
 
+
+$('#btn-board-synth')?.addEventListener('click', synthesizeFromBoard);
+$('#btn-add-note')?.addEventListener('click', () => {
+  const f = $('#board-note-form');
+  f.hidden = !f.hidden;
+  if (!f.hidden) f.elements.title.focus();
+});
+$('#board-note-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const title = (fd.get('title') || '').trim();
+  const url = (fd.get('url') || '').trim();
+  if (!title) return;
+  S.board = await api('/api/board/pins', { json: { kind: 'note', platform: 'note', title, url } });
+  e.target.reset();
+  e.target.hidden = true;
+  renderBoard();
+  toast(t('pinned_toast'));
+});
+
 /* ---------- init ---------- */
 (async function init() {
   applyStaticI18n();
   const hash = location.hash.slice(1);
-  if (['trends', 'dissect', 'blueprint'].includes(hash)) tab(hash);
+  if (['trends', 'dissect', 'board', 'blueprint'].includes(hash)) tab(hash);
   renderResearch();
   renderTrends();
   renderDissection();
+  renderBoard();
+  renderBoard();
   renderBlueprint();
 
   api('/api/health').then(h => {
@@ -1529,4 +1871,5 @@ $('#new-proj-form').addEventListener('submit', async e => {
   const preferredDis = dissections.find(d => d.slug === 'sandbox-e2e-short') || dissections[0];
   if (preferredDis) await loadDis(preferredDis.slug);
   if (blueprints[0]) await loadBp(idOf(blueprints[0]));
+  renderBoard();
 })();

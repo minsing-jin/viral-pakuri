@@ -152,3 +152,15 @@ def test_project_isolation(tmp_path: Path) -> None:
 
     s_default.delete_project(p2.project_id)
     assert len(s_default.list_projects()) == 1
+
+
+def test_project_board_pins_and_connections(tmp_path: Path) -> None:
+    from viral_pakuri.models import SwipePin
+
+    store = WorkspaceStore(tmp_path / "ws", project_id="board-test")
+    b = store.add_pin(SwipePin(pin_id="pin-1", kind="video", platform="youtube", title="507x Demo", url="https://youtube.com/watch?v=abc", outlier_ratio=507.2))
+    assert len(b.pins) == 1 and b.pins[0].connected is True
+    b2 = store.toggle_pin("pin-1")
+    assert b2.pins[0].connected is False
+    b3 = store.remove_pin("pin-1")
+    assert b3.pins == []

@@ -10,9 +10,9 @@ except ImportError:
     from mcp.server.fastmcp import FastMCP as _MCPServer  # type: ignore[no-redef]
 
 from viral_pakuri.dissector import VideoDissector
-from viral_pakuri.models import ResearchBrief
+from viral_pakuri.models import ResearchBrief, SwipePin
 from viral_pakuri.research import DeepResearchEngine
-from viral_pakuri.storage import DEFAULT_PROJECT_ID, WorkspaceStore
+from viral_pakuri.storage import DEFAULT_PROJECT_ID, WorkspaceStore, make_id
 from viral_pakuri.synthesizer import PakuriSynthesizer
 from viral_pakuri.trends import TrendRadarEngine
 
@@ -331,6 +331,43 @@ async def build_pakuri_blueprint(
         dissections=dissections,
     )
     return {"project_id": store.project_id, **bp.model_dump()}
+
+
+
+
+@mcp.tool()
+def manage_board(
+    action: Literal["get", "pin", "unpin", "set_connections"] = "get",
+    project_id: str = DEFAULT_PROJECT_ID,
+    title: str = "",
+    url: str = "",
+    platform: str = "note",
+    pin_id: str | None = None,
+    connected_dissections: list[str] | None = None,
+    connected_runs: list[str] | None = None,
+) -> dict[str, Any]:
+    """Inspect or update a project's Remix Board (pin references/notes or toggle connected dissections & research runs)."""
+    store = WorkspaceStore(project_id=project_id)
+    if action == "get":
+        return store.load_board().model_dump()
+    if action == "pin":
+        if not title:
+            return {"error": "Provide `title` to pin."}
+        pin = SwipePin(pin_id=make_id("pin", title[:20]), kind="note" if not url else "video", platform=platform, title=title, url=url)
+        return store.add_pin(pin).model_dump()
+    if action == "unpin":
+        if not pin_id:
+            return {"error": "Provide `pin_id` to unpin."}
+        return store.remove_pin(pin_id).model_dump()
+    if action == "set_connections":
+        b = store.load_board()
+        if connected_dissections is not None:
+            b.connected_dissections = connected_dissections
+        if connected_runs is not None:
+            b.connected_runs = connected_runs
+        store.save_board(b)
+        return b.model_dump()
+    return {"error": f"Unknown action: {action}"}
 
 
 @mcp.tool()

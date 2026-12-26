@@ -13,7 +13,9 @@ from viral_pakuri.config import get_settings
 from viral_pakuri.models import (
     PakuriBlueprint,
     Project,
+    ProjectBoard,
     ResearchRun,
+    SwipePin,
     TrendRadarRun,
     VideoDissection,
 )
@@ -203,6 +205,61 @@ class WorkspaceStore:
         if not pdir.exists():
             raise FileNotFoundError(f"Project '{pid}' not found")
         shutil.rmtree(pdir)
+
+
+    # --- Project Remix Board (Swipe Pins & Node Connections) ---
+    def load_board(self) -> ProjectBoard:
+        path = self.root / "board.json"
+        if path.exists():
+            try:
+                board = ProjectBoard.model_validate_json(path.read_text(encoding="utf-8"))
+                # Prune stale refs while auto-connecting newly dissected videos if empty
+                valid_dis = {d["slug"] for d in self.list_dissections()}
+                valid_runs = {r["run_id"] for r in self.list_research()}
+                board.connected_dissections = [s for s in board.connected_dissections if s in valid_dis]
+                board.connected_runs = [r for r in board.connected_runs if r in valid_runs]
+                return board
+            except Exception:
+                pass
+        # Default: auto-connect latest research run and up to 4 dissections
+        runs = self.list_research()
+        dis = self.list_dissections()
+        board = ProjectBoard(
+            project_id=self.project_id,
+            connected_runs=[runs[0]["run_id"]] if runs else [],
+            connected_dissections=[d["slug"] for d in dis[:4]],
+            pins=[],
+        )
+        self.save_board(board)
+        return board
+
+    def save_board(self, board: ProjectBoard) -> Path:
+        path = self.root / "board.json"
+        path.write_text(board.model_dump_json(indent=2), encoding="utf-8")
+        return path
+
+    def add_pin(self, pin: SwipePin) -> ProjectBoard:
+        board = self.load_board()
+        # Deduplicate by url or pin_id
+        if pin.url and any(p.url == pin.url for p in board.pins):
+            return board
+        board.pins.insert(0, pin)
+        self.save_board(board)
+        return board
+
+    def remove_pin(self, pin_id: str) -> ProjectBoard:
+        board = self.load_board()
+        board.pins = [p for p in board.pins if p.pin_id != pin_id]
+        self.save_board(board)
+        return board
+
+    def toggle_pin(self, pin_id: str) -> ProjectBoard:
+        board = self.load_board()
+        for p in board.pins:
+            if p.pin_id == pin_id:
+                p.connected = not p.connected
+        self.save_board(board)
+        return board
 
     # --- Research ---
     def save_research(self, run: ResearchRun) -> Path:

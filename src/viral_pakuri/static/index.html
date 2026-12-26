@@ -46,6 +46,10 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
         <span data-i18n="nav_dissect">Dissect</span>
       </button>
+      <button data-tab="board">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 6h4.5a3 3 0 0 1 3 3v0a3 3 0 0 0 1.5 2.6M7.5 18h4.5a3 3 0 0 0 3-3v0a3 3 0 0 1 1.5-2.6"/></svg>
+        <span data-i18n="nav_board">Remix Board</span>
+      </button>
       <button data-tab="blueprint">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
         <span data-i18n="nav_blueprint">Blueprint</span>
@@ -175,6 +179,29 @@
       </div>
       <p class="msg" id="dissect-msg" role="status"></p>
       <div id="dissect-out"></div>
+    </section>
+
+
+    <!-- VIEW 3.5: REMIX CANVAS BOARD (Poppy AI × FigJam × Motion Auto-Flow) -->
+    <section id="view-board" class="view" hidden>
+      <header class="view-head">
+        <div>
+          <h1 data-i18n="h_board">Remix Board</h1>
+          <p class="sub" data-i18n="sub_board">Toggle outlier films and pinned pain threads to remix palette, cut rhythm, and hook DNA into your blueprint.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="btn-add-note" class="btn-ghost" type="button" data-i18n="btn_add_note">+ Quick Note</button>
+          <button id="btn-board-synth" class="btn-dark" type="button" data-i18n="btn_board_synth">Synthesize Connected</button>
+        </div>
+      </header>
+
+      <form id="board-note-form" class="note-bar" hidden>
+        <input name="title" required autocomplete="off" data-i18n-ph="ph_note" placeholder="Add a creative insight, hook quote, or competitor URL to this board…">
+        <input name="url" autocomplete="off" placeholder="Optional URL">
+        <button class="btn-dark btn-sm" type="submit" data-i18n="btn_pin">Pin</button>
+      </form>
+      <p class="msg" id="board-msg" role="status"></p>
+      <div id="board-out"></div>
     </section>
 
     <!-- VIEW 4: BLUEPRINT & 9:16 PAKURI SIMULATOR -->

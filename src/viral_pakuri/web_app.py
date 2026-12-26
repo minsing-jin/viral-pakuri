@@ -16,10 +16,10 @@ from pydantic import BaseModel, Field
 from viral_pakuri import __version__
 from viral_pakuri.config import get_settings
 from viral_pakuri.dissector import VideoDissector
-from viral_pakuri.models import ResearchBrief
+from viral_pakuri.models import ProjectBoard, ResearchBrief, SwipePin
 from viral_pakuri.research import DeepResearchEngine
 from viral_pakuri.sandbox import SandboxRunner
-from viral_pakuri.storage import DEFAULT_PROJECT_ID, WorkspaceStore, slugify
+from viral_pakuri.storage import DEFAULT_PROJECT_ID, WorkspaceStore, make_id, slugify
 from viral_pakuri.synthesizer import PakuriSynthesizer
 from viral_pakuri.trends import TrendRadarEngine
 
@@ -186,7 +186,86 @@ def list_workspace(project_id: str = Query(default=DEFAULT_PROJECT_ID)) -> dict[
         "trends": store.list_trends(),
         "dissections": store.list_dissections(),
         "blueprints": store.list_blueprints(),
+        "board": store.load_board().model_dump(),
     }
+
+
+
+
+class PinCreateRequest(BaseModel):
+    kind: Literal["video", "pain_thread", "note"] = "video"
+    platform: str = "youtube"
+    title: str
+    url: str = ""
+    author: str = ""
+    thumbnail_url: str | None = None
+    outlier_ratio: float | None = None
+    views: int = 0
+    note: str = ""
+    dissection_slug: str | None = None
+
+
+class BoardConnectionsRequest(BaseModel):
+    connected_runs: list[str] | None = None
+    connected_dissections: list[str] | None = None
+
+
+@app.get("/api/board")
+def get_board(project_id: str = Query(default=DEFAULT_PROJECT_ID)) -> dict[str, Any]:
+    return _store(project_id).load_board().model_dump()
+
+
+@app.put("/api/board")
+def update_board_connections(
+    req: BoardConnectionsRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
+    board = store.load_board()
+    if req.connected_runs is not None:
+        board.connected_runs = req.connected_runs
+    if req.connected_dissections is not None:
+        board.connected_dissections = req.connected_dissections
+    store.save_board(board)
+    return board.model_dump()
+
+
+@app.post("/api/board/pins")
+def add_board_pin(
+    req: PinCreateRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
+    pin = SwipePin(
+        pin_id=make_id("pin", req.title[:20]),
+        kind=req.kind,
+        platform=req.platform,
+        title=req.title,
+        url=req.url,
+        author=req.author,
+        thumbnail_url=req.thumbnail_url,
+        outlier_ratio=req.outlier_ratio,
+        views=req.views,
+        note=req.note,
+        dissection_slug=req.dissection_slug,
+    )
+    return store.add_pin(pin).model_dump()
+
+
+@app.post("/api/board/pins/{pin_id}/toggle")
+def toggle_board_pin(
+    pin_id: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    return _store(project_id).toggle_pin(pin_id).model_dump()
+
+
+@app.delete("/api/board/pins/{pin_id}")
+def delete_board_pin(
+    pin_id: str,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    return _store(project_id).remove_pin(pin_id).model_dump()
 
 
 # --- Deep Research ---

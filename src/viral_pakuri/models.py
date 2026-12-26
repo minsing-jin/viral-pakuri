@@ -361,3 +361,30 @@ class PakuriBlueprint(BaseModel):
     platform_adaptations: dict[str, str] = Field(default_factory=dict)
     formula_md_path: str | None = None
     blueprint_md_path: str | None = None
+
+
+class SwipePin(BaseModel):
+    """Foreplay-style swiped outlier video or audience pain thread pinned to a project board."""
+
+    pin_id: str
+    kind: Literal["video", "pain_thread", "note"] = "video"
+    platform: str = "youtube"
+    title: str
+    url: str = ""
+    author: str = ""
+    thumbnail_url: str | None = None
+    outlier_ratio: float | None = None
+    views: int = 0
+    note: str = ""
+    dissection_slug: str | None = None
+    connected: bool = True
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class ProjectBoard(BaseModel):
+    """Persisted Poppy/FigJam-style Remix Canvas state for a project."""
+
+    project_id: str
+    connected_runs: list[str] = Field(default_factory=list)
+    connected_dissections: list[str] = Field(default_factory=list)
+    pins: list[SwipePin] = Field(default_factory=list)
