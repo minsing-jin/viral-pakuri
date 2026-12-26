@@ -4,233 +4,135 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>viral-pakuri — Creative Reverse-Engineering Studio</title>
+  <title>viral-pakuri</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-<div class="app">
-  <!-- Slim Apple/Attio-style Left Sidebar -->
-  <aside class="sidebar">
-    <div class="sb-brand">
-      <span class="sb-logo">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="brand-dot" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
       </span>
-      <span class="sb-name">viral-pakuri</span>
-    </div>
-
-    <div class="sb-project">
-      <div class="sb-proj-row">
-        <select id="project-select" class="sb-proj-select" aria-label="Active project"></select>
-        <button id="btn-new-proj" class="sb-proj-add" type="button" title="New project">+</button>
+      <div class="proj-wrap">
+        <select id="project-select" class="proj-select" aria-label="Project"></select>
+        <button id="btn-proj-menu" class="icon-btn" type="button" title="New or edit project">+</button>
       </div>
-      <form id="new-proj-form" class="sb-proj-form" hidden>
-        <input name="name" required autocomplete="off" data-i18n-ph="ph_proj_name" placeholder="Project / campaign name…">
-        <input name="product_summary" autocomplete="off" data-i18n-ph="ph_proj_sum" placeholder="One-line summary (optional)">
-        <div class="sb-proj-actions">
-          <button type="submit" class="btn-dark btn-xs" data-i18n="btn_create_proj">Create</button>
-          <button type="button" id="btn-cancel-proj" class="link" data-i18n="btn_cancel">Cancel</button>
-        </div>
-      </form>
     </div>
 
-    <nav class="sb-nav" aria-label="Workspace">
-      <button data-tab="research" aria-current="page">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <span data-i18n="nav_research">Discover</span>
-      </button>
-      <button data-tab="trends">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-        <span data-i18n="nav_trends">Trends</span>
-      </button>
-      <button data-tab="dissect">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
-        <span data-i18n="nav_dissect">Dissect</span>
-      </button>
-      <button data-tab="board">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="5" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 6h4.5a3 3 0 0 1 3 3v0a3 3 0 0 0 1.5 2.6M7.5 18h4.5a3 3 0 0 0 3-3v0a3 3 0 0 1 1.5-2.6"/></svg>
-        <span data-i18n="nav_board">Remix Board</span>
-      </button>
-      <button data-tab="blueprint">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
-        <span data-i18n="nav_blueprint">Blueprint</span>
-      </button>
+    <nav class="steps" aria-label="Workflow">
+      <button data-step="find" aria-current="page"><span class="step-n">1</span><span data-i18n="step_find">Find</span></button>
+      <button data-step="analyze"><span class="step-n">2</span><span data-i18n="step_analyze">Analyze</span></button>
+      <button data-step="script"><span class="step-n">3</span><span data-i18n="step_script">Script</span></button>
     </nav>
 
-    <div class="sb-lib">
-      <div class="sb-group">
-        <div class="sb-label" data-i18n="lib_runs">Research Runs</div>
-        <div id="sb-runs" class="sb-list"></div>
-      </div>
-      <div class="sb-group">
-        <div class="sb-label" data-i18n="lib_dissections">Dissected Films</div>
-        <div id="sb-dissections" class="sb-list"></div>
-      </div>
-      <div class="sb-group">
-        <div class="sb-label" data-i18n="lib_blueprints">Blueprints</div>
-        <div id="sb-blueprints" class="sb-list"></div>
-      </div>
+    <div class="tb-right">
+      <button id="lang-toggle" class="lang-btn" type="button">KO / EN</button>
     </div>
+  </header>
 
-    <div class="sb-foot">
-      <div id="status" class="sb-status"><i></i><span>connecting…</span></div>
-      <button id="lang-toggle" class="lang" type="button" title="Switch language (KO / EN)">KO / EN</button>
+  <!-- Lightweight Project Popover (Edit current or Create new — single source of truth for product brief) -->
+  <div id="proj-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="proj-modal-title" data-i18n="pm_title">Project Brief</h2>
+        <button id="btn-proj-close" class="icon-btn" type="button">×</button>
+      </div>
+      <div class="modal-tabs">
+        <button type="button" data-pmode="edit" aria-pressed="true" data-i18n="pm_edit">Current project</button>
+        <button type="button" data-pmode="new" aria-pressed="false" data-i18n="pm_new">New project</button>
+      </div>
+      <form id="proj-form" class="modal-form">
+        <label><span data-i18n="f_proj_name">Product / Campaign name</span><input name="name" required autocomplete="off" data-i18n-ph="ph_name" placeholder="e.g. viral-pakuri"></label>
+        <label><span data-i18n="f_proj_summary">What are you promoting? (1 line)</span><textarea name="product_summary" rows="2" required data-i18n-ph="ph_promoting" placeholder="What it does and why viewers should care…"></textarea></label>
+        <label><span data-i18n="f_audience">Target audience</span><input name="target_audience" data-i18n-ph="ph_audience" placeholder="indie founders, developers, creators"></label>
+        <label><span data-i18n="f_goal">Goal</span><input name="promo_goal" data-i18n-ph="ph_goal" placeholder="launch awareness and signups"></label>
+        <div class="modal-foot">
+          <button type="submit" class="btn-primary" data-i18n="btn_save">Save</button>
+        </div>
+      </form>
     </div>
-  </aside>
+  </div>
 
-  <!-- Clean Light Alabaster Workspace -->
-  <main class="canvas">
-    <!-- VIEW 1: DISCOVER (Spotlight Command Bar + Outlier Radar + 3-Col Visual Film Wall) -->
-    <section id="view-research" class="view">
-      <header class="view-head">
+  <main class="shell">
+    <!-- STEP 1: FIND BEST-CASE REFERENCES -->
+    <section id="view-find" class="view">
+      <div class="hero-bar">
         <div>
-          <h1 data-i18n="h_research">Discover Outliers</h1>
-          <p class="sub" data-i18n="sub_research">Find low-follower breakout videos and high-lift creative formats across YouTube, Reddit, X, and TikTok.</p>
+          <h1 data-i18n="h_find">Find what already works</h1>
+          <p class="lead" id="proj-brief-line"></p>
         </div>
-      </header>
+        <button id="btn-edit-brief" class="text-btn" type="button" data-i18n="btn_edit_brief">Edit brief</button>
+      </div>
 
-      <form id="research-form" class="spotlight-wrap">
-        <div class="spotlight">
-          <input name="product_name" class="sp-prod" required autocomplete="off" data-i18n-ph="ph_name" placeholder="Product">
-          <span class="sp-div"></span>
-          <input name="product_summary" class="sp-main" required autocomplete="off" data-i18n-ph="ph_promoting" placeholder="Describe what you're promoting and who it's for…">
-          <button class="btn-ghost" value="auto" data-i18n="btn_auto" title="End-to-end: Research -> Docker Dissect -> Blueprint">Auto Pakuri</button>
-          <button class="btn-dark" value="research" data-i18n="btn_research">Search</button>
-        </div>
-        <details class="opt-drawer">
-          <summary data-i18n="lbl_options">Filters &amp; targeting</summary>
-          <div class="opt-grid">
-            <label><span data-i18n="f_audience">Target audience</span><input name="target_audience" data-i18n-ph="ph_audience" placeholder="indie founders, creators"></label>
-            <label><span data-i18n="f_goal">Promo goal</span><input name="promo_goal" data-i18n-ph="ph_goal" placeholder="awareness and signups"></label>
-            <label><span data-i18n="f_tone">Visual tone</span><input name="tone" data-i18n-ph="ph_tone" placeholder="sharp, authentic"></label>
-            <label><span data-i18n="f_keywords">Keywords</span><input name="keywords" data-i18n-ph="ph_keywords" placeholder="comma separated"></label>
-            <label class="span2"><span data-i18n="f_refs">Reference URLs</span><input name="refs" data-i18n-ph="ph_refs" placeholder="optional seed URLs"></label>
-            <fieldset class="plat-set">
-              <legend data-i18n="f_platforms">Platforms</legend>
-              <label><input type="checkbox" name="platforms" value="youtube" checked>YouTube</label>
-              <label><input type="checkbox" name="platforms" value="reddit" checked>Reddit</label>
-              <label><input type="checkbox" name="platforms" value="x" checked>X</label>
-              <label><input type="checkbox" name="platforms" value="tiktok" checked>TikTok</label>
-            </fieldset>
-            <label><span data-i18n="f_format">Format</span><select name="format"></select></label>
-            <label><span data-i18n="f_window">Window</span><select name="window"></select></label>
-            <label><span data-i18n="f_rounds">Rounds</span><input name="rounds" type="number" min="1" max="3" placeholder="2"></label>
-          </div>
-        </details>
+      <form id="find-form" class="command-bar">
+        <svg class="cmd-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input name="query" autocomplete="off" data-i18n-ph="ph_cmd" placeholder="Search a topic, or paste any YouTube / Shorts / TikTok / X video URL…">
+        <label class="upload-link" title="Upload MP4">
+          <span data-i18n="btn_upload">Upload MP4</span>
+          <input id="upload" type="file" accept="video/*" class="sr">
+        </label>
+        <button class="btn-primary" type="submit" data-i18n="btn_go">Search</button>
       </form>
 
-      <div id="pipeline-theater" class="theater" hidden></div>
-      <p class="msg" id="research-msg" role="status"></p>
-      <div id="research-out"></div>
-    </section>
-
-    <!-- VIEW 2: LIVE TREND RADAR -->
-    <section id="view-trends" class="view" hidden>
-      <header class="view-head">
-        <div>
-          <h1 data-i18n="h_trends">Live Trend Radar</h1>
-          <p class="sub" data-i18n="sub_trends">Real-time momentum across YouTube Shorts (7d), TikTok Trending, Google Trends, and Hacker News.</p>
+      <div class="filter-row">
+        <div class="pills" id="find-pills">
+          <button class="pill" data-fmode="breakouts" aria-pressed="true" data-i18n="f_breakouts">Breakouts (3×+)</button>
+          <button class="pill" data-fmode="all" aria-pressed="false" data-i18n="f_all">All results</button>
+          <button class="pill" data-fmode="trending" aria-pressed="false" data-i18n="f_trending">Trending Shorts</button>
         </div>
-        <select id="trend-select" class="pill-select" aria-label="Saved trend radar"></select>
-      </header>
-
-      <form id="trend-form" class="spotlight-wrap">
-        <div class="spotlight">
-          <select name="region" class="sp-region" aria-label="Region">
+        <div class="filter-right">
+          <select id="trend-region" class="mini-select" hidden aria-label="Region">
             <option value="US">US</option>
             <option value="KR">KR</option>
             <option value="JP">JP</option>
-            <option value="GB">GB</option>
           </select>
-          <span class="sp-div"></span>
-          <input name="niche" class="sp-main" autocomplete="off" data-i18n-ph="ph_niche" placeholder="Optional niche (e.g. AI, SaaS, beauty) or leave blank for global trends…">
-          <button class="btn-dark" data-i18n="btn_trends">Scan live trends</button>
+          <select id="platform-filter" class="mini-select" aria-label="Platform">
+            <option value="">All platforms</option>
+          </select>
         </div>
-      </form>
-      <p class="msg" id="trend-msg" role="status"></p>
-      <div id="trend-out"></div>
-    </section>
-
-    <!-- VIEW 3: X-RAY VIDEO DISSECTOR (Apple Final Cut Cinema Matte on Light Studio) -->
-    <section id="view-dissect" class="view" hidden>
-      <header class="view-head">
-        <div>
-          <h1 data-i18n="h_dissect">X-Ray Dissector</h1>
-          <p class="sub" data-i18n="sub_dissect">Shot-by-shot camera motion, person framing, color palette, 0–3s hook forensics, and official VIDEO.md.</p>
-        </div>
-        <span id="sandbox-pill" class="badge-soft">sandbox</span>
-      </header>
-
-      <form id="dissect-form" class="spotlight-wrap">
-        <div class="spotlight">
-          <input name="source" class="sp-main" required autocomplete="off" aria-label="Video URL" data-i18n-ph="ph_url" placeholder="Paste any YouTube, Shorts, TikTok, Reels, X, or Reddit video URL…">
-          <label class="btn-ghost file-btn"><span data-i18n="lbl_upload">Upload MP4</span><input id="upload" type="file" accept="video/*" class="sr"></label>
-          <button class="btn-dark" data-i18n="btn_dissect">Dissect</button>
-        </div>
-      </form>
-      <div class="dissect-meta-bar">
-        <label class="inline-check"><input id="skip-vlm" type="checkbox"><span data-i18n="lbl_cv_only">CV only (skip VLM)</span></label>
-        <details class="opt-drawer inline-drawer">
-          <summary data-i18n="lbl_batch">Batch URLs</summary>
-          <form id="batch-form" class="batch-box">
-            <textarea name="sources" rows="3" data-i18n-ph="ph_batch" placeholder="Paste multiple URLs (one per line) to dissect inside the isolated Docker sandbox…"></textarea>
-            <button class="btn-dark btn-sm" type="submit" data-i18n="btn_batch">Dissect all URLs</button>
-          </form>
-        </details>
       </div>
-      <p class="msg" id="dissect-msg" role="status"></p>
-      <div id="dissect-out"></div>
+
+      <p class="status-line" id="find-msg" role="status"></p>
+
+      <!-- Already Analyzed Strip (instant 1-click access, replaces sidebar list) -->
+      <div id="analyzed-strip-wrap" class="analyzed-wrap" hidden>
+        <div class="section-kicker" data-i18n="k_analyzed">Analyzed in this project</div>
+        <div id="analyzed-strip" class="analyzed-strip"></div>
+      </div>
+
+      <div id="find-grid"></div>
     </section>
 
-
-    <!-- VIEW 3.5: REMIX CANVAS BOARD (Poppy AI × FigJam × Motion Auto-Flow) -->
-    <section id="view-board" class="view" hidden>
-      <header class="view-head">
-        <div>
-          <h1 data-i18n="h_board">Remix Board</h1>
-          <p class="sub" data-i18n="sub_board">Toggle outlier films and pinned pain threads to remix palette, cut rhythm, and hook DNA into your blueprint.</p>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button id="btn-add-note" class="btn-ghost" type="button" data-i18n="btn_add_note">+ Quick Note</button>
-          <button id="btn-board-synth" class="btn-dark" type="button" data-i18n="btn_board_synth">Synthesize Connected</button>
-        </div>
-      </header>
-
-      <form id="board-note-form" class="note-bar" hidden>
-        <input name="title" required autocomplete="off" data-i18n-ph="ph_note" placeholder="Add a creative insight, hook quote, or competitor URL to this board…">
-        <input name="url" autocomplete="off" placeholder="Optional URL">
-        <button class="btn-dark btn-sm" type="submit" data-i18n="btn_pin">Pin</button>
-      </form>
-      <p class="msg" id="board-msg" role="status"></p>
-      <div id="board-out"></div>
+    <!-- STEP 2: ANALYZE WHY IT WORKED -->
+    <section id="view-analyze" class="view" hidden>
+      <p class="status-line" id="analyze-msg" role="status"></p>
+      <div id="analyze-out"></div>
     </section>
 
-    <!-- VIEW 4: BLUEPRINT & 9:16 PAKURI SIMULATOR -->
-    <section id="view-blueprint" class="view" hidden>
-      <header class="view-head">
+    <!-- STEP 3: SHOOTABLE PAKURI SCRIPT -->
+    <section id="view-script" class="view" hidden>
+      <div class="hero-bar">
         <div>
-          <h1 data-i18n="h_blueprint">Pakuri Blueprint</h1>
-          <p class="sub" data-i18n="sub_blueprint">Turn measured outlier grammar into shootable 0–3s hooks, 9:16 timing previews, and shot-by-shot storyboards.</p>
+          <h1 data-i18n="h_script">Your Pakuri Script</h1>
+          <p class="lead" data-i18n="sub_script">Steal the winning rhythm, framing, and hook structure — rewritten for your product.</p>
         </div>
-      </header>
+        <div class="hero-actions">
+          <button id="btn-copy-script" class="btn-secondary" type="button" data-i18n="btn_copy_all" hidden>Copy script</button>
+          <button id="btn-gen-script" class="btn-primary" type="button" data-i18n="btn_gen">Generate script</button>
+        </div>
+      </div>
 
-      <form id="bp-form" class="spotlight-wrap">
-        <div class="spotlight">
-          <input name="product_name" class="sp-prod" required autocomplete="off" data-i18n-ph="ph_name" placeholder="Product">
-          <span class="sp-div"></span>
-          <input name="product_summary" class="sp-main" required autocomplete="off" data-i18n-ph="ph_summary" placeholder="One-line product value proposition…">
-          <select name="research_run_id" class="sp-run" aria-label="Research run"></select>
-          <button class="btn-ghost" value="hooks" data-i18n="btn_hooks_only">Hooks only</button>
-          <button class="btn-dark" value="build" data-i18n="btn_blueprint">Build blueprint</button>
-        </div>
-        <div id="chips" class="chips"></div>
-      </form>
-      <p class="msg" id="bp-msg" role="status"></p>
-      <div id="bp-out"></div>
+      <div id="ref-picker-wrap" class="ref-picker-wrap">
+        <span class="section-kicker" data-i18n="k_refs">Reference videos to model after</span>
+        <div id="ref-picker" class="ref-picker"></div>
+      </div>
+
+      <p class="status-line" id="script-msg" role="status"></p>
+      <div id="script-out"></div>
     </section>
   </main>
-</div>
 
-<div id="toast" role="status"></div>
-<script src="/static/app.js"></script>
+  <div id="toast" role="status"></div>
+  <script src="/static/app.js"></script>
 </body>
 </html>
