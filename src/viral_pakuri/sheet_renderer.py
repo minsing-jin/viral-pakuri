@@ -85,7 +85,8 @@ def render_ppm_sheet(bp: PakuriBlueprint, project_id: str) -> str:
   .grid {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }}
   .card {{ border: 1px solid #d8dce3; border-radius: 10px; overflow: hidden; break-inside: avoid; display: flex; flex-direction: column; }}
   .frame {{ position: relative; aspect-ratio: 16/9; background: #101218; }}
-  .frame img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+  .frame {{ overflow: hidden; }}
+  .frame img {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }}
   .num {{ position: absolute; top: 7px; left: 7px; background: rgba(17,19,24,.86); color: #fff; font: 700 10.5px monospace; padding: 2px 7px; border-radius: 4px; }}
   .tag {{ position: absolute; bottom: 7px; right: 7px; background: rgba(255,255,255,.92); color: #111318; font: 600 9.5px monospace; padding: 2px 6px; border-radius: 4px; }}
   .body {{ padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1; }}
