@@ -29,7 +29,7 @@ const I18N = {
     h_find: 'Find what already works', btn_edit_brief: 'Edit brief',
     ph_cmd: 'Search a topic, or paste any YouTube / Shorts / TikTok / X video URL…',
     btn_upload: 'Upload MP4', btn_go: 'Search',
-    f_breakouts: 'Breakouts (3×+)', f_all: 'All results', f_trending: 'Trending Shorts', f_best: 'Hall of Fame (13)', ls_title: 'Launch & Marketing Playbook', ls_pos: 'Positioning & Enemy', ls_proto: '2026 Modular Hook A/B/C Test Protocol', ls_rollout: 'Launch Rollout (D-3 → D+7)', btn_copy_post: 'Copy post',
+    f_breakouts: 'Breakouts (3×+)', f_all: 'All results', f_trending: 'Trending Shorts', f_best: 'Hall of Fame (13)', ls_title: 'Launch & Marketing Playbook', ls_pos: 'Positioning & Enemy', ls_proto: '2026 Modular Hook A/B/C Test Protocol', ls_rollout: 'Launch Rollout (D-3 → D+7)', btn_copy_post: 'Copy post', tab_board: 'Storyboard', tab_launch: 'Launch Playbook', lbl_open_hook: 'Opening Hook (0–3s)', btn_animatic: '▶ Preview 30s', anim_pause: '⏸ Pause', anim_play: '▶ Play', anim_close: 'Close', ins_editing: 'Editing Scene', refs_fold: 'Reference comparison',
     all_platforms: 'All platforms', k_analyzed: 'Analyzed in this project',
     hover_analyze: 'Analyze video →', hover_open: 'Open link ↗',
     empty_find: 'Search your topic above, paste a video URL, or click Trending Shorts to explore breakout hits.',
@@ -65,7 +65,7 @@ const I18N = {
     h_find: '이미 터진 레퍼런스 찾기', btn_edit_brief: '브리프 수정',
     ph_cmd: '주제 검색, 또는 YouTube · Shorts · TikTok · X 영상 URL 바로 붙여넣기…',
     btn_upload: 'MP4 업로드', btn_go: '검색',
-    f_breakouts: '떡상 이상치 (3×+)', f_all: '전체 결과', f_trending: '지금 뜨는 쇼츠', f_best: '베스트케이스 (13)', ls_title: '론칭 & 마케팅 실행 전략', ls_pos: '포지셔닝 · 타겟 적(Enemy)', ls_proto: '2026 현업 훅 A/B/C 합격 기준', ls_rollout: 'D-3 → D+7 론칭 타임라인', btn_copy_post: '카피 복사',
+    f_breakouts: '떡상 이상치 (3×+)', f_all: '전체 결과', f_trending: '지금 뜨는 쇼츠', f_best: '베스트케이스 (13)', ls_title: '론칭 & 마케팅 실행 전략', ls_pos: '포지셔닝 · 타겟 적(Enemy)', ls_proto: '2026 현업 훅 A/B/C 합격 기준', ls_rollout: 'D-3 → D+7 론칭 타임라인', btn_copy_post: '카피 복사', tab_board: '스토리보드', tab_launch: '론칭 전략', lbl_open_hook: '오프닝 훅 (0–3초)', btn_animatic: '▶ 30초 미리보기', anim_pause: '⏸ 일시정지', anim_play: '▶ 재생', anim_close: '닫기', ins_editing: '선택된 씬 편집', refs_fold: '참고 베스트케이스 비교',
     all_platforms: '전체 플랫폼', k_analyzed: '이 프로젝트에서 분석한 영상',
     hover_analyze: '영상 뜯어보기 →', hover_open: '원문 열기 ↗',
     empty_find: '위 검색창에 주제를 입력하거나 영상 URL을 바로 붙여넣으세요.',
@@ -127,6 +127,9 @@ const S = {
   bp: null,
   sbDirty: false,
   activeHookIdx: 0,
+  sbTab: 'board',
+  selBeat: 0,
+  anim: { open: false, playing: false, elapsed: 0, raf: null, lastTs: 0 },
   picked: new Set(),
   pmode: 'edit',
   ws: { research: [], trends: [], dissections: [], blueprints: [] },
@@ -660,171 +663,36 @@ function renderScript() {
     return;
   }
 
-  // 1. Best-Case Comparison & Adaptation Map
-  const refs = arr(bp.reference_summaries).length
-    ? arr(bp.reference_summaries)
-    : arr(bp.source_dissections).map(slug => {
-        const d = S.ws.dissections.find(x => x.slug === slug);
-        return d ? {
-          slug: d.slug, title: d.title || d.slug, duration_s: d.duration_s,
-          cuts_per_minute: d.cuts_per_minute, hook_archetype: d.hook_archetype,
-          palette: arr(d.dominant_palette).map(c => c.hex || c),
-          key_strength: `${d.hook_archetype || 'Hook'} · ${fx(d.cuts_per_minute)} CPM`,
-        } : null;
-      }).filter(Boolean);
-
-  const cmpHtml = (refs.length || arr(bp.adaptation_strategy).length) ? `
-    <div class="cmp-wrap">
-      <span class="section-kicker" style="margin-bottom:4px">${esc(t('cmp_title'))}</span>
-      ${refs.length ? `<div class="cmp-cards">${refs.map(r => `
-        <div class="cmp-card">
-          <img src="${shotFrameUrl(r.slug, 1)}" alt="" onerror="this.style.display='none'">
-          <div style="min-width:0;flex:1">
-            <b>${esc(r.title)}</b>
-            <span>${esc(r.key_strength || `${fx(r.cuts_per_minute)} CPM`)}</span>
-            <div class="dots">${arr(r.palette).slice(0, 5).filter(hex).map(c => `<i style="background:${c}"></i>`).join('')}</div>
-          </div>
-        </div>`).join('')}</div>` : ''}
-      ${arr(bp.adaptation_strategy).length ? `<ul class="adapt-list">${bp.adaptation_strategy.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    </div>` : '';
-
-  // 2. Provenance-Backed 0-3s Hook Cards (top 3 + expandable rest)
+  const beats = arr(bp.storyboard);
+  if (S.selBeat >= beats.length) S.selBeat = Math.max(0, beats.length - 1);
   const hooks = arr(bp.hook_variants);
-  const top3 = hooks.slice(0, 3);
-  const rest = hooks.slice(3);
   const fallbackSlug = arr(bp.source_dissections)[0] || S.dis?.slug || '';
 
-  const hookCard = (h, idx) => {
-    const srcSlug = h.source_slug || fallbackSlug;
-    const srcShot = h.source_shot || 1;
-    const refImg = shotFrameUrl(srcSlug, srcShot);
-    const provText = h.borrowed_element || h.inspired_by || (srcSlug ? `${srcSlug} #${String(srcShot).padStart(2, '0')}` : '');
-    const isActive = idx === S.activeHookIdx;
-    const hCode = String.fromCharCode(65 + (idx % 26));
-    return `<article class="h-card ${isActive ? 'active-hook' : ''}">
-      <div class="h-ref">
-        ${refImg ? `<img src="${refImg}" alt="Borrowed reference shot" onerror="this.src='${shotFrameUrl(srcSlug, 1)}'">` : ''}
-        <span>HOOK ${hCode} · ${srcSlug ? `${esc(srcSlug.slice(0, 14))} #${String(srcShot).padStart(2, '0')}` : esc(t('orig_ref'))}</span>
+  // Top Calm Sub-Navigation Bar: [ Storyboard | Launch Playbook ] + Right Actions
+  const subbar = `
+    <div class="sb-subbar">
+      <div class="sb-seg" role="tablist">
+        <button type="button" data-sbtab="board" aria-pressed="${S.sbTab === 'board'}">${esc(t('tab_board'))} (${beats.length})</button>
+        <button type="button" data-sbtab="launch" aria-pressed="${S.sbTab === 'launch'}">${esc(t('tab_launch'))}</button>
       </div>
-      <div>
-        <div class="h-top-row">
-          ${provText ? `<div class="prov-pill">← <b>${esc(srcSlug || 'Ref')} #${String(srcShot).padStart(2, '0')}</b> · ${esc(provText)}</div>` : '<span></span>'}
-          <button type="button" class="hook-apply-btn ${isActive ? 'applied' : ''}" data-apply-hook="${idx}">${esc(isActive ? t('btn_applied_hook') : t('btn_apply_hook'))}</button>
-        </div>
-        <div class="h-kicker">HOOK ${hCode} · ${esc(human(h.archetype))} · ${esc(h.time_window)}</div>
-        <div class="h-quote" contenteditable="true" data-edit-hook="${idx}" data-hfield="spoken_line">${esc(h.spoken_line)}</div>
-        <div class="h-caption" contenteditable="true" data-edit-hook="${idx}" data-hfield="on_screen_text">${esc(h.on_screen_text)}</div>
-        <p class="h-dir">${esc(h.visual_direction)}</p>
-        <details class="h-more">
-          <summary>${esc(t('more_cues'))}</summary>
-          <div class="h-more-grid">
-            <div><b>Framing:</b> ${esc(h.person_placement)}</div>
-            <div><b>Camera:</b> ${esc(h.camera_and_motion)}</div>
-            <div><b>Color:</b> ${esc(h.color_and_lighting)}</div>
-            <div><b>Audio:</b> ${esc(h.audio_cue)}</div>
-          </div>
-        </details>
-      </div>
-    </article>`;
-  };
-
-  // 3. Editable Visual Storyboard Grid with AI Frame Generation
-  const beats = arr(bp.storyboard);
-  const bar = beats.length ? `<div class="t-bar">${beats.map(b => {
-    const role = String(b.narrative_role || '').toLowerCase();
-    return `<div class="t-seg ${role === 'hook' ? 'hook' : ''}" style="flex:${Math.max(1, +b.duration_s || 3)}">${esc(role.toUpperCase())} ${fx(b.duration_s)}s</div>`;
-  }).join('')}</div>` : '';
-
-  const sceneCards = beats.map((b, idx) => {
-    const srcSlug = b.source_slug || fallbackSlug;
-    const srcShot = b.source_shot || 1;
-    const hasGen = Boolean(b.generated_image_path);
-    const imgSrc = hasGen ? bpArtifactUrl(bp.blueprint_id, b.generated_image_path) : shotFrameUrl(srcSlug, srcShot);
-    const isHook = String(b.narrative_role || '').toLowerCase() === 'hook';
-    return `<article class="sb-card" data-beat-idx="${idx}">
-      <div class="sb-frame">
-        ${imgSrc ? `<img class="${hasGen ? '' : 'ref-dim'}" src="${imgSrc}" alt="Scene ${b.beat_number}" onerror="this.style.display='none'">` : ''}
-        <div class="sb-frame-top">
-          <span class="sb-num ${isHook ? 'hook' : ''}">#${String(b.beat_number).padStart(2, '0')} · ${esc(b.time_range)} · ${esc(String(b.narrative_role || '').toUpperCase())}</span>
-        </div>
-        <div class="sb-frame-btns">
-          <span class="sb-ref-badge">${hasGen ? 'AI STORYBOARD' : (srcSlug ? `REF: ${esc(srcSlug.slice(0, 14))} #${String(srcShot).padStart(2, '0')}` : 'NO IMAGE')}</span>
-          <button type="button" class="sb-gen-btn" data-gen-beat="${b.beat_number}">${esc(hasGen ? t('btn_regen_img') : t('btn_gen_img'))}</button>
-        </div>
-      </div>
-      <div class="sb-body">
-        ${b.borrowed_element ? `<div class="sb-borrowed">← <b>${esc(srcSlug || 'Ref')} #${String(srcShot).padStart(2, '0')}</b>: ${esc(b.borrowed_element)}</div>` : ''}
-        <div class="sb-field">
-          <label>${esc(t('lbl_say'))}</label>
-          <textarea rows="2" data-edit-beat="${idx}" data-bfield="spoken_script">${esc(b.spoken_script)}</textarea>
-        </div>
-        <div class="sb-field">
-          <label>${esc(t('lbl_osd'))}</label>
-          <input class="mono-in" data-edit-beat="${idx}" data-bfield="on_screen_text" value="${esc(b.on_screen_text)}">
-        </div>
-        <div class="sb-field">
-          <label>${esc(t('lbl_vis'))}</label>
-          <textarea rows="2" data-edit-beat="${idx}" data-bfield="visual_action">${esc(b.visual_action)}</textarea>
-        </div>
-        <details class="h-more">
-          <summary>${esc(t('lbl_prompt'))}</summary>
-          <div style="display:grid;gap:6px;margin-top:8px">
-            <div class="sb-field">
-              <label>${esc(t('lbl_swap_ref'))}</label>
-              <div class="ref-swap-row">
-                <select data-swap-slug="${idx}">
-                  <option value="">—</option>
-                  ${S.ws.dissections.map(d => `<option value="${esc(d.slug)}" ${d.slug === srcSlug ? 'selected' : ''}>${esc(d.title || d.slug)}</option>`).join('')}
-                </select>
-                <input type="number" min="1" max="50" data-swap-shot="${idx}" value="${srcShot}" title="Shot #">
-              </div>
-            </div>
-            <div class="sb-field">
-              <label>Image Prompt</label>
-              <textarea rows="2" data-edit-beat="${idx}" data-bfield="image_prompt">${esc(b.image_prompt || '')}</textarea>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-              <div class="sb-field"><label>Scale</label><input data-edit-beat="${idx}" data-bfield="shot_scale" value="${esc(b.shot_scale)}"></div>
-              <div class="sb-field"><label>Camera</label><input data-edit-beat="${idx}" data-bfield="camera_move" value="${esc(b.camera_move)}"></div>
-            </div>
-          </div>
-        </details>
-        <div class="sb-foot">
-          <div class="dots">${arr(b.color_tokens).filter(hex).map(c => `<i style="background:${c}" title="${c}"></i>`).join('')}</div>
-          <div class="sb-mini-acts">
-            <button type="button" data-move-beat="${idx}" data-dir="-1" title="Move left">←</button>
-            <button type="button" data-move-beat="${idx}" data-dir="1" title="Move right">→</button>
-            <button type="button" class="del" data-del-beat="${idx}" title="Delete scene">×</button>
-          </div>
-        </div>
-      </div>
-    </article>`;
-  }).join('');
-
-  out.innerHTML = `
-    ${cmpHtml}
-    <div class="hook-cards">${top3.map((h, i) => hookCard(h, i)).join('')}</div>
-    ${rest.length ? `<details class="deep-fold"><summary>${esc(t('show_more_hooks', rest.length))}</summary><div class="hook-cards" style="margin-top:14px">${rest.map((h, i) => hookCard(h, i + 3)).join('')}</div></details>` : ''}
-
-    <div class="sb-toolbar">
-      <h2>${esc(t('sb_title'))} (${beats.length})</h2>
       <div class="sb-tools">
-        <button type="button" class="btn-secondary btn-sm" data-act="add-scene">${esc(t('btn_add_scene'))}</button>
-        <button type="button" class="btn-secondary btn-sm" data-act="gen-all-img">${esc(t('btn_gen_all_img'))}</button>
-        <a class="btn-secondary btn-sm" style="display:inline-flex;align-items:center" href="/api/blueprints/${enc(bp.blueprint_id)}/sheet?project_id=${enc(S.projectId)}" target="_blank" rel="noopener">${esc(t('btn_print_sheet'))}</a>
-        <button type="button" id="btn-save-sb" class="btn-primary btn-sm ${S.sbDirty ? 'btn-save-dirty' : ''}" data-act="save-sb">${esc(t('btn_save_sb'))}</button>
+        ${S.sbTab === 'board' ? `
+          <button type="button" class="btn-secondary btn-sm" data-act="open-animatic">${esc(t('btn_animatic'))}</button>
+          <a class="btn-secondary btn-sm" style="display:inline-flex;align-items:center" href="/api/blueprints/${enc(bp.blueprint_id)}/sheet?project_id=${enc(S.projectId)}" target="_blank" rel="noopener">${esc(t('btn_print_sheet'))}</a>
+          <button type="button" id="btn-save-sb" class="btn-primary btn-sm ${S.sbDirty ? 'btn-save-dirty' : ''}" data-act="save-sb">${esc(t('btn_save_sb'))}</button>
+        ` : `
+          <a class="btn-secondary btn-sm" style="display:inline-flex;align-items:center" href="/api/blueprints/${enc(bp.blueprint_id)}/sheet?project_id=${enc(S.projectId)}" target="_blank" rel="noopener">${esc(t('btn_print_sheet'))}</a>
+        `}
       </div>
-    </div>
-    ${bar}
-    <div class="sb-grid">${sceneCards}</div>
+    </div>`;
 
-    ${(() => {
-      const ls = bp.launch_strategy || {};
-      const chs = arr(ls.channel_plays);
-      const ros = arr(ls.rollout_plan);
-      if (!chs.length && !ls.positioning_angle) return '';
-      return `<section class="ls-wrap">
-        <h2 style="font-size:19px;font-weight:700;letter-spacing:-0.02em">${esc(t('ls_title'))}</h2>
+  // TAB 2: DEDICATED LAUNCH & MARKETING PLAYBOOK VIEW (ZERO STORYBOARD CLUTTER)
+  if (S.sbTab === 'launch') {
+    const ls = bp.launch_strategy || {};
+    const chs = arr(ls.channel_plays);
+    const ros = arr(ls.rollout_plan);
+    out.innerHTML = `${subbar}
+      <section class="ls-wrap" style="margin-top:4px">
         <div class="ls-head-card">
           <div class="t-label" style="margin:0">${esc(t('ls_pos'))}</div>
           <div class="ls-pos">${esc(ls.positioning_angle || '')}</div>
@@ -850,15 +718,270 @@ function renderScript() {
               <div class="ro-asset">${esc(st.asset)}</div>
             </div>`).join('')}</div>
         </div>` : ''}
+        <details class="deep-fold">
+          <summary>${esc(t('platform_tips'))}</summary>
+          <ul class="clean-list" style="margin-top:10px">
+            ${Object.entries(bp.platform_adaptations || {}).map(([k, v]) => `<li><b>${esc(human(k).toUpperCase())}:</b> ${esc(v)}</li>`).join('')}
+          </ul>
+        </details>
       </section>`;
-    })()}
+    return;
+  }
 
+  // TAB 1: HORIZONTAL FILMSTRIP STORYBOARD + FOCUSED SINGLE-SCENE INSPECTOR
+  const activeHook = hooks[S.activeHookIdx] || hooks[0];
+  const hookStrip = hooks.length ? `
+    <div class="hook-strip">
+      <div class="hook-strip-left">
+        <span class="hook-strip-lbl">${esc(t('lbl_open_hook'))}</span>
+        <div class="hook-pills">
+          ${hooks.slice(0, 4).map((h, i) => {
+            const code = String.fromCharCode(65 + i);
+            return `<button type="button" class="hook-pill" data-apply-hook="${i}" aria-pressed="${i === S.activeHookIdx}">HOOK ${code}</button>`;
+          }).join('')}
+        </div>
+      </div>
+      ${activeHook ? `<div class="hook-strip-meta"><b>${esc(human(activeHook.archetype))}</b> · "${esc(activeHook.spoken_line)}"</div>` : ''}
+    </div>` : '';
+
+  const bar = beats.length ? `<div class="t-bar">${beats.map((b, i) => {
+    const role = String(b.narrative_role || '').toLowerCase();
+    return `<div class="t-seg ${role === 'hook' ? 'hook' : ''} ${i === S.selBeat ? 'active' : ''}" data-sel-beat="${i}" style="flex:${Math.max(1, +b.duration_s || 3)}">#${String(b.beat_number).padStart(2, '0')} ${esc(role.toUpperCase())} ${fx(b.duration_s)}s</div>`;
+  }).join('')}</div>` : '';
+
+  // Pure Visual Horizontal Filmstrip (ZERO form inputs inside cards!)
+  const stripHtml = beats.map((b, idx) => {
+    const srcSlug = b.source_slug || fallbackSlug;
+    const srcShot = b.source_shot || 1;
+    const hasGen = Boolean(b.generated_image_path);
+    const imgSrc = hasGen ? bpArtifactUrl(bp.blueprint_id, b.generated_image_path) : shotFrameUrl(srcSlug, srcShot);
+    const isHook = String(b.narrative_role || '').toLowerCase() === 'hook';
+    const prov = b.borrowed_element || (srcSlug ? `${srcSlug} #${String(srcShot).padStart(2, '0')}` : '');
+    return `${idx > 0 ? '<span class="fs-arrow" aria-hidden="true">→</span>' : ''}
+      <article class="fs-card ${idx === S.selBeat ? 'active' : ''}" data-sel-beat="${idx}">
+        <div class="fs-thumb">
+          ${imgSrc ? `<img class="${hasGen ? '' : 'ref-dim'}" src="${imgSrc}" alt="Scene ${b.beat_number}" onerror="this.style.display='none'">` : ''}
+          <span class="fs-pill-l ${isHook ? 'hook' : ''}">#${String(b.beat_number).padStart(2, '0')} · ${esc(b.time_range)}</span>
+          <span class="fs-pill-r ${hasGen ? 'ai' : ''}">${hasGen ? 'AI' : 'REF'}</span>
+        </div>
+        <div class="fs-body">
+          <div class="fs-say" data-fs-say="${idx}">${esc(b.spoken_script)}</div>
+          <div class="fs-osd" data-fs-osd="${idx}">${esc(b.on_screen_text)}</div>
+          <div class="fs-prov">← ${esc(srcSlug ? `${srcSlug.slice(0, 16)} #${String(srcShot).padStart(2, '0')}` : 'Ref')}${prov ? ` · ${esc(prov)}` : ''}</div>
+        </div>
+      </article>`;
+  }).join('');
+
+  // Focused Single-Scene Inspector (ONLY for the 1 currently selected scene)
+  const sb = beats[S.selBeat];
+  let inspectorHtml = '';
+  if (sb) {
+    const idx = S.selBeat;
+    const srcSlug = sb.source_slug || fallbackSlug;
+    const srcShot = sb.source_shot || 1;
+    const hasGen = Boolean(sb.generated_image_path);
+    const imgSrc = hasGen ? bpArtifactUrl(bp.blueprint_id, sb.generated_image_path) : shotFrameUrl(srcSlug, srcShot);
+    inspectorHtml = `
+      <section class="sb-inspector" aria-label="Scene Inspector">
+        <div class="ins-left">
+          <div class="ins-preview">
+            ${imgSrc ? `<img src="${imgSrc}" alt="Scene ${sb.beat_number}">` : ''}
+            <span class="fs-pill-l ${String(sb.narrative_role || '').toLowerCase() === 'hook' ? 'hook' : ''}">#${String(sb.beat_number).padStart(2, '0')} · ${esc(sb.time_range)} · ${esc(String(sb.narrative_role || '').toUpperCase())}</span>
+          </div>
+          <div class="ins-btn-row">
+            <button type="button" class="btn-primary btn-sm" data-gen-beat="${sb.beat_number}">${esc(hasGen ? t('btn_regen_img') : t('btn_gen_img'))}</button>
+            <button type="button" class="btn-secondary btn-sm" data-act="gen-all-img">${esc(t('btn_gen_all_img'))}</button>
+          </div>
+          <div class="sb-field">
+            <label>${esc(t('lbl_swap_ref'))}</label>
+            <div class="ref-swap-row">
+              <select data-swap-slug="${idx}">
+                <option value="">—</option>
+                ${S.ws.dissections.map(d => `<option value="${esc(d.slug)}" ${d.slug === srcSlug ? 'selected' : ''}>${esc(d.title || d.slug)}</option>`).join('')}
+              </select>
+              <input type="number" min="1" max="50" data-swap-shot="${idx}" value="${srcShot}" title="Shot #">
+            </div>
+          </div>
+          ${sb.borrowed_element ? `<div class="sb-borrowed">← <b>${esc(srcSlug || 'Ref')} #${String(srcShot).padStart(2, '0')}</b>: ${esc(sb.borrowed_element)}</div>` : ''}
+        </div>
+        <div class="ins-right">
+          <div class="ins-head">
+            <span class="ins-title">${esc(t('ins_editing'))} #${String(sb.beat_number).padStart(2, '0')} (${esc(sb.time_range)})</span>
+            <div class="sb-mini-acts">
+              <button type="button" data-move-beat="${idx}" data-dir="-1" title="Move left">←</button>
+              <button type="button" data-move-beat="${idx}" data-dir="1" title="Move right">→</button>
+              <button type="button" class="del" data-del-beat="${idx}" title="Delete scene">×</button>
+            </div>
+          </div>
+          <div class="sb-field">
+            <label>${esc(t('lbl_say'))}</label>
+            <textarea rows="2" data-edit-beat="${idx}" data-bfield="spoken_script">${esc(sb.spoken_script)}</textarea>
+          </div>
+          <div class="ins-grid-2">
+            <div class="sb-field">
+              <label>${esc(t('lbl_osd'))}</label>
+              <input class="mono-in" data-edit-beat="${idx}" data-bfield="on_screen_text" value="${esc(sb.on_screen_text)}">
+            </div>
+            <div class="sb-field">
+              <label>Scale · Camera</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                <input data-edit-beat="${idx}" data-bfield="shot_scale" value="${esc(sb.shot_scale)}">
+                <input data-edit-beat="${idx}" data-bfield="camera_move" value="${esc(sb.camera_move)}">
+              </div>
+            </div>
+          </div>
+          <div class="sb-field">
+            <label>${esc(t('lbl_vis'))}</label>
+            <textarea rows="2" data-edit-beat="${idx}" data-bfield="visual_action">${esc(sb.visual_action)}</textarea>
+          </div>
+          <details class="h-more">
+            <summary>${esc(t('lbl_prompt'))}</summary>
+            <div class="sb-field" style="margin-top:8px">
+              <label>AI Image Prompt</label>
+              <textarea rows="2" data-edit-beat="${idx}" data-bfield="image_prompt">${esc(sb.image_prompt || '')}</textarea>
+            </div>
+          </details>
+        </div>
+      </section>`;
+  }
+
+  // Collapsed Reference Comparison (out of the way until opened)
+  const refs = arr(bp.reference_summaries).length
+    ? arr(bp.reference_summaries)
+    : arr(bp.source_dissections).map(slug => {
+        const d = S.ws.dissections.find(x => x.slug === slug);
+        return d ? { slug: d.slug, title: d.title || d.slug, cuts_per_minute: d.cuts_per_minute, palette: arr(d.dominant_palette).map(c => c.hex || c), key_strength: `${d.hook_archetype || 'Hook'} · ${fx(d.cuts_per_minute)} CPM` } : null;
+      }).filter(Boolean);
+
+  const refsFold = refs.length ? `
     <details class="deep-fold">
-      <summary>${esc(t('platform_tips'))}</summary>
-      <ul class="clean-list" style="margin-top:10px">
-        ${Object.entries(bp.platform_adaptations || {}).map(([k, v]) => `<li><b>${esc(human(k).toUpperCase())}:</b> ${esc(v)}</li>`).join('')}
-      </ul>
-    </details>`;
+      <summary>${esc(t('refs_fold'))} (${refs.length})</summary>
+      <div class="cmp-cards" style="margin-top:12px">${refs.map(r => `
+        <div class="cmp-card">
+          <img src="${shotFrameUrl(r.slug, 1)}" alt="" onerror="this.style.display='none'">
+          <div style="min-width:0;flex:1">
+            <b>${esc(r.title)}</b>
+            <span>${esc(r.key_strength || `${fx(r.cuts_per_minute)} CPM`)}</span>
+            <div class="dots">${arr(r.palette).slice(0, 5).filter(hex).map(c => `<i style="background:${c}"></i>`).join('')}</div>
+          </div>
+        </div>`).join('')}</div>
+      ${arr(bp.adaptation_strategy).length ? `<ul class="adapt-list" style="margin-top:10px">${bp.adaptation_strategy.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    </details>` : '';
+
+  out.innerHTML = `
+    ${subbar}
+    ${hookStrip}
+    ${bar}
+    <div class="filmstrip-wrap">
+      <div class="filmstrip" id="sb-filmstrip">
+        ${stripHtml}
+        <button type="button" class="fs-add" data-act="add-scene"><span style="font-size:22px">+</span><span>${esc(t('btn_add_scene').replace(/^\+\s*/, ''))}</span></button>
+      </div>
+    </div>
+    ${inspectorHtml}
+    ${refsFold}`;
+}
+
+/* ---------- 30-Second Animatic Preview Player ---------- */
+function animTotalDur() {
+  return arr(S.bp?.storyboard).reduce((acc, b) => acc + Math.max(1.5, +b.duration_s || 4), 0) || 1;
+}
+
+function animBeatAt(sec) {
+  const beats = arr(S.bp?.storyboard);
+  let cur = 0;
+  for (let i = 0; i < beats.length; i++) {
+    const d = Math.max(1.5, +beats[i].duration_s || 4);
+    if (sec < cur + d || i === beats.length - 1) return { idx: i, beat: beats[i], start: cur, dur: d };
+    cur += d;
+  }
+  return null;
+}
+
+function renderAnimaticFrame() {
+  const modal = $('#anim-modal');
+  if (!S.anim.open || !S.bp) { modal.hidden = true; return; }
+  const total = animTotalDur();
+  const info = animBeatAt(S.anim.elapsed);
+  if (!info) return;
+  const { idx, beat } = info;
+  const fallbackSlug = arr(S.bp.source_dissections)[0] || '';
+  const srcSlug = beat.source_slug || fallbackSlug;
+  const srcShot = beat.source_shot || 1;
+  const hasGen = Boolean(beat.generated_image_path);
+  const imgSrc = hasGen ? bpArtifactUrl(S.bp.blueprint_id, beat.generated_image_path) : shotFrameUrl(srcSlug, srcShot);
+  const hooks = arr(S.bp.hook_variants);
+  const pct = Math.min(100, (S.anim.elapsed / total) * 100);
+
+  modal.hidden = false;
+  modal.innerHTML = `
+    <div class="anim-stage">
+      <div class="anim-top">
+        <span>ANIMATIC PREVIEW · #${String(beat.beat_number).padStart(2, '0')} / ${arr(S.bp.storyboard).length} · ${S.anim.elapsed.toFixed(1)}s / ${total.toFixed(1)}s</span>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${hooks.slice(0, 3).map((_, i) => `<button type="button" class="anim-btn" style="padding:3px 9px;font-size:11px" data-anim-hook="${i}" aria-pressed="${i === S.activeHookIdx}">HOOK ${String.fromCharCode(65 + i)}</button>`).join('')}
+          <button type="button" class="anim-btn" data-act="close-animatic">${esc(t('anim_close'))} ✕</button>
+        </div>
+      </div>
+      <div class="anim-screen ${S.anim.playing ? 'playing' : ''}">
+        ${imgSrc ? `<img src="${imgSrc}" alt="Scene ${beat.beat_number}">` : ''}
+        <span class="anim-badge">#${String(beat.beat_number).padStart(2, '0')} · ${esc(beat.time_range)} · ${esc(String(beat.narrative_role || '').toUpperCase())}</span>
+        ${beat.on_screen_text ? `<div class="anim-caption">${esc(beat.on_screen_text)}</div>` : ''}
+      </div>
+      <div class="anim-prog"><div class="anim-prog-fill" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="anim-controls">
+        <div class="anim-spoken">"${esc(beat.spoken_script)}"</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" class="anim-btn" data-anim-step="-1">← Prev</button>
+          <button type="button" class="anim-btn primary" data-act="toggle-animatic">${esc(S.anim.playing ? t('anim_pause') : t('anim_play'))}</button>
+          <button type="button" class="anim-btn" data-anim-step="1">Next →</button>
+        </div>
+        <span style="font:11.5px var(--mono);color:#8f9ab0">${esc(beat.visual_action || '')}</span>
+      </div>
+    </div>`;
+}
+
+function tickAnimatic(ts) {
+  if (!S.anim.open || !S.anim.playing) { S.anim.raf = null; return; }
+  if (!S.anim.lastTs) S.anim.lastTs = ts;
+  const dt = Math.min(0.2, (ts - S.anim.lastTs) / 1000);
+  S.anim.lastTs = ts;
+  const prevIdx = animBeatAt(S.anim.elapsed)?.idx;
+  S.anim.elapsed += dt;
+  const total = animTotalDur();
+  if (S.anim.elapsed >= total) S.anim.elapsed = 0;
+  const nextIdx = animBeatAt(S.anim.elapsed)?.idx;
+  if (nextIdx !== prevIdx) {
+    renderAnimaticFrame();
+  } else {
+    const fill = $('.anim-prog-fill');
+    if (fill) fill.style.width = `${Math.min(100, (S.anim.elapsed / total) * 100).toFixed(1)}%`;
+    const topSpan = $('.anim-top span');
+    if (topSpan && nextIdx !== undefined) {
+      const b = S.bp.storyboard[nextIdx];
+      topSpan.textContent = `ANIMATIC PREVIEW · #${String(b.beat_number).padStart(2, '0')} / ${S.bp.storyboard.length} · ${S.anim.elapsed.toFixed(1)}s / ${total.toFixed(1)}s`;
+    }
+  }
+  S.anim.raf = requestAnimationFrame(tickAnimatic);
+}
+
+function openAnimatic() {
+  if (!S.bp || !arr(S.bp.storyboard).length) return;
+  S.anim.open = true;
+  S.anim.playing = true;
+  S.anim.elapsed = 0;
+  S.anim.lastTs = 0;
+  renderAnimaticFrame();
+  S.anim.raf = requestAnimationFrame(tickAnimatic);
+}
+
+function closeAnimatic() {
+  S.anim.open = false;
+  S.anim.playing = false;
+  if (S.anim.raf) cancelAnimationFrame(S.anim.raf);
+  S.anim.raf = null;
+  const m = $('#anim-modal');
+  if (m) { m.hidden = true; m.innerHTML = ''; }
 }
 
 function markDirty() {
@@ -954,6 +1077,15 @@ document.addEventListener('click', async e => {
     else window.open(url, '_blank', 'noopener');
     return;
   }
+  const selEl = e.target.closest('[data-sel-beat]');
+  if (selEl && S.bp) {
+    S.selBeat = +selEl.dataset.selBeat;
+    renderScript();
+    const activeCard = $(`.fs-card[data-sel-beat="${S.selBeat}"]`);
+    if (activeCard) activeCard.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    return;
+  }
+  if (e.target.id === 'anim-modal') { closeAnimatic(); return; }
 
   const b = e.target.closest('button');
   if (!b) return;
@@ -997,12 +1129,51 @@ document.addEventListener('click', async e => {
   } else if (d.pick) {
     S.picked.has(d.pick) ? S.picked.delete(d.pick) : S.picked.add(d.pick);
     b.setAttribute('aria-pressed', S.picked.has(d.pick));
+  } else if (d.sbtab) {
+    S.sbTab = d.sbtab;
+    renderScript();
+  } else if (d.act === 'open-animatic') {
+    openAnimatic();
+  } else if (d.act === 'close-animatic') {
+    closeAnimatic();
+  } else if (d.act === 'toggle-animatic') {
+    S.anim.playing = !S.anim.playing;
+    S.anim.lastTs = 0;
+    renderAnimaticFrame();
+    if (S.anim.playing) S.anim.raf = requestAnimationFrame(tickAnimatic);
+  } else if (d.animStep !== undefined && S.bp) {
+    const beats = arr(S.bp.storyboard);
+    const cur = animBeatAt(S.anim.elapsed)?.idx || 0;
+    const nxt = (cur + (+d.animStep) + beats.length) % beats.length;
+    let t0 = 0;
+    for (let i = 0; i < nxt; i++) t0 += Math.max(1.5, +beats[i].duration_s || 4);
+    S.anim.elapsed = t0;
+    renderAnimaticFrame();
+  } else if (d.animHook !== undefined && S.bp) {
+    const idx = +d.animHook;
+    const h = S.bp.hook_variants[idx];
+    const b0 = S.bp.storyboard[0];
+    if (h && b0) {
+      S.activeHookIdx = idx;
+      S.selBeat = 0;
+      b0.spoken_script = h.spoken_line;
+      b0.on_screen_text = h.on_screen_text;
+      b0.visual_action = h.visual_direction;
+      if (h.source_slug) b0.source_slug = h.source_slug;
+      if (h.source_shot) b0.source_shot = h.source_shot;
+      if (h.borrowed_element) b0.borrowed_element = h.borrowed_element;
+      markDirty();
+      S.anim.elapsed = 0;
+      renderScript();
+      renderAnimaticFrame();
+    }
   } else if (d.applyHook !== undefined && S.bp) {
     const idx = +d.applyHook;
     const h = S.bp.hook_variants[idx];
     const b0 = S.bp.storyboard[0];
     if (h && b0) {
       S.activeHookIdx = idx;
+      S.selBeat = 0;
       b0.spoken_script = h.spoken_line;
       b0.on_screen_text = h.on_screen_text;
       b0.visual_action = h.visual_direction;
@@ -1044,6 +1215,7 @@ document.addEventListener('click', async e => {
       image_prompt: '',
       generated_image_path: null,
     });
+    S.selBeat = S.bp.storyboard.length - 1;
     markDirty();
     renderScript();
   } else if (d.moveBeat !== undefined && S.bp) {
@@ -1053,6 +1225,7 @@ document.addEventListener('click', async e => {
       S.bp.storyboard[i] = S.bp.storyboard[j];
       S.bp.storyboard[j] = tmp;
       S.bp.storyboard.forEach((b, k) => { b.beat_number = k + 1; });
+      S.selBeat = j;
       markDirty();
       renderScript();
     }
@@ -1128,6 +1301,30 @@ $('#upload').addEventListener('change', async e => {
 });
 
 document.addEventListener('keydown', e => {
+  if (S.anim.open) {
+    if (e.key === 'Escape') { e.preventDefault(); closeAnimatic(); return; }
+    if (e.key === ' ') {
+      e.preventDefault();
+      S.anim.playing = !S.anim.playing;
+      S.anim.lastTs = 0;
+      renderAnimaticFrame();
+      if (S.anim.playing) S.anim.raf = requestAnimationFrame(tickAnimatic);
+      return;
+    }
+  }
+  if (S.step === 'script' && S.sbTab === 'board' && S.bp && !e.target.closest('input, textarea, select')) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      const n = arr(S.bp.storyboard).length;
+      if (n) {
+        e.preventDefault();
+        S.selBeat = Math.max(0, Math.min(n - 1, S.selBeat + (e.key === 'ArrowRight' ? 1 : -1)));
+        renderScript();
+        const ac = $(`.fs-card[data-sel-beat="${S.selBeat}"]`);
+        if (ac) ac.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+      }
+      return;
+    }
+  }
   if (S.step !== 'analyze' || !S.dis || e.target.closest('input, textarea, select')) return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault();
@@ -1144,8 +1341,19 @@ document.addEventListener('keydown', e => {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset?.editBeat !== undefined && S.bp) {
-    const b = S.bp.storyboard[+el.dataset.editBeat];
-    if (b) { b[el.dataset.bfield] = el.value; markDirty(); }
+    const idx = +el.dataset.editBeat;
+    const b = S.bp.storyboard[idx];
+    if (b) {
+      b[el.dataset.bfield] = el.value;
+      if (el.dataset.bfield === 'spoken_script') {
+        const fs = $(`[data-fs-say="${idx}"]`);
+        if (fs) fs.textContent = el.value;
+      } else if (el.dataset.bfield === 'on_screen_text') {
+        const fo = $(`[data-fs-osd="${idx}"]`);
+        if (fo) fo.textContent = el.value;
+      }
+      markDirty();
+    }
   } else if (el.dataset?.editHook !== undefined && S.bp) {
     const h = S.bp.hook_variants[+el.dataset.editHook];
     if (h) { h[el.dataset.hfield] = el.textContent.trim(); markDirty(); }

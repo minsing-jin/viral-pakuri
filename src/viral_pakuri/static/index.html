@@ -131,16 +131,17 @@
         </div>
       </div>
 
-      <div id="ref-picker-wrap" class="ref-picker-wrap">
-        <span class="section-kicker" data-i18n="k_refs">Reference videos to model after</span>
-        <div id="ref-picker" class="ref-picker"></div>
-      </div>
+      <details id="ref-picker-wrap" class="deep-fold" style="margin:0 0 14px">
+        <summary data-i18n="k_refs">Reference videos to model after</summary>
+        <div id="ref-picker" class="ref-picker" style="margin-top:10px"></div>
+      </details>
 
       <p class="status-line" id="script-msg" role="status"></p>
       <div id="script-out"></div>
     </section>
   </main>
 
+  <div id="anim-modal" class="anim-modal" hidden></div>
   <div id="toast" role="status"></div>
   <script src="/static/app.js"></script>
 </body>
