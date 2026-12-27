@@ -18,6 +18,7 @@ from viral_pakuri import __version__
 from viral_pakuri.best_cases import get_best_cases
 from viral_pakuri.config import get_settings
 from viral_pakuri.dissector import VideoDissector
+from viral_pakuri.rea_module import ReaVideoModule
 from viral_pakuri.models import ProjectBoard, ResearchBrief, SwipePin
 from viral_pakuri.research import DeepResearchEngine
 from viral_pakuri.sandbox import SandboxRunner
@@ -581,6 +582,45 @@ def get_videomd_layer(
     if not target.exists():
         raise HTTPException(status_code=404, detail="Layer not found")
     return PlainTextResponse(target.read_text(encoding="utf-8"))
+
+
+
+
+class ReaEnrichRequest(BaseModel):
+    use_vlm: bool = False
+    lang: str = "en"
+    max_vlm_shots: int = 4
+
+
+@app.post("/api/dissections/{slug}/rea")
+async def run_rea_on_dissection(
+    slug: str,
+    req: ReaEnrichRequest = ReaEnrichRequest(),
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
+    try:
+        dis = store.load_dissection(slug)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Dissection '{slug}' not found")
+    mod = ReaVideoModule()
+    if not mod.installed:
+        raise HTTPException(
+            status_code=400,
+            detail="rea-video module is not installed on this host.",
+        )
+    try:
+        enriched = await mod.enrich_dissection(
+            dis,
+            package_dir=store.dissection_dir(slug),
+            use_vlm=req.use_vlm,
+            lang=req.lang,
+            max_vlm_shots=req.max_vlm_shots,
+        )
+        store.save_dissection(enriched)
+        return enriched.model_dump()
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 @app.get("/api/dissections/{slug}/artifact/{rel_path:path}")

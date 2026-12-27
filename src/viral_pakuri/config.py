@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sys
 from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -77,6 +78,9 @@ class Settings(BaseSettings):
     def find_rea_video(self) -> str | None:
         if self.rea_video_bin and Path(self.rea_video_bin).exists():
             return self.rea_video_bin
+        venv_bin = Path(sys.executable).parent / "rea-video"
+        if venv_bin.exists():
+            return str(venv_bin)
         return shutil.which("rea-video")
 
     def has_llm(self) -> bool:

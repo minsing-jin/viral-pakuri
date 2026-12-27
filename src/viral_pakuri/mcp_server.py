@@ -11,6 +11,7 @@ except ImportError:
 
 from viral_pakuri.best_cases import get_best_cases
 from viral_pakuri.dissector import VideoDissector
+from viral_pakuri.rea_module import ReaVideoModule
 from viral_pakuri.models import ResearchBrief, SwipePin
 from viral_pakuri.research import DeepResearchEngine
 from viral_pakuri.storage import DEFAULT_PROJECT_ID, WorkspaceStore, make_id
@@ -336,6 +337,43 @@ async def build_pakuri_blueprint(
 
 
 
+
+
+
+
+@mcp.tool()
+async def run_rea_video(
+    slug: str,
+    use_vlm: bool = False,
+    lang: str = "en",
+    max_vlm_shots: int = 4,
+    project_id: str = DEFAULT_PROJECT_ID,
+) -> dict[str, Any]:
+    """Run the optional `rea-video` module on a dissected video to classify every shot
+    (live_action / ai_video / cg_3d / code_render / still_motion), build a production plan,
+    and generate an interactive `rea_raw/report.html` (auto-bridges OpenRouter Neon when use_vlm=True).
+    """
+    store = WorkspaceStore(project_id=project_id)
+    dis = store.load_dissection(slug)
+    mod = ReaVideoModule()
+    enriched = await mod.enrich_dissection(
+        dis,
+        package_dir=store.dissection_dir(slug),
+        use_vlm=use_vlm,
+        lang=lang,
+        max_vlm_shots=max_vlm_shots,
+    )
+    store.save_dissection(enriched)
+    return {
+        "slug": enriched.slug,
+        "rea_video_used": enriched.rea_video_used,
+        "rea_vlm_used": enriched.rea_vlm_used,
+        "verdict": enriched.rea_verdict,
+        "confidence": enriched.rea_confidence,
+        "production_plan": enriched.rea_production_plan,
+        "production_mix": enriched.rea_production_mix,
+        "report_path": enriched.rea_report_path,
+    }
 
 
 @mcp.tool()

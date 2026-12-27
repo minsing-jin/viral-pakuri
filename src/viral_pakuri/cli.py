@@ -13,6 +13,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from viral_pakuri.dissector import VideoDissector
+from viral_pakuri.rea_module import ReaVideoModule
 from viral_pakuri.models import ResearchBrief
 from viral_pakuri.research import DeepResearchEngine
 from viral_pakuri.sandbox import SandboxRunner
@@ -282,6 +283,27 @@ def pakuri(
             title=f"Pakuri Blueprint Ready — {product}",
             border_style="green",
         )
+    )
+
+
+
+
+@app.command()
+def rea(
+    slug: str = typer.Argument(..., help="Existing dissection slug to enrich with rea-video"),
+    vlm: bool = typer.Option(False, "--vlm", help="Run rea-video VLM shot pass via OpenRouter Neon"),
+    lang: str = typer.Option("en", "--lang", help="Report language: en | zh"),
+    project: str = typer.Option("default", "--project", "-P", help="Project ID"),
+) -> None:
+    """Run the modular `rea-video` engine on an existing dissection (live/AI/3D/code + report.html)."""
+    store = WorkspaceStore(project_id=project)
+    dis = store.load_dissection(slug)
+    mod = ReaVideoModule()
+    enriched = asyncio.run(mod.enrich_dissection(dis, package_dir=store.dissection_dir(slug), use_vlm=vlm, lang=lang))
+    store.save_dissection(enriched)
+    console.print(
+        f"[green]rea-video complete:[/green] {enriched.rea_verdict} "
+        f"(conf={enriched.rea_confidence}, report={enriched.rea_report_path})"
     )
 
 

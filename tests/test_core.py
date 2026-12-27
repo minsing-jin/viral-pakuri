@@ -175,3 +175,13 @@ def test_best_cases_and_launch_strategy() -> None:
     assert len(all_cases) >= 12
     assert len(get_best_cases("kinetic_ui")) >= 3
     assert all(c.url.startswith("https://www.youtube.com/watch?v=") for c in all_cases)
+
+
+def test_rea_video_module_adapter() -> None:
+    from viral_pakuri.rea_module import ReaVideoModule, _normalize_label
+
+    assert _normalize_label("code_render") == "code_render"
+    assert _normalize_label("live") == "live_action"
+    assert _normalize_label("ai") == "ai_video"
+    mod = ReaVideoModule()
+    assert isinstance(mod.installed, bool)

@@ -302,6 +302,12 @@ class VideoDissection(BaseModel):
     editast_json_path: str | None = None
     fcpxml_path: str | None = None
     rea_video_used: bool = False
+    rea_vlm_used: bool = False
+    rea_verdict: str = ""
+    rea_confidence: float = 0.0
+    rea_production_plan: str = ""
+    rea_production_mix: list[dict[str, Any]] = Field(default_factory=list)
+    rea_report_path: str | None = None
     sandbox_used: str = "local"
 
 

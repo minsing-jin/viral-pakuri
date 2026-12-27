@@ -29,7 +29,7 @@ const I18N = {
     h_find: 'Find what already works', btn_edit_brief: 'Edit brief',
     ph_cmd: 'Search a topic, or paste any YouTube / Shorts / TikTok / X video URL…',
     btn_upload: 'Upload MP4', btn_go: 'Search',
-    f_breakouts: 'Breakouts (3×+)', f_all: 'All results', f_trending: 'Trending Shorts', f_best: 'Hall of Fame (13)', ls_title: 'Launch & Marketing Playbook', ls_pos: 'Positioning & Enemy', ls_proto: '2026 Modular Hook A/B/C Test Protocol', ls_rollout: 'Launch Rollout (D-3 → D+7)', btn_copy_post: 'Copy post', tab_board: 'Storyboard', tab_launch: 'Launch Playbook', lbl_open_hook: 'Opening Hook (0–3s)', btn_animatic: '▶ Preview 30s', anim_pause: '⏸ Pause', anim_play: '▶ Play', anim_close: 'Close', ins_editing: 'Editing Scene', refs_fold: 'Reference comparison',
+    f_breakouts: 'Breakouts (3×+)', f_all: 'All results', f_trending: 'Trending Shorts', f_best: 'Hall of Fame (13)', ls_title: 'Launch & Marketing Playbook', ls_pos: 'Positioning & Enemy', ls_proto: '2026 Modular Hook A/B/C Test Protocol', ls_rollout: 'Launch Rollout (D-3 → D+7)', btn_copy_post: 'Copy post', tab_board: 'Storyboard', tab_launch: 'Launch Playbook', lbl_open_hook: 'Opening Hook (0–3s)', btn_animatic: '▶ Preview 30s', anim_pause: '⏸ Pause', anim_play: '▶ Play', anim_close: 'Close', ins_editing: 'Editing Scene', refs_fold: 'Reference comparison', btn_rea: 'rea-video Deep Check', btn_rea_report: 'rea-video Report', busy_rea: 'Running rea-video module (live/AI/3D/code classification + report.html)...', t_rea: '4 · Production Verdict (rea-video)',
     all_platforms: 'All platforms', k_analyzed: 'Analyzed in this project',
     hover_analyze: 'Analyze video →', hover_open: 'Open link ↗',
     empty_find: 'Search your topic above, paste a video URL, or click Trending Shorts to explore breakout hits.',
@@ -65,7 +65,7 @@ const I18N = {
     h_find: '이미 터진 레퍼런스 찾기', btn_edit_brief: '브리프 수정',
     ph_cmd: '주제 검색, 또는 YouTube · Shorts · TikTok · X 영상 URL 바로 붙여넣기…',
     btn_upload: 'MP4 업로드', btn_go: '검색',
-    f_breakouts: '떡상 이상치 (3×+)', f_all: '전체 결과', f_trending: '지금 뜨는 쇼츠', f_best: '베스트케이스 (13)', ls_title: '론칭 & 마케팅 실행 전략', ls_pos: '포지셔닝 · 타겟 적(Enemy)', ls_proto: '2026 현업 훅 A/B/C 합격 기준', ls_rollout: 'D-3 → D+7 론칭 타임라인', btn_copy_post: '카피 복사', tab_board: '스토리보드', tab_launch: '론칭 전략', lbl_open_hook: '오프닝 훅 (0–3초)', btn_animatic: '▶ 30초 미리보기', anim_pause: '⏸ 일시정지', anim_play: '▶ 재생', anim_close: '닫기', ins_editing: '선택된 씬 편집', refs_fold: '참고 베스트케이스 비교',
+    f_breakouts: '떡상 이상치 (3×+)', f_all: '전체 결과', f_trending: '지금 뜨는 쇼츠', f_best: '베스트케이스 (13)', ls_title: '론칭 & 마케팅 실행 전략', ls_pos: '포지셔닝 · 타겟 적(Enemy)', ls_proto: '2026 현업 훅 A/B/C 합격 기준', ls_rollout: 'D-3 → D+7 론칭 타임라인', btn_copy_post: '카피 복사', tab_board: '스토리보드', tab_launch: '론칭 전략', lbl_open_hook: '오프닝 훅 (0–3초)', btn_animatic: '▶ 30초 미리보기', anim_pause: '⏸ 일시정지', anim_play: '▶ 재생', anim_close: '닫기', ins_editing: '선택된 씬 편집', refs_fold: '참고 베스트케이스 비교', btn_rea: 'rea-video 정밀 판별', btn_rea_report: 'rea-video 리포트', busy_rea: 'rea-video 모듈 실행 중 (실사/AI/3D/코드 판별 + report.html 생성)...', t_rea: '4 · 제작방식 판별 (rea-video)',
     all_platforms: '전체 플랫폼', k_analyzed: '이 프로젝트에서 분석한 영상',
     hover_analyze: '영상 뜯어보기 →', hover_open: '원문 열기 ↗',
     empty_find: '위 검색창에 주제를 입력하거나 영상 URL을 바로 붙여넣으세요.',
@@ -449,8 +449,10 @@ function renderAnalyze() {
             <a href="${artifactUrl(d.slug, 'data/timeline.json')}" target="_blank" rel="noopener">timeline.json</a>
             ${d.editast_json_path ? `<a href="${artifactUrl(d.slug, d.editast_json_path)}" target="_blank" rel="noopener">edit.json (AST)</a>` : ''}
             ${d.fcpxml_path ? `<a href="${artifactUrl(d.slug, d.fcpxml_path)}" target="_blank" rel="noopener">FCPXML (Premiere/Resolve)</a>` : ''}
+            ${d.rea_report_path ? `<a href="${artifactUrl(d.slug, d.rea_report_path)}" target="_blank" rel="noopener">rea-video report.html</a>` : ''}
           </div>
         </details>
+        ${d.rea_report_path ? `<a class="btn-secondary" style="display:inline-flex;align-items:center" href="${artifactUrl(d.slug, d.rea_report_path)}" target="_blank" rel="noopener">${esc(t('btn_rea_report'))} ↗</a>` : `<button class="btn-secondary" type="button" data-act="run-rea">${esc(t('btn_rea'))}</button>`}
         <button class="btn-primary" type="button" data-act="to-script">${esc(t('btn_use_formula'))}</button>
       </div>
     </div>
@@ -501,12 +503,20 @@ function renderAnalyze() {
           </div>
           <div class="t-sub" style="font-size:11.5px;margin-top:6px">${esc(t('click_copy_hex'))}</div>
         </div>
+        ${d.rea_video_used ? `
+        <div class="t-card rea-card">
+          <div class="t-label">${esc(t('t_rea'))}</div>
+          <div class="t-main">${esc(d.rea_verdict || 'Classified')}</div>
+          ${d.rea_production_plan ? `<div class="t-sub">${esc(d.rea_production_plan)}</div>` : ''}
+          <div style="margin-top:6px">${arr(d.rea_production_mix).slice(0, 4).map(m => `<span class="rea-badge">${esc(m.label)} ${Math.round((m.ratio || 0) * 100)}%</span>`).join('')}</div>
+        </div>` : ''}
       </div>
     </div>
 
     <div class="shot-strip" id="shot-strip">
       ${arr(d.shots).map((s, i) => `<button type="button" data-shot="${i}" aria-current="${i === S.shot}">
         ${s.keyframe_path ? `<img loading="${i < 10 ? 'eager' : 'lazy'}" decoding="sync" src="${artifactUrl(d.slug, s.keyframe_path)}" alt="Shot ${s.shot_number}">` : ''}
+        ${d.rea_video_used && s.made_method ? `<span class="shot-method">${esc(s.made_method.replace('_', ' '))}</span>` : ''}
         <span class="mono">${fx(s.start_s)}s · ${esc(human(s.camera?.move))}</span>
       </button>`).join('')}
     </div>
@@ -1123,7 +1133,14 @@ document.addEventListener('click', async e => {
     b.setAttribute('aria-pressed', S.overlay[d.ov]);
     drawOverlay(); drawHud();
   } else if (d.copy) copy(d.copy);
-  else if (d.act === 'to-script') {
+  else if (d.act === 'run-rea' && S.dis) {
+    await busy('analyze', t('busy_rea'), $$('[data-act="run-rea"]'), async () => {
+      S.dis = await api(`/api/dissections/${enc(S.dis.slug)}/rea`, { json: { use_vlm: false, lang: 'en' } });
+      await refreshWorkspace();
+      renderAnalyze();
+      toast('rea-video ✓');
+    });
+  } else if (d.act === 'to-script') {
     if (S.dis) { S.picked.add(S.dis.slug); renderRefPicker(); }
     goStep('script');
   } else if (d.pick) {

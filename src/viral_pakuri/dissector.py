@@ -735,7 +735,7 @@ class VideoDissector:
             hook_sheet_path="frames/hook_sheet.jpg" if hook_sheet else None,
         )
 
-        rea_used = self._run_optional_rea_video(video_path, package_dir)
+        rea_used = False  # On-demand via modular ReaVideoModule
 
         dissection = VideoDissection(
             slug=slug,

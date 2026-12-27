@@ -723,3 +723,20 @@ pre.code-box { background: #111318; color: #e5e7eb; padding: 16px; border-radius
 
 .ref-swap-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 6px; width: 100%; }
 .ref-swap-row select, .ref-swap-row input { min-width: 0; width: 100%; }
+
+/* ---------- Modular rea-video Plugin Card & Badges ---------- */
+.rea-card {
+  border-color: var(--accent) !important;
+  background: linear-gradient(180deg, var(--surface) 0%, var(--accent-soft) 100%) !important;
+}
+.rea-badge {
+  display: inline-block; padding: 2px 7px; border-radius: 999px;
+  font: 700 10px var(--mono); background: var(--accent-soft); color: var(--accent);
+  margin-right: 4px;
+}
+.shot-method {
+  position: absolute; top: 5px; left: 5px; padding: 2px 6px; border-radius: 4px;
+  font: 700 9px var(--mono); background: rgba(15, 17, 22, 0.82); color: #fff;
+  text-transform: uppercase;
+}
+.shot-strip button { position: relative; }
