@@ -195,7 +195,7 @@ async function copy(txt) {
 function goStep(name) {
   S.step = name;
   $$('.steps button').forEach(b => b.dataset.step === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  ['find', 'analyze', 'script'].forEach(v => { $(`#view-${v}`).hidden = v !== name; });
+  ['order', 'find', 'analyze', 'script'].forEach(v => { const el = $(`#view-${v}`); if (el) el.hidden = v !== name; });
   history.replaceState(null, '', `#${name}`);
   scrollTo(0, 0);
 }
@@ -244,7 +244,8 @@ function renderProjectChrome() {
   sel.innerHTML = S.projects.map(p => `<option value="${esc(p.project_id)}">${esc(p.name)}</option>`).join('');
   sel.value = S.projectId;
   const p = S.project || {};
-  $('#proj-brief-line').textContent = p.product_summary
+  const bl = $('#proj-brief-line');
+  if (bl) bl.textContent = p.product_summary
     ? `${p.product_name || p.name} — ${p.product_summary}`
     : (LANG === 'ko' ? '우측 [브리프 수정]에서 내 제품 한 줄 요약을 설정해 두세요.' : 'Set your one-line product summary via Edit brief.');
 }
@@ -307,7 +308,7 @@ function renderOrder() {
   // Render clean single-column thread
   let html = S.chat.map((m, i) => {
     const isLastAi = m.role === 'assistant' && i === S.chat.length - 1;
-    const chipsHtml = (isLastAi && !S.chatBusy && arr(S.chatChips).length)
+    const chipsHtml = (isLastAi && !S.chatBusy && !S.chatOrder && arr(S.chatChips).length)
       ? `<div class="c-chips">${S.chatChips.map(c => `<button type="button" class="c-chip" data-chat-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
       : '';
     return `<div class="c-msg ${m.role === 'user' ? 'user' : 'ai'}">
