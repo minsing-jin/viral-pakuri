@@ -19,6 +19,7 @@ from viral_pakuri.best_cases import get_best_cases
 from viral_pakuri.config import get_settings
 from viral_pakuri.dissector import VideoDissector
 from viral_pakuri.rea_module import ReaVideoModule
+from viral_pakuri.intake import DirectorIntakeEngine, IntakeChatRequest
 from viral_pakuri.models import ProjectBoard, ResearchBrief, SwipePin
 from viral_pakuri.research import DeepResearchEngine
 from viral_pakuri.sandbox import SandboxRunner
@@ -285,6 +286,28 @@ def delete_board_pin(
     project_id: str = Query(default=DEFAULT_PROJECT_ID),
 ) -> dict[str, Any]:
     return _store(project_id).remove_pin(pin_id).model_dump()
+
+
+
+
+# --- Socratic Creative Director Intake Chat ---
+@app.post("/api/intake/chat")
+async def intake_chat(
+    req: IntakeChatRequest,
+    project_id: str = Query(default=DEFAULT_PROJECT_ID),
+) -> dict[str, Any]:
+    store = _store(project_id)
+    try:
+        proj = store.get_project(store.project_id)
+        if not req.project_name and proj:
+            req.project_name = proj.product_name or proj.name
+        if not req.project_summary and proj:
+            req.project_summary = proj.product_summary
+    except Exception:
+        pass
+    engine = DirectorIntakeEngine()
+    res = await engine.reply(req)
+    return res.model_dump()
 
 
 # --- Deep Research ---

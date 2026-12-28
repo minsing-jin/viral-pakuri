@@ -192,7 +192,7 @@ def test_provider_aware_defaults_and_optional_sandbox() -> None:
 
     s_or = Settings(_env_file=None, OPENROUTER_API_KEY="k", OPENAI_API_KEY=None, GEMINI_API_KEY=None, PAKURI_LLM_MODEL=None, PAKURI_VLM_MODEL=None)
     assert s_or.active_provider() == "openrouter"
-    assert s_or.resolved_llm_model() == "google/gemini-2.5-flash"
+    assert s_or.resolved_llm_model() == "google/gemini-3.8-flash"
     assert s_or.sandbox_mode == "local"
 
     s_oa = Settings(_env_file=None, OPENROUTER_API_KEY=None, OPENAI_API_KEY="k", GEMINI_API_KEY=None, PAKURI_LLM_MODEL=None, PAKURI_VLM_MODEL=None)
@@ -201,4 +201,26 @@ def test_provider_aware_defaults_and_optional_sandbox() -> None:
 
     s_gem = Settings(_env_file=None, OPENROUTER_API_KEY=None, OPENAI_API_KEY=None, GEMINI_API_KEY="k", PAKURI_LLM_MODEL=None, PAKURI_VLM_MODEL=None)
     assert s_gem.active_provider() == "gemini"
-    assert s_gem.resolved_llm_model() == "gemini-2.5-flash"
+    assert s_gem.resolved_llm_model() == "gemini-3.8-flash"
+
+
+def test_director_intake_fallback_category_channel_fit() -> None:
+    from viral_pakuri.intake import ChatTurn, IntakeChatRequest, _heuristic_fallback
+
+    r1 = _heuristic_fallback(IntakeChatRequest(language="ko", messages=[ChatTurn(role="user", content="매장 가격표 찍는 B2C 쇼핑 앱")]))
+    assert r1.ready is False
+    assert len(r1.chips) >= 2
+
+    r2 = _heuristic_fallback(
+        IntakeChatRequest(
+            language="ko",
+            messages=[
+                ChatTurn(role="user", content="매장 가격표 찍는 B2C 쇼핑 앱"),
+                ChatTurn(role="assistant", content="포맷을 골라주세요"),
+                ChatTurn(role="user", content="15초 현장 날것 POV"),
+            ],
+        )
+    )
+    assert r2.ready is True and r2.order is not None
+    assert r2.order.category == "b2c_app"
+    assert "tiktok" in r2.order.platforms and "x" not in r2.order.platforms

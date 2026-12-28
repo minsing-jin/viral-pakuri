@@ -20,9 +20,10 @@
     </div>
 
     <nav class="steps" aria-label="Workflow">
-      <button data-step="find" aria-current="page"><span class="step-n">1</span><span data-i18n="step_find">Find</span></button>
-      <button data-step="analyze"><span class="step-n">2</span><span data-i18n="step_analyze">Analyze</span></button>
-      <button data-step="script"><span class="step-n">3</span><span data-i18n="step_script">Storyboard</span></button>
+      <button data-step="order" aria-current="page"><span class="step-n">1</span><span data-i18n="step_order">Order</span></button>
+      <button data-step="find"><span class="step-n">2</span><span data-i18n="step_find">Find</span></button>
+      <button data-step="analyze"><span class="step-n">3</span><span data-i18n="step_analyze">Analyze</span></button>
+      <button data-step="script"><span class="step-n">4</span><span data-i18n="step_script">Storyboard</span></button>
     </nav>
 
     <div class="tb-right">
@@ -54,15 +55,31 @@
   </div>
 
   <main class="shell">
-    <!-- STEP 1: FIND BEST-CASE REFERENCES -->
-    <section id="view-find" class="view">
-      <div class="hero-bar">
-        <div>
-          <h1 data-i18n="h_find">Find what already works</h1>
-          <p class="lead" id="proj-brief-line"></p>
+    <!-- STEP 1: SINGLE-COLUMN DIRECTOR ORDER CHAT (Claude / Lovable inspired) -->
+    <section id="view-order" class="view">
+      <div class="order-shell" id="order-shell">
+        <div class="order-hero" id="order-hero">
+          <h1 data-i18n="order_h1">What are you promoting?</h1>
         </div>
-        <button id="btn-edit-brief" class="text-btn" type="button" data-i18n="btn_edit_brief">Edit brief</button>
+        <div class="chat-stream" id="order-stream" hidden></div>
+        <form id="order-form" class="chat-composer">
+          <textarea id="order-input" name="msg" rows="2" autocomplete="off" data-i18n-ph="ph_order" placeholder="Describe your product in one line, or paste a video URL…"></textarea>
+          <div class="composer-foot">
+            <div class="composer-left">
+              <button type="button" class="mini-ghost" id="btn-order-reset" hidden data-i18n="order_reset">New order</button>
+              <span class="composer-hint" data-i18n="order_hint">2–3 quick questions · paste URL to analyze immediately</span>
+            </div>
+            <button type="submit" class="send-circle" id="btn-order-send" aria-label="Send">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            </button>
+          </div>
+        </form>
+        <div class="starter-row" id="order-starters"></div>
       </div>
+    </section>
+
+    <!-- STEP 2: FIND BEST-CASE REFERENCES (clean, no boilerplate description) -->
+    <section id="view-find" class="view" hidden>
 
       <form id="find-form" class="command-bar">
         <svg class="cmd-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -98,6 +115,7 @@
           <select id="platform-filter" class="mini-select" aria-label="Platform">
             <option value="">All platforms</option>
           </select>
+          <button id="btn-edit-brief" class="text-btn" type="button" data-i18n="btn_edit_brief">Edit brief</button>
         </div>
       </div>
 

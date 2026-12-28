@@ -11,19 +11,19 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROVIDER_DEFAULT_LLM: dict[str, str] = {
-    "openrouter": "google/gemini-2.5-flash",
+    "openrouter": "google/gemini-3.8-flash",
     "openai": "gpt-4o-mini",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.8-flash",
 }
 
 PROVIDER_DEFAULT_VLM: dict[str, str] = {
-    "openrouter": "google/gemini-2.5-flash",
+    "openrouter": "google/gemini-3.8-flash",
     "openai": "gpt-4o-mini",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.8-flash",
 }
 
 PROVIDER_DEFAULT_IMAGE: dict[str, str] = {
-    "openrouter": "google/gemini-2.5-flash-image",
+    "openrouter": "google/gemini-3.1-flash-image",
     "openai": "gpt-image-1",
     "gemini": "imagen-3.0-generate-002",
 }

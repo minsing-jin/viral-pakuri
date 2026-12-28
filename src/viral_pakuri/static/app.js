@@ -20,7 +20,7 @@ function fmtDur(sec) {
 /* ---------- i18n (KO / EN) ---------- */
 const I18N = {
   en: {
-    step_find: 'Find', step_analyze: 'Analyze', step_script: 'Storyboard',
+    step_order: 'Order', step_find: 'Find', step_analyze: 'Analyze', step_script: 'Storyboard', order_h1: 'What are you promoting?', ph_order: 'Describe your product in one line, or paste a video URL…', order_hint: '2–3 quick questions · paste URL to analyze immediately', order_reset: 'New order', order_go: 'Confirm & Start Deep Research →', order_tweak: 'Adjust', order_ready_tag: 'ORDER READY', starters: ['Consumer mobile app (price/shopping)', 'AI developer tool launch', 'SaaS product demo'],
     pm_title: 'Project Brief', pm_edit: 'Current project', pm_new: 'New project',
     f_proj_name: 'Product / Campaign name', f_proj_summary: 'What are you promoting? (1 line)',
     f_audience: 'Target audience', f_goal: 'Goal', btn_save: 'Save',
@@ -56,7 +56,7 @@ const I18N = {
     copied: 'Copied', saved_proj: 'Project saved', created_proj: 'New project created', cmp_title: 'Selected Best Cases & Adaptation Map', sb_title: 'Editable Visual Storyboard', btn_add_scene: '+ Add scene', btn_gen_all_img: 'Generate all frames', btn_save_sb: 'Save edits', saved_sb: 'Storyboard saved', btn_print_sheet: 'Print / PDF Sheet', btn_apply_hook: 'Apply to Scene #01', btn_applied_hook: 'Active in #01 ✓', hook_applied_toast: 'Applied hook to Scene #01', lbl_swap_ref: 'Reference Video & Shot #', btn_gen_img: 'Generate frame', btn_regen_img: 'Regenerate', lbl_say: 'Spoken line', lbl_osd: 'On-screen text', lbl_vis: 'Visual direction', lbl_prompt: 'Image prompt & camera', busy_img: n => `Generating image for Scene #${n}`, busy_all_img: 'Generating storyboard frames',
   },
   ko: {
-    step_find: '찾기', step_analyze: '분석', step_script: '스토리보드',
+    step_order: '오더', step_find: '찾기', step_analyze: '분석', step_script: '스토리보드', order_h1: '무엇을 홍보할 건가요?', ph_order: '홍보할 제품·아이디어를 한 줄로 던지거나 영상 URL을 붙여넣으세요…', order_hint: '2~3번 질문 후 바로 찾기·분석·스토리보드로 연결', order_reset: '새 오더', order_go: '이 오더로 딥리서치 시작 →', order_tweak: '조금 수정', order_ready_tag: '오더 확정', starters: ['오프라인 매장 가격 비교 앱 (B2C)', 'AI 개발자 오픈소스 툴 론칭', 'SaaS 프로덕트 데모 영상'],
     pm_title: '프로젝트 브리프', pm_edit: '현재 프로젝트 수정', pm_new: '새 프로젝트 만들기',
     f_proj_name: '제품 / 캠페인 이름', f_proj_summary: '무엇을 홍보하나요? (한 줄)',
     f_audience: '타겟 오디언스', f_goal: '홍보 목표', btn_save: '저장',
@@ -114,7 +114,11 @@ const S = {
   projectId: localStorage.getItem('vp_project') || 'default',
   project: null,
   projects: [],
-  step: 'find',
+  step: 'order',
+  chat: [],
+  chatChips: [],
+  chatOrder: null,
+  chatBusy: false,
   fmode: 'breakouts',
   platform: '',
   archetype: '',
@@ -279,6 +283,144 @@ function renderAnalyzedStrip() {
     </button>`).join('');
 }
 
+
+
+/* ---------- STEP 1: SINGLE-COLUMN DIRECTOR ORDER CHAT ---------- */
+function renderOrder() {
+  const shell = $('#order-shell');
+  const stream = $('#order-stream');
+  const starters = $('#order-starters');
+  const resetBtn = $('#btn-order-reset');
+  if (!shell || !stream) return;
+
+  const active = S.chat.length > 0 || S.chatBusy;
+  shell.classList.toggle('conversing', active);
+  stream.hidden = !active;
+  if (resetBtn) resetBtn.hidden = !active;
+
+  // Render starter chips when empty
+  if (starters && !active) {
+    const list = arr(t('starters'));
+    starters.innerHTML = list.map(s => `<button type="button" class="c-chip" data-chat-chip="${esc(s)}">${esc(s)}</button>`).join('');
+  }
+
+  // Render clean single-column thread
+  let html = S.chat.map((m, i) => {
+    const isLastAi = m.role === 'assistant' && i === S.chat.length - 1;
+    const chipsHtml = (isLastAi && !S.chatBusy && arr(S.chatChips).length)
+      ? `<div class="c-chips">${S.chatChips.map(c => `<button type="button" class="c-chip" data-chat-chip="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
+      : '';
+    return `<div class="c-msg ${m.role === 'user' ? 'user' : 'ai'}">
+      ${m.role === 'assistant' ? '<span class="c-role">DIRECTOR</span>' : ''}
+      <div class="c-bubble">${esc(m.content)}</div>
+      ${chipsHtml}
+    </div>`;
+  }).join('');
+
+  if (S.chatBusy) {
+    html += `<div class="c-msg ai"><span class="c-role">DIRECTOR</span><div class="c-typing"><i></i><i></i><i></i></div></div>`;
+  }
+
+  if (S.chatOrder && !S.chatBusy) {
+    const o = S.chatOrder;
+    const lines = arr(o.summary_lines).length
+      ? arr(o.summary_lines)
+      : [
+          `${arr(o.platforms).map(p => p.toUpperCase()).join(' · ')}`,
+          o.recommended_format,
+          o.hook_angle,
+        ].filter(Boolean);
+    html += `<div class="order-confirm">
+      <div class="oc-top">
+        <div class="oc-title">${esc(o.product_name)} — ${esc(o.product_summary)}</div>
+        <span class="oc-tag">${esc(t('order_ready_tag'))}</span>
+      </div>
+      <ul class="oc-lines">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      <div class="oc-acts">
+        <button type="button" class="oc-go" data-act="confirm-order">${esc(t('order_go'))}</button>
+        <button type="button" class="text-btn" data-act="tweak-order">${esc(t('order_tweak'))}</button>
+      </div>
+    </div>`;
+  }
+
+  stream.innerHTML = html;
+  const sendBtn = $('#btn-order-send');
+  if (sendBtn) sendBtn.disabled = S.chatBusy;
+}
+
+async function sendOrderMessage(text) {
+  const msg = (text || '').trim();
+  if (!msg || S.chatBusy) return;
+  // Direct URL pasted in chat -> instant shortcut to Analyze!
+  if (/^https?:\/\/\S+$/i.test(msg)) {
+    await analyzeUrl(msg);
+    return;
+  }
+  S.chat.push({ role: 'user', content: msg });
+  S.chatChips = [];
+  S.chatOrder = null;
+  S.chatBusy = true;
+  renderOrder();
+  try {
+    const res = await api('/api/intake/chat', {
+      json: {
+        messages: S.chat,
+        language: LANG,
+        project_name: S.project?.product_name || S.project?.name || null,
+        project_summary: S.project?.product_summary || null,
+      },
+    });
+    S.chat.push({ role: 'assistant', content: res.reply || '' });
+    S.chatChips = arr(res.chips);
+    S.chatOrder = res.ready && res.order ? res.order : null;
+  } catch (err) {
+    S.chat.push({ role: 'assistant', content: `Error: ${err.message}` });
+  } finally {
+    S.chatBusy = false;
+    renderOrder();
+    const inp = $('#order-input');
+    if (inp) inp.focus();
+  }
+}
+
+async function confirmOrderAndRun() {
+  const o = S.chatOrder;
+  if (!o) return;
+  // 1. Sync confirmed order into active project brief
+  await api(`/api/projects/${enc(S.projectId)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: o.product_name,
+      product_name: o.product_name,
+      product_summary: o.product_summary,
+      target_audience: o.target_audience,
+      promo_goal: o.promo_goal,
+    }),
+  }).catch(() => {});
+
+  // 2. Move smoothly into Step 2 (Find) and run channel-matched Deep Research
+  goStep('find');
+  const qInp = $('#find-form')?.elements?.query;
+  if (qInp) qInp.value = o.product_summary;
+  await busy('find', t('busy_search'), [$('#btn-find-go')], async () => {
+    S.run = await api('/api/research', {
+      json: {
+        product_name: o.product_name,
+        product_summary: o.product_summary,
+        target_audience: o.target_audience,
+        promo_goal: o.promo_goal,
+        keywords: arr(o.keywords).slice(0, 4),
+        platforms: arr(o.platforms).length ? o.platforms : ['youtube', 'reddit', 'x', 'tiktok'],
+        deep_rounds: 2,
+      },
+    });
+    S.fmode = 'breakouts';
+    syncFindPills();
+    await refreshWorkspace();
+    renderFind();
+  });
+}
 
 function renderResearchSummary() {
   const box = $('#research-summary');
@@ -1132,7 +1274,13 @@ document.addEventListener('click', async e => {
   if (b.id === 'lang-toggle') {
     LANG = LANG === 'ko' ? 'en' : 'ko';
     localStorage.setItem('vp_lang', LANG);
-    applyI18n(); renderProjectChrome(); renderFind(); renderAnalyze(); renderScript();
+    applyI18n(); renderProjectChrome(); renderOrder(); renderFind(); renderAnalyze(); renderScript();
+    return;
+  }
+  if (b.id === 'btn-order-reset') {
+    S.chat = []; S.chatChips = []; S.chatOrder = null; S.chatBusy = false;
+    renderOrder();
+    $('#order-input')?.focus();
     return;
   }
   if (b.id === 'btn-proj-menu') { openProjModal('new'); return; }
@@ -1146,7 +1294,10 @@ document.addEventListener('click', async e => {
   }
 
   const d = b.dataset;
-  if (d.step) goStep(d.step);
+  if (d.chatChip) { await sendOrderMessage(d.chatChip); }
+  else if (d.act === 'confirm-order') { await confirmOrderAndRun(); }
+  else if (d.act === 'tweak-order') { $('#order-input')?.focus(); }
+  else if (d.step) goStep(d.step);
   else if (d.pmode) openProjModal(d.pmode);
   else if (d.fmode) {
     S.fmode = d.fmode;
@@ -1331,6 +1482,22 @@ $('#find-form').elements.query.addEventListener('input', e => {
   if (btn) btn.textContent = /^https?:\/\//i.test(e.target.value.trim()) ? t('btn_go_url') : t('btn_go');
 });
 
+$('#order-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const inp = $('#order-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = '';
+  await sendOrderMessage(val);
+});
+
+$('#order-input')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    $('#order-form').requestSubmit();
+  }
+});
+
 $('#find-form').addEventListener('submit', e => {
   e.preventDefault();
   runFind(e.target.elements.query.value);
@@ -1438,8 +1605,9 @@ document.addEventListener('change', e => {
 /* ---------- Init ---------- */
 (async function init() {
   applyI18n();
+  renderOrder();
   const hash = location.hash.slice(1);
-  if (['find', 'analyze', 'script'].includes(hash)) goStep(hash);
+  if (['order', 'find', 'analyze', 'script'].includes(hash)) goStep(hash); else goStep('order');
   api('/api/best-cases').then(r => { S.bestCases = arr(r.best_cases); if (S.fmode === 'best') renderFind(); }).catch(() => {});
   await switchProject(S.projectId);
 })();
