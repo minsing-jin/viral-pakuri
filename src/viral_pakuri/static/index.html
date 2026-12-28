@@ -71,7 +71,7 @@
           <span data-i18n="btn_upload">Upload MP4</span>
           <input id="upload" type="file" accept="video/*" class="sr">
         </label>
-        <button class="btn-primary" type="submit" data-i18n="btn_go">Search</button>
+        <button class="btn-primary" type="submit" id="btn-find-go" data-i18n="btn_go">Deep Research</button>
       </form>
 
       <div class="filter-row">
@@ -102,6 +102,7 @@
       </div>
 
       <p class="status-line" id="find-msg" role="status"></p>
+      <div id="research-summary" hidden></div>
 
       <!-- Already Analyzed Strip (instant 1-click access, replaces sidebar list) -->
       <div id="analyzed-strip-wrap" class="analyzed-wrap" hidden>

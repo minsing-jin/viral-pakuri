@@ -82,13 +82,13 @@ class ReaVideoModule:
         if or_key:
             env["REA_VLM_BASE_URL"] = "https://openrouter.ai/api/v1"
             env["REA_VLM_API_KEY"] = or_key
-            env["REA_VLM_MODEL"] = self.settings.vlm_model or "google/gemini-4-neon"
+            env["REA_VLM_MODEL"] = self.settings.resolved_vlm_model("openrouter")
             env["REA_VLM_MEDIA"] = "frames"
             env["REA_VLM_REASONING_EFFORT"] = "low"
         elif oa_key:
             env["REA_VLM_BASE_URL"] = "https://api.openai.com/v1"
             env["REA_VLM_API_KEY"] = oa_key
-            env["REA_VLM_MODEL"] = self.settings.vlm_model or "gpt-4o"
+            env["REA_VLM_MODEL"] = self.settings.resolved_vlm_model("openai")
             env["REA_VLM_MEDIA"] = "frames"
         elif gem_key:
             env["GEMINI_API_KEY"] = gem_key

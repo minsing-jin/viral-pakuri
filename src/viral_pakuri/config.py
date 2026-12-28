@@ -6,8 +6,27 @@ import os
 import shutil
 import sys
 from pathlib import Path
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROVIDER_DEFAULT_LLM: dict[str, str] = {
+    "openrouter": "google/gemini-2.5-flash",
+    "openai": "gpt-4o-mini",
+    "gemini": "gemini-2.5-flash",
+}
+
+PROVIDER_DEFAULT_VLM: dict[str, str] = {
+    "openrouter": "google/gemini-2.5-flash",
+    "openai": "gpt-4o-mini",
+    "gemini": "gemini-2.5-flash",
+}
+
+PROVIDER_DEFAULT_IMAGE: dict[str, str] = {
+    "openrouter": "google/gemini-2.5-flash-image",
+    "openai": "gpt-image-1",
+    "gemini": "imagen-3.0-generate-002",
+}
 
 
 class Settings(BaseSettings):
@@ -17,13 +36,15 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # LLM / VLM BYO keys
+    # LLM / VLM BYO keys (OpenRouter, OpenAI, or Google Gemini — model-agnostic)
     openrouter_api_key: str | None = Field(default=None, alias="OPENROUTER_API_KEY")
     openai_api_key: str | None = Field(default=None, alias="OPENAI_API_KEY")
     gemini_api_key: str | None = Field(default=None, alias="GEMINI_API_KEY")
-    llm_model: str = Field(default="google/gemini-4-neon", alias="PAKURI_LLM_MODEL")
-    vlm_model: str = Field(default="google/gemini-4-neon", alias="PAKURI_VLM_MODEL")
-    image_model: str = Field(default="google/gemini-3.1-flash-image", alias="PAKURI_IMAGE_MODEL")
+
+    # Optional explicit model overrides; when unset, auto-selects sensible defaults per provider
+    llm_model: str | None = Field(default=None, alias="PAKURI_LLM_MODEL")
+    vlm_model: str | None = Field(default=None, alias="PAKURI_VLM_MODEL")
+    image_model: str | None = Field(default=None, alias="PAKURI_IMAGE_MODEL")
 
     # Optional platform API keys (keyless direct adapters work without these)
     youtube_api_key: str | None = Field(default=None, alias="YOUTUBE_API_KEY")
@@ -37,8 +58,8 @@ class Settings(BaseSettings):
     )
     apify_token: str | None = Field(default=None, alias="APIFY_TOKEN")
 
-    # Isolated container sandbox for untrusted video URL ingestion & CV
-    sandbox_mode: str = Field(default="auto", alias="PAKURI_SANDBOX")  # auto | docker | local
+    # Optional container sandbox (local by default; set "docker" or "auto" for cloud multi-tenant hosting)
+    sandbox_mode: str = Field(default="local", alias="PAKURI_SANDBOX")  # local | auto | docker
     sandbox_image: str = Field(
         default="viral-pakuri-sandbox:latest", alias="PAKURI_SANDBOX_IMAGE"
     )
@@ -46,6 +67,48 @@ class Settings(BaseSettings):
     # External binaries & workspace
     rea_video_bin: str | None = Field(default=None, alias="REA_VIDEO_BIN")
     workspace_dir: Path = Field(default=Path("./runs"), alias="PAKURI_WORKSPACE")
+
+    def active_provider(self) -> str | None:
+        if self.openrouter_api_key:
+            return "openrouter"
+        if self.openai_api_key:
+            return "openai"
+        if self.gemini_api_key:
+            return "gemini"
+        return None
+
+    def resolved_llm_model(self, provider: str | None = None) -> str:
+        prov = provider or self.active_provider() or "openrouter"
+        explicit = (self.llm_model or "").strip()
+        if explicit:
+            if prov == "openai" and "/" in explicit:
+                return PROVIDER_DEFAULT_LLM["openai"]
+            if prov == "gemini" and "/" in explicit:
+                return explicit.split("/", 1)[1]
+            return explicit
+        return PROVIDER_DEFAULT_LLM.get(prov, PROVIDER_DEFAULT_LLM["openrouter"])
+
+    def resolved_vlm_model(self, provider: str | None = None) -> str:
+        prov = provider or self.active_provider() or "openrouter"
+        explicit = (self.vlm_model or self.llm_model or "").strip()
+        if explicit:
+            if prov == "openai" and "/" in explicit:
+                return PROVIDER_DEFAULT_VLM["openai"]
+            if prov == "gemini" and "/" in explicit:
+                return explicit.split("/", 1)[1]
+            return explicit
+        return PROVIDER_DEFAULT_VLM.get(prov, PROVIDER_DEFAULT_VLM["openrouter"])
+
+    def resolved_image_model(self, provider: str | None = None) -> str:
+        prov = provider or self.active_provider() or "openrouter"
+        explicit = (self.image_model or "").strip()
+        if explicit:
+            if prov == "openai" and "/" in explicit:
+                return PROVIDER_DEFAULT_IMAGE["openai"]
+            if prov == "gemini" and "/" in explicit:
+                return explicit.split("/", 1)[1]
+            return explicit
+        return PROVIDER_DEFAULT_IMAGE.get(prov, PROVIDER_DEFAULT_IMAGE["openrouter"])
 
     def resolve_workspace(self) -> Path:
         path = self.workspace_dir.expanduser().resolve()
@@ -84,7 +147,7 @@ class Settings(BaseSettings):
         return shutil.which("rea-video")
 
     def has_llm(self) -> bool:
-        return bool(self.openrouter_api_key or self.openai_api_key or self.gemini_api_key)
+        return self.active_provider() is not None
 
     def env_with_local_bin(self) -> dict[str, str]:
         env = dict(os.environ)

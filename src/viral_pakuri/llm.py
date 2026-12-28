@@ -73,12 +73,11 @@ class LLMClient:
         )
 
     def _resolve_model(self, provider: str, vision: bool = False) -> str:
-        model = self.settings.vlm_model if vision else self.settings.llm_model
-        if provider == "openai" and "/" in model:
-            return "gpt-4o-mini"
-        if provider == "gemini" and "/" in model:
-            return model.split("/", 1)[1]
-        return model
+        return (
+            self.settings.resolved_vlm_model(provider)
+            if vision
+            else self.settings.resolved_llm_model(provider)
+        )
 
     async def complete_text(
         self,
@@ -160,10 +159,26 @@ class LLMClient:
     ) -> Path:
         """Generate a storyboard frame via OpenRouter multimodal image output model."""
         provider, endpoint, api_key = self._provider()
+        if provider == "openai":
+            model = self.settings.resolved_image_model("openai")
+            async with httpx.AsyncClient(timeout=90.0) as client:
+                resp = await client.post(
+                    "https://api.openai.com/v1/images/generations",
+                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                    json={"model": model, "prompt": prompt, "size": "1536x1024", "response_format": "b64_json"},
+                )
+                resp.raise_for_status()
+                item = (resp.json().get("data") or [{}])[0]
+                b64 = item.get("b64_json")
+                if not b64:
+                    raise RuntimeError(f"OpenAI image model {model} returned no image payload.")
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_bytes(base64.b64decode(b64))
+                return out_path
         if provider != "openrouter":
-            raise RuntimeError("Storyboard image generation currently requires OPENROUTER_API_KEY.")
+            raise RuntimeError("Storyboard image generation supports OPENROUTER_API_KEY or OPENAI_API_KEY.")
 
-        model = self.settings.image_model
+        model = self.settings.resolved_image_model(provider)
         if reference_image and reference_image.exists():
             user_content: Any = [
                 {"type": "text", "text": prompt},

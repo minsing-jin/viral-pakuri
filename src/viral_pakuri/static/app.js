@@ -27,8 +27,8 @@ const I18N = {
     ph_name: 'e.g. viral-pakuri', ph_promoting: 'What it does and why viewers should care…',
     ph_audience: 'indie founders, developers, creators', ph_goal: 'launch awareness and signups',
     h_find: 'Find what already works', btn_edit_brief: 'Edit brief',
-    ph_cmd: 'Search a topic, or paste any YouTube / Shorts / TikTok / X video URL…',
-    btn_upload: 'Upload MP4', btn_go: 'Search',
+    ph_cmd: 'Deep research any topic across YouTube · Reddit · X · TikTok… or paste a video URL',
+    btn_upload: 'Upload MP4', btn_go: 'Deep Research', btn_go_url: 'Analyze URL', rs_scanned: '4-Platform Deep Research', rs_outliers: 'outliers', rs_insights: 'Pain points & angles ▾', rs_pains: 'Audience Pain Points (Reddit · X)', rs_angles: 'Winning Promo Angles',
     f_breakouts: 'Breakouts (3×+)', f_all: 'All results', f_trending: 'Trending Shorts', f_best: 'Hall of Fame (13)', ls_title: 'Launch & Marketing Playbook', ls_pos: 'Positioning & Enemy', ls_proto: '2026 Modular Hook A/B/C Test Protocol', ls_rollout: 'Launch Rollout (D-3 → D+7)', btn_copy_post: 'Copy post', tab_board: 'Storyboard', tab_launch: 'Launch Playbook', lbl_open_hook: 'Opening Hook (0–3s)', btn_animatic: '▶ Preview 30s', anim_pause: '⏸ Pause', anim_play: '▶ Play', anim_close: 'Close', ins_editing: 'Editing Scene', refs_fold: 'Reference comparison', btn_rea: 'rea-video Deep Check', btn_rea_report: 'rea-video Report', busy_rea: 'Running rea-video module (live/AI/3D/code classification + report.html)...', t_rea: '4 · Production Verdict (rea-video)',
     all_platforms: 'All platforms', k_analyzed: 'Analyzed in this project',
     hover_analyze: 'Analyze video →', hover_open: 'Open link ↗',
@@ -51,8 +51,8 @@ const I18N = {
     orig_ref: 'Original 0–3s', more_cues: 'Camera, color & audio cues',
     show_more_hooks: n => `Show ${n} more hook variants`,
     cue_sheet: 'Shot-by-Shot Cue Sheet', platform_tips: 'Platform adaptations (Shorts · X · Reddit)',
-    busy_search: 'Finding breakout videos', busy_trends: 'Loading live trending shorts',
-    busy_dissect: 'Analyzing video in isolated sandbox', busy_script: 'Writing your Pakuri script',
+    busy_search: 'Running multi-round deep research across YouTube, Reddit, X, and TikTok', busy_trends: 'Loading live trending shorts',
+    busy_dissect: 'Dissecting hook, pacing, framing, and color', busy_script: 'Writing your Pakuri script',
     copied: 'Copied', saved_proj: 'Project saved', created_proj: 'New project created', cmp_title: 'Selected Best Cases & Adaptation Map', sb_title: 'Editable Visual Storyboard', btn_add_scene: '+ Add scene', btn_gen_all_img: 'Generate all frames', btn_save_sb: 'Save edits', saved_sb: 'Storyboard saved', btn_print_sheet: 'Print / PDF Sheet', btn_apply_hook: 'Apply to Scene #01', btn_applied_hook: 'Active in #01 ✓', hook_applied_toast: 'Applied hook to Scene #01', lbl_swap_ref: 'Reference Video & Shot #', btn_gen_img: 'Generate frame', btn_regen_img: 'Regenerate', lbl_say: 'Spoken line', lbl_osd: 'On-screen text', lbl_vis: 'Visual direction', lbl_prompt: 'Image prompt & camera', busy_img: n => `Generating image for Scene #${n}`, busy_all_img: 'Generating storyboard frames',
   },
   ko: {
@@ -63,8 +63,8 @@ const I18N = {
     ph_name: '예: 내 SaaS 앱', ph_promoting: '핵심 기능과 시청자가 멈춰 볼 이유를 한 줄로…',
     ph_audience: '인디 파운더, 개발자, 크리에이터', ph_goal: '론칭 인지도 및 가입 전환',
     h_find: '이미 터진 레퍼런스 찾기', btn_edit_brief: '브리프 수정',
-    ph_cmd: '주제 검색, 또는 YouTube · Shorts · TikTok · X 영상 URL 바로 붙여넣기…',
-    btn_upload: 'MP4 업로드', btn_go: '검색',
+    ph_cmd: '주제·키워드로 YouTube · Reddit · X · TikTok 전수 딥리서치… 또는 영상 URL',
+    btn_upload: 'MP4 업로드', btn_go: '딥리서치', btn_go_url: 'URL 분석', rs_scanned: '4플랫폼 전수 딥리서치', rs_outliers: '이상치', rs_insights: '페인포인트 · 앵글 보기 ▾', rs_pains: '오디언스 페인포인트 (Reddit · X)', rs_angles: '추천 프로모션 앵글',
     f_breakouts: '떡상 이상치 (3×+)', f_all: '전체 결과', f_trending: '지금 뜨는 쇼츠', f_best: '베스트케이스 (13)', ls_title: '론칭 & 마케팅 실행 전략', ls_pos: '포지셔닝 · 타겟 적(Enemy)', ls_proto: '2026 현업 훅 A/B/C 합격 기준', ls_rollout: 'D-3 → D+7 론칭 타임라인', btn_copy_post: '카피 복사', tab_board: '스토리보드', tab_launch: '론칭 전략', lbl_open_hook: '오프닝 훅 (0–3초)', btn_animatic: '▶ 30초 미리보기', anim_pause: '⏸ 일시정지', anim_play: '▶ 재생', anim_close: '닫기', ins_editing: '선택된 씬 편집', refs_fold: '참고 베스트케이스 비교', btn_rea: 'rea-video 정밀 판별', btn_rea_report: 'rea-video 리포트', busy_rea: 'rea-video 모듈 실행 중 (실사/AI/3D/코드 판별 + report.html 생성)...', t_rea: '4 · 제작방식 판별 (rea-video)',
     all_platforms: '전체 플랫폼', k_analyzed: '이 프로젝트에서 분석한 영상',
     hover_analyze: '영상 뜯어보기 →', hover_open: '원문 열기 ↗',
@@ -87,8 +87,8 @@ const I18N = {
     orig_ref: '원본 0–3초', more_cues: '카메라 · 색감 · 사운드 디테일',
     show_more_hooks: n => `훅 변형 ${n}개 더 보기`,
     cue_sheet: '초 단위 촬영 큐시트', platform_tips: '플랫폼별 편집 팁 (쇼츠 · X · 레딧)',
-    busy_search: '터진 영상 찾는 중', busy_trends: '실시간 급상승 쇼츠 불러오는 중',
-    busy_dissect: '격리 샌드박스에서 영상 해부 중', busy_script: '내 파쿠리 대본 작성 중',
+    busy_search: 'YouTube · Reddit · X · TikTok 4플랫폼 전수 딥리서치 중', busy_trends: '실시간 급상승 쇼츠 불러오는 중',
+    busy_dissect: '영상 훅 · 컷 리듬 · 구도 · 색감 해부 중', busy_script: '내 파쿠리 대본 작성 중',
     copied: '복사됨', saved_proj: '프로젝트 저장됨', created_proj: '새 프로젝트 생성됨', cmp_title: '선택한 베스트케이스 비교 · 어디서 뭘 가져왔나', sb_title: '편집 가능한 비주얼 스토리보드', btn_add_scene: '+ 씬 추가', btn_gen_all_img: '전체 이미지 생성', btn_save_sb: '수정 저장', saved_sb: '스토리보드 저장됨', btn_print_sheet: '촬영 콘티 인쇄/PDF', btn_apply_hook: '#01 씬에 적용', btn_applied_hook: '#01 씬 적용됨 ✓', hook_applied_toast: '훅을 #01 씬에 적용했습니다', lbl_swap_ref: '참고 레퍼런스 영상 · 샷 번호', btn_gen_img: '이미지 생성', btn_regen_img: '재생성', lbl_say: '대사 (내레이션)', lbl_osd: '화면 자막', lbl_vis: '화면 연출', lbl_prompt: '이미지 프롬프트 · 카메라', busy_img: n => `씬 #${n} 스토리보드 이미지 생성 중`, busy_all_img: '전체 스토리보드 이미지 생성 중',
   },
 };
@@ -279,11 +279,51 @@ function renderAnalyzedStrip() {
     </button>`).join('');
 }
 
+
+function renderResearchSummary() {
+  const box = $('#research-summary');
+  if (!box) return;
+  const show = S.run && (S.fmode === 'breakouts' || S.fmode === 'all');
+  box.hidden = !show;
+  if (!show) return;
+  const byPlat = {};
+  arr(S.run.all_items).forEach(it => {
+    const p = (it.platform || 'other').toUpperCase();
+    byPlat[p] = (byPlat[p] || 0) + 1;
+  });
+  const platChips = Object.entries(byPlat).map(([k, v]) => `<span class="rs-chip">${esc(k)} ${v}</span>`).join('');
+  const outCnt = arr(S.run.outliers).length;
+  const pains = arr(S.run.audience_pains).slice(0, 5);
+  const angles = arr(S.run.promo_angles).slice(0, 5);
+  const hasDetail = pains.length || angles.length;
+  box.innerHTML = `<details class="rs-bar">
+    <summary>
+      <div class="rs-counts">
+        <b>${esc(t('rs_scanned'))}</b>
+        ${platChips}
+        <span class="rs-chip accent">${outCnt} ${esc(t('rs_outliers'))}</span>
+      </div>
+      ${hasDetail ? `<span style="font-size:12px;color:var(--muted)">${esc(t('rs_insights'))}</span>` : ''}
+    </summary>
+    ${hasDetail ? `<div class="rs-body">
+      <div>
+        <div class="t-label">${esc(t('rs_pains'))}</div>
+        <ul class="clean-list">${pains.map(x => `<li>${esc(x)}</li>`).join('') || '<li>—</li>'}</ul>
+      </div>
+      <div>
+        <div class="t-label">${esc(t('rs_angles'))}</div>
+        <ul class="clean-list">${angles.map(x => `<li>${esc(x)}</li>`).join('') || '<li>—</li>'}</ul>
+      </div>
+    </div>` : ''}
+  </details>`;
+}
+
 function renderFind() {
   const grid = $('#find-grid');
   $('#trend-region').hidden = S.fmode !== 'trending';
   $('#archetype-filter').hidden = S.fmode !== 'best';
   $('#platform-filter').hidden = S.fmode === 'trending' || S.fmode === 'best';
+  renderResearchSummary();
 
   if (S.fmode === 'best') {
     const cases = arr(S.bestCases).filter(c => !S.archetype || c.archetype === S.archetype);
@@ -1295,6 +1335,11 @@ $('#project-select').addEventListener('change', e => switchProject(e.target.valu
 $('#platform-filter').addEventListener('change', e => { S.platform = e.target.value; renderFind(); });
 $('#archetype-filter').addEventListener('change', e => { S.archetype = e.target.value; renderFind(); });
 $('#trend-region').addEventListener('change', e => loadTrending(e.target.value));
+
+$('#find-form').elements.query.addEventListener('input', e => {
+  const btn = $('#btn-find-go');
+  if (btn) btn.textContent = /^https?:\/\//i.test(e.target.value.trim()) ? t('btn_go_url') : t('btn_go');
+});
 
 $('#find-form').addEventListener('submit', e => {
   e.preventDefault();

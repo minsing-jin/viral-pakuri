@@ -185,3 +185,20 @@ def test_rea_video_module_adapter() -> None:
     assert _normalize_label("ai") == "ai_video"
     mod = ReaVideoModule()
     assert isinstance(mod.installed, bool)
+
+
+def test_provider_aware_defaults_and_optional_sandbox() -> None:
+    from viral_pakuri.config import Settings
+
+    s_or = Settings(_env_file=None, OPENROUTER_API_KEY="k", OPENAI_API_KEY=None, GEMINI_API_KEY=None, PAKURI_LLM_MODEL=None, PAKURI_VLM_MODEL=None)
+    assert s_or.active_provider() == "openrouter"
+    assert s_or.resolved_llm_model() == "google/gemini-2.5-flash"
+    assert s_or.sandbox_mode == "local"
+
+    s_oa = Settings(_env_file=None, OPENROUTER_API_KEY=None, OPENAI_API_KEY="k", GEMINI_API_KEY=None, PAKURI_LLM_MODEL=None, PAKURI_VLM_MODEL=None)
+    assert s_oa.active_provider() == "openai"
+    assert s_oa.resolved_llm_model() == "gpt-4o-mini"
+
+    s_gem = Settings(_env_file=None, OPENROUTER_API_KEY=None, OPENAI_API_KEY=None, GEMINI_API_KEY="k", PAKURI_LLM_MODEL=None, PAKURI_VLM_MODEL=None)
+    assert s_gem.active_provider() == "gemini"
+    assert s_gem.resolved_llm_model() == "gemini-2.5-flash"

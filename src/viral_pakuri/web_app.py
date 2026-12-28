@@ -124,8 +124,10 @@ def health() -> dict[str, Any]:
         "workspace": str(store.base_root),
         "project_count": len(store.list_projects()),
         "llm_configured": s.has_llm(),
-        "llm_model": s.llm_model,
-        "vlm_model": s.vlm_model,
+        "llm_provider": s.active_provider(),
+        "llm_model": s.resolved_llm_model(),
+        "vlm_model": s.resolved_vlm_model(),
+        "image_model": s.resolved_image_model(),
         "rea_video_installed": bool(s.find_rea_video()),
         "sandbox_mode": s.sandbox_mode,
         "sandbox_docker_ready": docker_ready,
@@ -420,7 +422,7 @@ async def stream_full_pipeline(
                 {
                     "stage": "blueprint",
                     "status": "running",
-                    "message": "Synthesizing 0–3s Hook Lab & Promo Blueprint with Neon...",
+                    "message": "Synthesizing 0–3s Hook Lab & Promo Blueprint...",
                 },
             )
             synth = PakuriSynthesizer(store=store)

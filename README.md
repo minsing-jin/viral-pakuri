@@ -64,7 +64,7 @@ uv sync --extra rea
 | Variable | Purpose | Required? |
 |---|---|---|
 | `OPENROUTER_API_KEY` (or `OPENAI_API_KEY` / `GEMINI_API_KEY`) | Intent planning, semantic fit, VLM video teardown, Hook Lab | Recommended (falls back to offline CV/heuristics without it) |
-| `PAKURI_LLM_MODEL` / `PAKURI_VLM_MODEL` | Default: `google/gemini-4-neon` | Optional |
+| `PAKURI_LLM_MODEL` / `PAKURI_VLM_MODEL` | Default: `provider-default (`gemini-2.5-flash` / `gpt-4o-mini`)` | Optional |
 | `YOUTUBE_API_KEY` | Enriches likes/comments/subscriber counts via YouTube Data API v3 | Optional |
 | `TWITTERAPI_IO_KEY` or `X_BEARER_TOKEN` | Native high-volume X search with follower counts & video URLs | Optional |
 | `REDDIT_CLIENT_ID` & `REDDIT_CLIENT_SECRET` | Official Reddit OAuth for native upvote/comment & subreddit baselines | Optional |
